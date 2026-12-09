@@ -225,8 +225,9 @@
 
   function mathHTML(src, display) {
     var raw = String(src == null ? '' : src);
-    // 一行里混着正文和 $…$（历史数据常见）：交给 rich() 分段处理
-    if (raw.indexOf('$') >= 0 && !/^\s*\$\$?[\s\S]*\$\$?\s*$/.test(raw)) return rich(raw);
+    // 只要含 $ 就交给 rich()：它能按 $…$ 成对切分，落单的 $ 会当普通字符转义，
+    // 绝不会把整段源码丢给 KaTeX（那会被染红显示成「乱码」）。
+    if (raw.indexOf('$') >= 0) return rich(raw);
     var body = stripMathDelims(raw);
     if (!display && DISPLAY_HINT.test(body)) body = '\\displaystyle ' + body;
     return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(body, display) + '</span>';
