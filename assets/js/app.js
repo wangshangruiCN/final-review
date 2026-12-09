@@ -178,10 +178,45 @@
     }
   }
 
+  // 行内公式里只要有分式/组合数/叠排，就提升为 displaystyle，
+  // 否则 KaTeX 按 textstyle 排版，分子分母会缩成小号，看起来像“没显示全”
+  var DISPLAY_HINT = /\\dfrac|\\cfrac|\\frac\s*\{|\\binom\s*\{|\\substack/;
+
+  // 公式块比容器宽时打标记：右侧加渐隐，提示还能横向滑
+  function markWideMath(root) {
+    var nodes = (root || document).querySelectorAll('.math--block');
+    Array.prototype.forEach.call(nodes, function (el) {
+      el.classList.remove('is-scroll');
+      el.style.fontSize = '';
+      var inner = el.querySelector('.katex');
+      var need = inner ? inner.getBoundingClientRect().width : el.scrollWidth;
+      var avail = el.clientWidth;
+      if (need <= avail + 2) {
+        el.removeAttribute('title');
+        return;
+      }
+      var ratio = avail / need;
+      if (ratio >= 0.72) {
+        // 只差一点：等比缩到装得下，读起来最省事
+        el.style.fontSize = Math.floor(ratio * 100) + '%';
+      } else {
+        el.classList.add('is-scroll');
+        el.setAttribute('title', '公式较宽，可左右滑动查看');
+      }
+    });
+  }
+
+  function scheduleMarkWideMath() {
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        markWideMath(document);
+      });
+    });
+  }
+
   function mathHTML(src, display) {
     var body = src;
-    // 行内公式里出现 \dfrac 时强制 displaystyle，否则分数在手机上小到看不清
-    if (!display && body.indexOf('\\dfrac') >= 0) body = '\\displaystyle ' + body;
+    if (!display && DISPLAY_HINT.test(body)) body = '\\displaystyle ' + body;
     return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(body, display) + '</span>';
   }
 
@@ -620,6 +655,8 @@
       var ans = answerOf(q.id);
       wrap.innerHTML = paperHTML(q, ans, i, list.length, book);
       cur = { q: q, ans: ans };
+
+      scheduleMarkWideMath();
 
       if (animate) {
         var paper = wrap.querySelector('.paper');
@@ -1507,6 +1544,11 @@
     panel.hidden = isOpen;
   });
 
+  var origNavigate = navigate;
+  navigate = function () {
+    origNavigate.apply(null, arguments);
+    scheduleMarkWideMath();
+  };
   window.addEventListener('hashchange', navigate);
 
   if (elBack) {
