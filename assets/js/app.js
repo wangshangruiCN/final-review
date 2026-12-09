@@ -214,8 +214,20 @@
     });
   }
 
+  function stripMathDelims(v) {
+    var s = String(v == null ? '' : v).trim();
+    if (s.slice(0, 2) === '$$' && s.slice(-2) === '$$') return s.slice(2, -2).trim();
+    if (s.slice(0, 2) === '\\[' && s.slice(-2) === '\\]') return s.slice(2, -2).trim();
+    if (s.slice(0, 2) === '\\(' && s.slice(-2) === '\\)') return s.slice(2, -2).trim();
+    if (s.charAt(0) === '$' && s.slice(-1) === '$') return s.slice(1, -1).trim();
+    return s;
+  }
+
   function mathHTML(src, display) {
-    var body = src;
+    var raw = String(src == null ? '' : src);
+    // 一行里混着正文和 $…$（历史数据常见）：交给 rich() 分段处理
+    if (raw.indexOf('$') >= 0 && !/^\s*\$\$?[\s\S]*\$\$?\s*$/.test(raw)) return rich(raw);
+    var body = stripMathDelims(raw);
     if (!display && DISPLAY_HINT.test(body)) body = '\\displaystyle ' + body;
     return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(body, display) + '</span>';
   }
@@ -1028,13 +1040,13 @@
   function figureHTML(q) {
     if (!q.figure) {
       return q.figureNote
-        ? '<p class="q__figure-note">' + esc(q.figureNote) + '</p>'
+        ? '<p class="q__figure-note">' + rich(q.figureNote) + '</p>'
         : '';
     }
     return (
       '<figure class="q__figure">' +
       '<img src="' + esc(q.figure) + '" alt="题图" loading="lazy">' +
-      (q.figureNote ? '<figcaption>' + esc(q.figureNote) + '</figcaption>' : '') +
+      (q.figureNote ? '<figcaption>' + rich(q.figureNote) + '</figcaption>' : '') +
       '</figure>'
     );
   }

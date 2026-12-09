@@ -4055,3 +4055,33 @@ body.is-locked { overflow: hidden; }
   text-align: center;
   color: var(--ink-4);
 }
+
+/* 手机端：公式卡片内部不能把整页撑开 */
+@media (max-width: 720px) {
+  .fx,
+  .fx__math,
+  .fx__formula,
+  .note .topic,
+  .note .math--block,
+  .fx__table,
+  .fx__sym {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .fx__math,
+  .fx__math .katex-display,
+  .note .katex-display,
+  .note .math--block {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .fx__sym {
+    white-space: nowrap;
+  }
+  .fx__table-wrap,
+  .fx__rows {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
