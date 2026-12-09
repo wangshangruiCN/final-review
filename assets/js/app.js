@@ -285,9 +285,17 @@
     return state.answers[qid];
   }
 
+  function answerLabel(q, key) {
+    if (q.type !== 'judge') return key;
+    if (key === 'T') return '正确';
+    if (key === 'F') return '错误';
+    var hit = (q.options || []).filter(function (o) { return o.key === key; })[0];
+    return hit ? hit.text : key;
+  }
+
   function isRight(q, ans) {
     var a = ans.sel.slice().sort().join(',');
-    var b = q.answer.slice().sort().join(',');
+    var b = [].concat(q.answer || []).slice().sort().join(',');
     return a === b;
   }
 
@@ -692,7 +700,7 @@
       wrap.querySelectorAll('.opt').forEach(function (node) {
         var k = node.getAttribute('data-key');
         var chosen = ans.sel.indexOf(k) >= 0;
-        var correct = q.answer.indexOf(k) >= 0;
+        var correct = (q.answer || []).indexOf(k) >= 0;
 
         node.classList.toggle('is-chosen', !ans.checked && chosen);
         node.classList.toggle('is-correct', ans.checked && correct);
@@ -1095,7 +1103,8 @@
     }
 
     if (!q.steps || !q.steps.length) {
-      var ansLines = [].concat(q.answer || [])
+      var ansSrc = (q.answer && q.answer.length) ? q.answer : (q.blanks || []);
+      var ansLines = [].concat(ansSrc || [])
         .filter(Boolean)
         .map(function (a, k) {
           return (
@@ -1151,7 +1160,7 @@
 
   function optionHTML(q, ans, o) {
     var chosen = ans.sel.indexOf(o.key) >= 0;
-    var correct = q.answer.indexOf(o.key) >= 0;
+    var correct = [].concat(q.answer || []).indexOf(o.key) >= 0;
     var cls = 'opt';
     var mark = '';
 
@@ -1170,7 +1179,9 @@
     return (
       '<li class="' + cls + '" data-key="' + esc(o.key) + '" role="button"' +
       ' tabindex="' + (ans.checked ? -1 : 0) + '" aria-pressed="' + (chosen ? 'true' : 'false') + '">' +
-      '<span class="opt__key">' + esc(q.type === 'judge' ? (o.key === 'T' ? '√' : '×') : o.key) + '</span>' +
+      '<span class="opt__key">' + esc(q.type === 'judge'
+        ? (/^(对|正确|√|T)$/.test(String(o.text || '').trim()) ? '√' : '×')
+        : o.key) + '</span>' +
       '<span class="opt__text">' + rich(o.text) + '</span>' +
       '<span class="opt__mark" aria-hidden="true">' + mark + '</span>' +
       '</li>'
@@ -1188,12 +1199,11 @@
 
   function answerHTML(q, ans) {
     var right = isRight(q, ans);
-    var correctText = q.answer
+    var correctText = [].concat(q.answer || [])
       .slice()
       .sort()
       .map(function (k) {
-        if (q.type === 'judge') return k === 'T' ? '正确' : '错误';
-        return k;
+        return answerLabel(q, k);
       })
       .join('、');
 
@@ -1207,7 +1217,8 @@
         escapeAnswerText(q) +
         '</p></div>';
 
-    body += block('解析', '<p>' + rich(q.explanation || '') + '</p>');
+    var explain = q.explanation || q.analysis || '';
+    if (explain) body += block('解析', '<p>' + rich(explain) + '</p>');
 
     if (q.translation) {
       body += block('译文', '<p>' + rich(q.translation) + '</p>');
@@ -1226,13 +1237,13 @@
   }
 
   function escapeAnswerText(q) {
-    return q.answer
+    return [].concat(q.answer || [])
       .map(function (k) {
         var hit = null;
         (q.options || []).forEach(function (o) {
           if (o.key === k) hit = o;
         });
-        if (q.type === 'judge') return esc(hit ? hit.text : k);
+        if (q.type === 'judge') return esc(answerLabel(q, k));
         return esc(k) + (hit ? '．' + rich(hit.text) : '');
       })
       .join('<br>');

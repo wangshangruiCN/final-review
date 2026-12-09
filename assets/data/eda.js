@@ -207,7 +207,9 @@ window.EDA_BOOK = {
               "text": "负离子"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q1",
@@ -237,7 +239,9 @@ window.EDA_BOOK = {
               "text": "B和C"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q2",
@@ -267,7 +271,9 @@ window.EDA_BOOK = {
               "text": "在PNP型晶体管中，基区是N型半导体"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q3",
@@ -297,7 +303,9 @@ window.EDA_BOOK = {
               "text": "掺杂半导体"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q4",
@@ -327,7 +335,9 @@ window.EDA_BOOK = {
               "text": "正、反向电阻都等于无穷大"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q5",
@@ -357,7 +367,9 @@ window.EDA_BOOK = {
               "text": "开关特性"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q6",
@@ -387,7 +399,9 @@ window.EDA_BOOK = {
               "text": "死区"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q7",
@@ -417,7 +431,9 @@ window.EDA_BOOK = {
               "text": "反向击穿区"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q8",
@@ -447,7 +463,9 @@ window.EDA_BOOK = {
               "text": "E、B、C"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q9",
@@ -477,7 +495,9 @@ window.EDA_BOOK = {
               "text": "D1导通，D2截止，Uab＝9V"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q10",
@@ -508,7 +528,9 @@ window.EDA_BOOK = {
               "text": "电压放大和电流放大"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q11",
@@ -538,12 +560,14 @@ window.EDA_BOOK = {
               "text": "截止，1mA"
             }
           ],
-          "answer": "A（我的答案：B）",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
+          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。",
           "ch": 1,
           "from": "作业1（半导体） · Q12",
-          "kind": "单选题",
-          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。"
+          "kind": "单选题"
         },
         {
           "id": "e013",
@@ -569,7 +593,9 @@ window.EDA_BOOK = {
               "text": "发射结反偏，集电结反偏"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q13",
@@ -599,7 +625,9 @@ window.EDA_BOOK = {
               "text": "100"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q14",
@@ -612,7 +640,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "在半导体中存在两种载流子：一种是______，带正电；一种是自由电子，带______电。",
           "options": [],
-          "answer": "（1）空穴 （2）负",
+          "answer": [
+            "（1）空穴 （2）负"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q15",
@@ -625,7 +655,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "______是指导电性能处在导体和绝缘体之间的物体。",
           "options": [],
-          "answer": "（1）半导体",
+          "answer": [
+            "（1）半导体"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q16",
@@ -638,8 +670,11 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "二极管的基本特性是______；当温度升高时，二极管的正向压降会______。",
           "options": [],
-          "answer": "（1）单向导电性 （2）降低（我的答案：正向导通性 / 减小）",
+          "answer": [
+            "（1）单向导电性 （2）降低"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 正向导通性 / 减小。",
           "ch": 1,
           "from": "作业1（半导体） · Q17",
           "kind": "填空题"
@@ -651,7 +686,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "三极管的工作状态有饱和、截止和______状态。",
           "options": [],
-          "answer": "（1）放大",
+          "answer": [
+            "（1）放大"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q18",
@@ -664,7 +701,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "自然界的物体根据其导电能力(电阻率)的不同，可划分为导体、绝缘体和______。制作半导体器件，经典的半导体原材料：______和锗（或Ge）以及砷化镓(GaAs)等。",
           "options": [],
-          "answer": "（1）半导体 （2）硅（或Si）",
+          "answer": [
+            "（1）半导体 （2）硅（或Si）"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q19",
@@ -677,7 +716,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "PN结加正向电压时，呈现______，具有较大的正向扩散电流。PN结加反向电压时，呈现高电阻，具有很小的反向漂移电流。由此可以得出结论：PN结具有______。",
           "options": [],
-          "answer": "（1）低电阻 （2）单向导电性",
+          "answer": [
+            "（1）低电阻 （2）单向导电性"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q20",
@@ -690,7 +731,9 @@ window.EDA_BOOK = {
           "type": "fill",
           "stem": "在外加电压的作用下，P型半导体中的电流主要是______电流，N型半导体中的电流主要是______电流。",
           "options": [],
-          "answer": "（1）空穴 （2）电子",
+          "answer": [
+            "（1）空穴 （2）电子"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q21",
@@ -712,7 +755,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q22",
@@ -734,7 +779,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q23",
@@ -756,7 +803,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q24",
@@ -778,7 +827,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q25",
@@ -800,7 +851,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q26",
@@ -822,7 +875,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 1,
           "from": "作业1（半导体） · Q27",
@@ -844,7 +899,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": "硅管导通后压降变化很小，工程上常按 0.7V 恒压处理，这也是二极管限幅、稳压等应用的基础。",
           "ch": 1,
           "from": "课件 第1章 · 例1",
@@ -2368,7 +2425,9 @@ window.EDA_BOOK = {
               "text": "相差270°"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q1",
@@ -2398,7 +2457,9 @@ window.EDA_BOOK = {
               "text": "发射结反偏，集电结0偏"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q2",
@@ -2428,7 +2489,9 @@ window.EDA_BOOK = {
               "text": "线性"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q3",
@@ -2458,7 +2521,9 @@ window.EDA_BOOK = {
               "text": "200"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q4",
@@ -2488,7 +2553,9 @@ window.EDA_BOOK = {
               "text": "倒置"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q5",
@@ -2511,7 +2578,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q6",
@@ -2533,7 +2602,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q7",
@@ -2555,7 +2626,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q8",
@@ -2577,7 +2650,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（放大电路1） · Q9",
@@ -2607,7 +2682,9 @@ window.EDA_BOOK = {
               "text": "360 kΩ"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q1",
@@ -2637,7 +2714,9 @@ window.EDA_BOOK = {
               "text": "把输入信号的幅值调小"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q2",
@@ -2667,7 +2746,9 @@ window.EDA_BOOK = {
               "text": "10"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q3",
@@ -2698,7 +2779,9 @@ window.EDA_BOOK = {
               "text": "IC:0.04mA，IB:1.5mA；UCE：12V"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q4",
@@ -2729,7 +2812,9 @@ window.EDA_BOOK = {
               "text": "静态工作点不合适"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q5",
@@ -2759,7 +2844,9 @@ window.EDA_BOOK = {
               "text": "都不是"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q6",
@@ -2781,7 +2868,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q8",
@@ -2803,7 +2892,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q9",
@@ -2825,7 +2916,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业2（基本放大电路） · Q10",
@@ -3272,8 +3365,11 @@ window.EDA_BOOK = {
               "text": "电平配合问题，电阻"
             }
           ],
-          "answer": "A（我的答案：C）",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 C，标准答案 A。",
           "ch": 2,
           "from": "作业3 · Q4",
           "kind": "单选题"
@@ -3302,7 +3398,9 @@ window.EDA_BOOK = {
               "text": "第二级的输入电阻"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q5",
@@ -3332,7 +3430,9 @@ window.EDA_BOOK = {
               "text": "最末级的输出电阻"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q6",
@@ -3362,7 +3462,9 @@ window.EDA_BOOK = {
               "text": "电压变化"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q7",
@@ -3392,7 +3494,9 @@ window.EDA_BOOK = {
               "text": "第二级"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q8",
@@ -3422,7 +3526,9 @@ window.EDA_BOOK = {
               "text": "降低Ic"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q9",
@@ -3444,7 +3550,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q10",
@@ -3466,7 +3574,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q11",
@@ -3488,7 +3598,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q12",
@@ -3510,7 +3622,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q13",
@@ -3540,7 +3654,9 @@ window.EDA_BOOK = {
               "text": "零点漂移"
             }
           ],
-          "answer": "AB",
+          "answer": [
+            "AB"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q14",
@@ -3570,7 +3686,9 @@ window.EDA_BOOK = {
               "text": "阻容耦合"
             }
           ],
-          "answer": "BCD",
+          "answer": [
+            "BCD"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q15",
@@ -3600,8 +3718,11 @@ window.EDA_BOOK = {
               "text": "不利于集成化"
             }
           ],
-          "answer": "ABD（我的答案：ABCD）",
+          "answer": [
+            "ABD"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 ABCD，标准答案 ABD。",
           "ch": 2,
           "from": "作业3 · Q16",
           "kind": "多选题"
@@ -3630,7 +3751,9 @@ window.EDA_BOOK = {
               "text": "电流变大"
             }
           ],
-          "answer": "BC",
+          "answer": [
+            "BC"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q17",
@@ -3660,7 +3783,9 @@ window.EDA_BOOK = {
               "text": "不能放大微小交流信号问题"
             }
           ],
-          "answer": "AB",
+          "answer": [
+            "AB"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q18",
@@ -3690,8 +3815,11 @@ window.EDA_BOOK = {
               "text": "采用新的电路结构——差分（差动）放大电路"
             }
           ],
-          "answer": "ABCD（我的答案：ABC）",
+          "answer": [
+            "ABCD"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 ABC，标准答案 ABCD。",
           "ch": 2,
           "from": "作业3 · Q19",
           "kind": "多选题"
@@ -3720,7 +3848,9 @@ window.EDA_BOOK = {
               "text": "具备共模反馈电阻Re"
             }
           ],
-          "answer": "AB",
+          "answer": [
+            "AB"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q20",
@@ -3750,7 +3880,9 @@ window.EDA_BOOK = {
               "text": "具备补偿RE上的直流压降UEE"
             }
           ],
-          "answer": "ABCD",
+          "answer": [
+            "ABCD"
+          ],
           "analysis": null,
           "ch": 2,
           "from": "作业3 · Q21",
@@ -3905,7 +4037,9 @@ window.EDA_BOOK = {
               "text": "差分放大电路"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业3 · Q1",
@@ -3935,7 +4069,9 @@ window.EDA_BOOK = {
               "text": "是一种高电压增益、高输入电阻和低输出电阻的多级直接耦合放大电路"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业3 · Q3",
@@ -3957,7 +4093,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q1",
@@ -3979,7 +4117,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q2",
@@ -4001,7 +4141,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q3",
@@ -4023,7 +4165,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q4",
@@ -4045,7 +4189,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q5",
@@ -4067,7 +4213,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q6",
@@ -4089,7 +4237,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q7",
@@ -4111,7 +4261,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "F",
+          "answer": [
+            "F"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q8",
@@ -4133,7 +4285,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q9",
@@ -4155,7 +4309,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q10",
@@ -4177,7 +4333,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q11",
@@ -4199,7 +4357,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q12",
@@ -4229,7 +4389,9 @@ window.EDA_BOOK = {
               "text": "偏置电路"
             }
           ],
-          "answer": "ABCD",
+          "answer": [
+            "ABCD"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q13",
@@ -4259,8 +4421,11 @@ window.EDA_BOOK = {
               "text": "若反馈信号与输入信号加在同一输入端(或同一电极)上，两者极性相反时，净输入电压减小，为负反馈；反之，极性相同为正反馈。"
             }
           ],
-          "answer": "ABCD（我的答案：ABD）",
+          "answer": [
+            "ABCD"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 ABD，标准答案 ABCD。",
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q14",
           "kind": "多选题"
@@ -4289,8 +4454,11 @@ window.EDA_BOOK = {
               "text": "电流反馈"
             }
           ],
-          "answer": "AB（我的答案：ABCD）",
+          "answer": [
+            "AB"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 ABCD，标准答案 AB。",
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q15",
           "kind": "多选题"
@@ -4319,7 +4487,9 @@ window.EDA_BOOK = {
               "text": "电流并联负反馈"
             }
           ],
-          "answer": "ABCD",
+          "answer": [
+            "ABCD"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q16",
@@ -4349,7 +4519,9 @@ window.EDA_BOOK = {
               "text": "三端"
             }
           ],
-          "answer": "ABC",
+          "answer": [
+            "ABC"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q17",
@@ -4379,7 +4551,9 @@ window.EDA_BOOK = {
               "text": "负反馈"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q18",
@@ -4409,7 +4583,9 @@ window.EDA_BOOK = {
               "text": "电流并联负反馈电路"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q19",
@@ -4439,7 +4615,9 @@ window.EDA_BOOK = {
               "text": "提高放大倍数稳定性"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q20",
@@ -4469,12 +4647,14 @@ window.EDA_BOOK = {
               "text": "RF1引入的为负反馈，RF2引入的为正反馈"
             }
           ],
-          "answer": "D（我的答案：A）",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
+          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。",
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q21",
-          "kind": "单选题",
-          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。"
+          "kind": "单选题"
         },
         {
           "id": "e103",
@@ -4500,7 +4680,9 @@ window.EDA_BOOK = {
               "text": "并联电流负反馈"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q22",
@@ -4531,12 +4713,14 @@ window.EDA_BOOK = {
               "text": "二极管元件"
             }
           ],
-          "answer": "A（我的答案：C）",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
+          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。",
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q23",
-          "kind": "单选题",
-          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。"
+          "kind": "单选题"
         },
         {
           "id": "e105",
@@ -4562,12 +4746,14 @@ window.EDA_BOOK = {
               "text": "电流串联负反馈"
             }
           ],
-          "answer": "A（我的答案：D）",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
+          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。",
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q24",
-          "kind": "单选题",
-          "note": "原题附图未随文本一起收录，做题时对着资料汇编/课件上的电路图看。"
+          "kind": "单选题"
         },
         {
           "id": "e106",
@@ -4593,7 +4779,9 @@ window.EDA_BOOK = {
               "text": "6V"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q25",
@@ -4623,7 +4811,9 @@ window.EDA_BOOK = {
               "text": "截止区和放大区"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q26",
@@ -4653,7 +4843,9 @@ window.EDA_BOOK = {
               "text": "电压比较器"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q27",
@@ -4683,7 +4875,9 @@ window.EDA_BOOK = {
               "text": "虚短"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q28",
@@ -4713,7 +4907,9 @@ window.EDA_BOOK = {
               "text": "虚短"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q29",
@@ -4743,7 +4939,9 @@ window.EDA_BOOK = {
               "text": "-25mV"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "作业4（集成运算放大器） · Q30",
@@ -4774,7 +4972,9 @@ window.EDA_BOOK = {
               "text": "编码器"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 3,
           "from": "考试一 组合门电路测试 · Q3",
@@ -5138,7 +5338,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": "这就是课件给出的判别口诀：从输出端引出为电压反馈，分别加在两个输入端为串联反馈，极性相同为负反馈。",
           "ch": 4,
           "from": "课件 第4章 · 例3",
@@ -5310,7 +5512,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 5,
           "from": "作业2（放大电路1） · Q10",
@@ -5545,7 +5749,9 @@ window.EDA_BOOK = {
               "text": "每输入一组二进制代码，只有与其对应的输出端信号有效，其他输出端信号无效"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "翻转教学-组合逻辑电路应用-主题五 · Q1",
@@ -5575,7 +5781,9 @@ window.EDA_BOOK = {
               "text": "1"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "翻转教学-组合逻辑电路应用-主题五 · Q2",
@@ -5605,7 +5813,9 @@ window.EDA_BOOK = {
               "text": "编码器"
             }
           ],
-          "answer": "ACD",
+          "answer": [
+            "ACD"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "翻转教学-组合逻辑电路应用-主题五 · Q3",
@@ -5627,7 +5837,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "翻转教学-组合逻辑电路应用-主题五 · Q4",
@@ -5649,7 +5861,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": "第四部分 考试题目 三场考试中，只有「组合门电路测试」开放了试卷查看（考后可查）；「测验2」和「第一章测试」在交卷后提示“该试卷考完后不允许查看”，因此只能记录考试信息，无法获取题目。",
           "ch": 6,
           "from": "翻转教学-组合逻辑电路应用-主题五 · Q5",
@@ -5679,7 +5893,9 @@ window.EDA_BOOK = {
               "text": "AB或非门输出"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q2",
@@ -5710,7 +5926,9 @@ window.EDA_BOOK = {
               "text": "开关状态"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q4",
@@ -5740,7 +5958,9 @@ window.EDA_BOOK = {
               "text": "ABC＝000"
             }
           ],
-          "answer": "A",
+          "answer": [
+            "A"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q6",
@@ -5770,7 +5990,9 @@ window.EDA_BOOK = {
               "text": "共阴极连接，低电平发光"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q7",
@@ -5781,14 +6003,17 @@ window.EDA_BOOK = {
           "id": "e123",
           "src": "考试一 组合门电路测试 · Q8",
           "srcKind": "exam",
-          "type": "single",
+          "type": "short",
           "stem": "逻辑函数表达式F＝(A+B)C的反函数是（ ）（原题四个选项均为公式图片，未转录）",
           "options": [],
-          "answer": "D",
+          "answer": [
+            "反函数 $\\overline{F}=\\overline{(A+B)C}=\\bar A\\bar B+\\bar C$（用摩根定律：$\\overline{A+B}=\\bar A\\bar B$，$\\overline{AB}=\\bar A+\\bar B$）。"
+          ],
           "analysis": null,
+          "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q8",
-          "kind": "单选题"
+          "kind": "简答题"
         },
         {
           "id": "e124",
@@ -5814,8 +6039,11 @@ window.EDA_BOOK = {
               "text": "（原题该选项内容缺失）"
             }
           ],
-          "answer": "C（我的答案：B）",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 B，标准答案 C。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q9",
           "kind": "单选题"
@@ -5824,27 +6052,33 @@ window.EDA_BOOK = {
           "id": "e125",
           "src": "考试一 组合门电路测试 · Q10",
           "srcKind": "exam",
-          "type": "single",
+          "type": "short",
           "stem": "摩根反演定律的正确表达式是：（ ）（原题四个选项均为公式图片，未转录）",
           "options": [],
-          "answer": "A",
+          "answer": [
+            "摩根反演定律：$\\overline{A+B}=\\bar A\\cdot\\bar B$，$\\overline{A\\cdot B}=\\bar A+\\bar B$。"
+          ],
           "analysis": null,
+          "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q10",
-          "kind": "单选题"
+          "kind": "简答题"
         },
         {
           "id": "e127",
           "src": "考试一 组合门电路测试 · Q12",
           "srcKind": "exam",
-          "type": "single",
+          "type": "short",
           "stem": "与______相等的为（ ）（原题题干与选项均为公式图片，未转录）",
           "options": [],
-          "answer": "C（我的答案：D）",
+          "answer": [
+            "原题题干与四个选项均为公式图片，文本里无法还原，此题跳过；如需掌握，请对照资料汇编「考试一」第 12 题原图。"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 D，标准答案 C。 本题不参与自测评分。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q12",
-          "kind": "单选题"
+          "kind": "简答题"
         },
         {
           "id": "e128",
@@ -5870,7 +6104,9 @@ window.EDA_BOOK = {
               "text": "将多个输入信号转换为二进制代码"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q13",
@@ -5880,27 +6116,33 @@ window.EDA_BOOK = {
           "id": "e129",
           "src": "考试一 组合门电路测试 · Q14",
           "srcKind": "exam",
-          "type": "single",
+          "type": "short",
           "stem": "两个变量输入的摩根反演定律的正确表达式是：（ ）（原题四个选项均为公式图片，未转录）",
           "options": [],
-          "answer": "D",
+          "answer": [
+            "两变量摩根定律两条：$\\overline{A+B}=\\bar A\\bar B$；$\\overline{AB}=\\bar A+\\bar B$。"
+          ],
           "analysis": null,
+          "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q14",
-          "kind": "单选题"
+          "kind": "简答题"
         },
         {
           "id": "e130",
           "src": "考试一 组合门电路测试 · Q15",
           "srcKind": "exam",
-          "type": "single",
+          "type": "short",
           "stem": "或非表达式等于（ ）（原题四个选项均为公式图片，未转录）",
           "options": [],
-          "answer": "A",
+          "answer": [
+            "或非 $Y=\\overline{A+B}=\\bar A\\cdot\\bar B$（即\"全 0 出 1\"）。"
+          ],
           "analysis": null,
+          "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q15",
-          "kind": "单选题"
+          "kind": "简答题"
         },
         {
           "id": "e131",
@@ -5926,7 +6168,9 @@ window.EDA_BOOK = {
               "text": "2个与，2个或"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q16",
@@ -5956,7 +6200,9 @@ window.EDA_BOOK = {
               "text": "Y＝B"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q17",
@@ -5986,7 +6232,9 @@ window.EDA_BOOK = {
               "text": "有1出1，全零出零"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q18",
@@ -6017,7 +6265,9 @@ window.EDA_BOOK = {
               "text": "输入相同，输出1，输入不同，输出零"
             }
           ],
-          "answer": "C",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q19",
@@ -6047,8 +6297,11 @@ window.EDA_BOOK = {
               "text": "5"
             }
           ],
-          "answer": "C（我的答案：D）",
+          "answer": [
+            "C"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 D，标准答案 C。",
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q20",
           "kind": "单选题"
@@ -6077,7 +6330,9 @@ window.EDA_BOOK = {
               "text": "3"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q22",
@@ -6107,7 +6362,9 @@ window.EDA_BOOK = {
               "text": "5"
             }
           ],
-          "answer": "D",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
           "ch": 6,
           "from": "考试一 组合门电路测试 · Q23",
@@ -6237,7 +6494,9 @@ window.EDA_BOOK = {
               "text": "滤波信号"
             }
           ],
-          "answer": "B",
+          "answer": [
+            "B"
+          ],
           "analysis": null,
           "ch": 7,
           "from": "考试一 组合门电路测试 · Q1",
@@ -6267,8 +6526,11 @@ window.EDA_BOOK = {
               "text": "置1"
             }
           ],
-          "answer": "D（我的答案：C）",
+          "answer": [
+            "D"
+          ],
           "analysis": null,
+          "note": "原卷标注：本人作答 C，标准答案 D。",
           "ch": 7,
           "from": "考试一 组合门电路测试 · Q11",
           "kind": "单选题"
@@ -6289,7 +6551,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": "可控 RS 在 CP 高电平期间才接受输入；R=S=1 违反约束条件，输出不确定，这也是引入 JK 触发器的原因。",
           "ch": 7,
           "from": "课件 第8章 · 例1",
@@ -6311,7 +6575,9 @@ window.EDA_BOOK = {
               "text": "错"
             }
           ],
-          "answer": "T",
+          "answer": [
+            "T"
+          ],
           "analysis": "边沿触发的含义就是只在时钟边沿时刻采样输入：J=0、K=0 保持，J=1、K=0 置 1，J=0、K=1 置 0，J=K=1 翻转。",
           "ch": 7,
           "from": "课件 第8章 · 例2",

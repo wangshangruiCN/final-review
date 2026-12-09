@@ -23,7 +23,9 @@
         "text": "负离子"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -50,7 +52,9 @@
         "text": "B和C"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -77,7 +81,9 @@
         "text": "在PNP型晶体管中，基区是N型半导体"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -104,7 +110,9 @@
         "text": "掺杂半导体"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -131,7 +139,9 @@
         "text": "正、反向电阻都等于无穷大"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -158,7 +168,9 @@
         "text": "开关特性"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -185,7 +197,9 @@
         "text": "死区"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -212,7 +226,9 @@
         "text": "反向击穿区"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -239,7 +255,9 @@
         "text": "E、B、C"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -266,7 +284,9 @@
         "text": "D1导通，D2截止，Uab＝9V"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -293,7 +313,9 @@
         "text": "电压放大和电流放大"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -320,8 +342,11 @@
         "text": "截止，1mA"
       }
     ],
-    "answer": "A（我的答案：B）",
-    "analysis": null
+    "answer": [
+      "A"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 B，标准答案 A。"
   },
   {
     "id": "e013",
@@ -347,7 +372,9 @@
         "text": "发射结反偏，集电结反偏"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -374,7 +401,9 @@
         "text": "100"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -384,7 +413,9 @@
     "type": "fill",
     "stem": "在半导体中存在两种载流子：一种是______，带正电；一种是自由电子，带______电。",
     "options": [],
-    "answer": "（1）空穴 （2）负",
+    "answer": [
+      "（1）空穴 （2）负"
+    ],
     "analysis": null
   },
   {
@@ -394,7 +425,9 @@
     "type": "fill",
     "stem": "______是指导电性能处在导体和绝缘体之间的物体。",
     "options": [],
-    "answer": "（1）半导体",
+    "answer": [
+      "（1）半导体"
+    ],
     "analysis": null
   },
   {
@@ -404,8 +437,11 @@
     "type": "fill",
     "stem": "二极管的基本特性是______；当温度升高时，二极管的正向压降会______。",
     "options": [],
-    "answer": "（1）单向导电性 （2）降低（我的答案：正向导通性 / 减小）",
-    "analysis": null
+    "answer": [
+      "（1）单向导电性 （2）降低"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 正向导通性 / 减小。"
   },
   {
     "id": "e018",
@@ -414,7 +450,9 @@
     "type": "fill",
     "stem": "三极管的工作状态有饱和、截止和______状态。",
     "options": [],
-    "answer": "（1）放大",
+    "answer": [
+      "（1）放大"
+    ],
     "analysis": null
   },
   {
@@ -424,7 +462,9 @@
     "type": "fill",
     "stem": "自然界的物体根据其导电能力(电阻率)的不同，可划分为导体、绝缘体和______。制作半导体器件，经典的半导体原材料：______和锗（或Ge）以及砷化镓(GaAs)等。",
     "options": [],
-    "answer": "（1）半导体 （2）硅（或Si）",
+    "answer": [
+      "（1）半导体 （2）硅（或Si）"
+    ],
     "analysis": null
   },
   {
@@ -434,7 +474,9 @@
     "type": "fill",
     "stem": "PN结加正向电压时，呈现______，具有较大的正向扩散电流。PN结加反向电压时，呈现高电阻，具有很小的反向漂移电流。由此可以得出结论：PN结具有______。",
     "options": [],
-    "answer": "（1）低电阻 （2）单向导电性",
+    "answer": [
+      "（1）低电阻 （2）单向导电性"
+    ],
     "analysis": null
   },
   {
@@ -444,7 +486,9 @@
     "type": "fill",
     "stem": "在外加电压的作用下，P型半导体中的电流主要是______电流，N型半导体中的电流主要是______电流。",
     "options": [],
-    "answer": "（1）空穴 （2）电子",
+    "answer": [
+      "（1）空穴 （2）电子"
+    ],
     "analysis": null
   },
   {
@@ -463,7 +507,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -482,7 +528,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -501,7 +549,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -520,7 +570,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -539,7 +591,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -558,7 +612,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -585,7 +641,9 @@
         "text": "相差270°"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -612,7 +670,9 @@
         "text": "发射结反偏，集电结0偏"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -639,7 +699,9 @@
         "text": "线性"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -666,7 +728,9 @@
         "text": "200"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -693,7 +757,9 @@
         "text": "倒置"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -712,7 +778,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -731,7 +799,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -750,7 +820,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -769,7 +841,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -788,7 +862,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -815,7 +891,9 @@
         "text": "360 kΩ"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -842,7 +920,9 @@
         "text": "把输入信号的幅值调小"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -869,7 +949,9 @@
         "text": "10"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -896,7 +978,9 @@
         "text": "IC:0.04mA，IB:1.5mA；UCE：12V"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -923,7 +1007,9 @@
         "text": "静态工作点不合适"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -950,7 +1036,9 @@
         "text": "都不是"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -969,7 +1057,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -988,7 +1078,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1007,7 +1099,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1403,7 +1497,9 @@
         "text": "差分放大电路"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -1430,7 +1526,9 @@
         "text": "是一种高电压增益、高输入电阻和低输出电阻的多级直接耦合放大电路"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -1457,8 +1555,11 @@
         "text": "电平配合问题，电阻"
       }
     ],
-    "answer": "A（我的答案：C）",
-    "analysis": null
+    "answer": [
+      "A"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 C，标准答案 A。"
   },
   {
     "id": "e065",
@@ -1484,7 +1585,9 @@
         "text": "第二级的输入电阻"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -1511,7 +1614,9 @@
         "text": "最末级的输出电阻"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -1538,7 +1643,9 @@
         "text": "电压变化"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -1565,7 +1672,9 @@
         "text": "第二级"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -1592,7 +1701,9 @@
         "text": "降低Ic"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -1611,7 +1722,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1630,7 +1743,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1649,7 +1764,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1668,7 +1785,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1695,7 +1814,9 @@
         "text": "零点漂移"
       }
     ],
-    "answer": "AB",
+    "answer": [
+      "AB"
+    ],
     "analysis": null
   },
   {
@@ -1722,7 +1843,9 @@
         "text": "阻容耦合"
       }
     ],
-    "answer": "BCD",
+    "answer": [
+      "BCD"
+    ],
     "analysis": null
   },
   {
@@ -1749,8 +1872,11 @@
         "text": "不利于集成化"
       }
     ],
-    "answer": "ABD（我的答案：ABCD）",
-    "analysis": null
+    "answer": [
+      "ABD"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 ABCD，标准答案 ABD。"
   },
   {
     "id": "e077",
@@ -1776,7 +1902,9 @@
         "text": "电流变大"
       }
     ],
-    "answer": "BC",
+    "answer": [
+      "BC"
+    ],
     "analysis": null
   },
   {
@@ -1803,7 +1931,9 @@
         "text": "不能放大微小交流信号问题"
       }
     ],
-    "answer": "AB",
+    "answer": [
+      "AB"
+    ],
     "analysis": null
   },
   {
@@ -1830,8 +1960,11 @@
         "text": "采用新的电路结构——差分（差动）放大电路"
       }
     ],
-    "answer": "ABCD（我的答案：ABC）",
-    "analysis": null
+    "answer": [
+      "ABCD"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 ABC，标准答案 ABCD。"
   },
   {
     "id": "e080",
@@ -1857,7 +1990,9 @@
         "text": "具备共模反馈电阻Re"
       }
     ],
-    "answer": "AB",
+    "answer": [
+      "AB"
+    ],
     "analysis": null
   },
   {
@@ -1884,7 +2019,9 @@
         "text": "具备补偿RE上的直流压降UEE"
       }
     ],
-    "answer": "ABCD",
+    "answer": [
+      "ABCD"
+    ],
     "analysis": null
   },
   {
@@ -1903,7 +2040,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1922,7 +2061,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1941,7 +2082,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1960,7 +2103,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -1979,7 +2124,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -1998,7 +2145,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -2017,7 +2166,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2036,7 +2187,9 @@
         "text": "错"
       }
     ],
-    "answer": "F",
+    "answer": [
+      "F"
+    ],
     "analysis": null
   },
   {
@@ -2055,7 +2208,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2074,7 +2229,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2093,7 +2250,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2112,7 +2271,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2139,7 +2300,9 @@
         "text": "偏置电路"
       }
     ],
-    "answer": "ABCD",
+    "answer": [
+      "ABCD"
+    ],
     "analysis": null
   },
   {
@@ -2166,8 +2329,11 @@
         "text": "若反馈信号与输入信号加在同一输入端(或同一电极)上，两者极性相反时，净输入电压减小，为负反馈；反之，极性相同为正反馈。"
       }
     ],
-    "answer": "ABCD（我的答案：ABD）",
-    "analysis": null
+    "answer": [
+      "ABCD"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 ABD，标准答案 ABCD。"
   },
   {
     "id": "e096",
@@ -2193,8 +2359,11 @@
         "text": "电流反馈"
       }
     ],
-    "answer": "AB（我的答案：ABCD）",
-    "analysis": null
+    "answer": [
+      "AB"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 ABCD，标准答案 AB。"
   },
   {
     "id": "e097",
@@ -2220,7 +2389,9 @@
         "text": "电流并联负反馈"
       }
     ],
-    "answer": "ABCD",
+    "answer": [
+      "ABCD"
+    ],
     "analysis": null
   },
   {
@@ -2247,7 +2418,9 @@
         "text": "三端"
       }
     ],
-    "answer": "ABC",
+    "answer": [
+      "ABC"
+    ],
     "analysis": null
   },
   {
@@ -2274,7 +2447,9 @@
         "text": "负反馈"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -2301,7 +2476,9 @@
         "text": "电流并联负反馈电路"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -2328,7 +2505,9 @@
         "text": "提高放大倍数稳定性"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2355,8 +2534,11 @@
         "text": "RF1引入的为负反馈，RF2引入的为正反馈"
       }
     ],
-    "answer": "D（我的答案：A）",
-    "analysis": null
+    "answer": [
+      "D"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 A，标准答案 D。"
   },
   {
     "id": "e103",
@@ -2382,7 +2564,9 @@
         "text": "并联电流负反馈"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2409,8 +2593,11 @@
         "text": "二极管元件"
       }
     ],
-    "answer": "A（我的答案：C）",
-    "analysis": null
+    "answer": [
+      "A"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 C，标准答案 A。"
   },
   {
     "id": "e105",
@@ -2436,8 +2623,11 @@
         "text": "电流串联负反馈"
       }
     ],
-    "answer": "A（我的答案：D）",
-    "analysis": null
+    "answer": [
+      "A"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 D，标准答案 A。"
   },
   {
     "id": "e106",
@@ -2463,7 +2653,9 @@
         "text": "6V"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2490,7 +2682,9 @@
         "text": "截止区和放大区"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2517,7 +2711,9 @@
         "text": "电压比较器"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -2544,7 +2740,9 @@
         "text": "虚短"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -2571,7 +2769,9 @@
         "text": "虚短"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -2598,7 +2798,9 @@
         "text": "-25mV"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -2625,7 +2827,9 @@
         "text": "每输入一组二进制代码，只有与其对应的输出端信号有效，其他输出端信号无效"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -2652,7 +2856,9 @@
         "text": "1"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2679,7 +2885,9 @@
         "text": "编码器"
       }
     ],
-    "answer": "ACD",
+    "answer": [
+      "ACD"
+    ],
     "analysis": null
   },
   {
@@ -2698,7 +2906,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": null
   },
   {
@@ -2717,7 +2927,9 @@
         "text": "错"
       }
     ],
-    "answer": "T",
+    "answer": [
+      "T"
+    ],
     "analysis": "第四部分 考试题目 三场考试中，只有「组合门电路测试」开放了试卷查看（考后可查）；「测验2」和「第一章测试」在交卷后提示“该试卷考完后不允许查看”，因此只能记录考试信息，无法获取题目。"
   },
   {
@@ -2744,7 +2956,9 @@
         "text": "滤波信号"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -2771,7 +2985,9 @@
         "text": "AB或非门输出"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -2798,7 +3014,9 @@
         "text": "编码器"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2825,7 +3043,9 @@
         "text": "开关状态"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -2852,7 +3072,9 @@
         "text": "ABC＝000"
       }
     ],
-    "answer": "A",
+    "answer": [
+      "A"
+    ],
     "analysis": null
   },
   {
@@ -2879,18 +3101,23 @@
         "text": "共阴极连接，低电平发光"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
     "id": "e123",
     "src": "考试一 组合门电路测试 · Q8",
     "srcKind": "exam",
-    "type": "single",
+    "type": "short",
     "stem": "逻辑函数表达式F＝(A+B)C的反函数是（ ）（原题四个选项均为公式图片，未转录）",
     "options": [],
-    "answer": "D",
-    "analysis": null
+    "answer": [
+      "反函数 $\\overline{F}=\\overline{(A+B)C}=\\bar A\\bar B+\\bar C$（用摩根定律：$\\overline{A+B}=\\bar A\\bar B$，$\\overline{AB}=\\bar A+\\bar B$）。"
+    ],
+    "analysis": null,
+    "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。"
   },
   {
     "id": "e124",
@@ -2916,18 +3143,24 @@
         "text": "（原题该选项内容缺失）"
       }
     ],
-    "answer": "C（我的答案：B）",
-    "analysis": null
+    "answer": [
+      "C"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 B，标准答案 C。"
   },
   {
     "id": "e125",
     "src": "考试一 组合门电路测试 · Q10",
     "srcKind": "exam",
-    "type": "single",
+    "type": "short",
     "stem": "摩根反演定律的正确表达式是：（ ）（原题四个选项均为公式图片，未转录）",
     "options": [],
-    "answer": "A",
-    "analysis": null
+    "answer": [
+      "摩根反演定律：$\\overline{A+B}=\\bar A\\cdot\\bar B$，$\\overline{A\\cdot B}=\\bar A+\\bar B$。"
+    ],
+    "analysis": null,
+    "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。"
   },
   {
     "id": "e126",
@@ -2953,18 +3186,24 @@
         "text": "置1"
       }
     ],
-    "answer": "D（我的答案：C）",
-    "analysis": null
+    "answer": [
+      "D"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 C，标准答案 D。"
   },
   {
     "id": "e127",
     "src": "考试一 组合门电路测试 · Q12",
     "srcKind": "exam",
-    "type": "single",
+    "type": "short",
     "stem": "与______相等的为（ ）（原题题干与选项均为公式图片，未转录）",
     "options": [],
-    "answer": "C（我的答案：D）",
-    "analysis": null
+    "answer": [
+      "原题题干与四个选项均为公式图片，文本里无法还原，此题跳过；如需掌握，请对照资料汇编「考试一」第 12 题原图。"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 D，标准答案 C。 本题不参与自测评分。"
   },
   {
     "id": "e128",
@@ -2990,28 +3229,36 @@
         "text": "将多个输入信号转换为二进制代码"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
     "id": "e129",
     "src": "考试一 组合门电路测试 · Q14",
     "srcKind": "exam",
-    "type": "single",
+    "type": "short",
     "stem": "两个变量输入的摩根反演定律的正确表达式是：（ ）（原题四个选项均为公式图片，未转录）",
     "options": [],
-    "answer": "D",
-    "analysis": null
+    "answer": [
+      "两变量摩根定律两条：$\\overline{A+B}=\\bar A\\bar B$；$\\overline{AB}=\\bar A+\\bar B$。"
+    ],
+    "analysis": null,
+    "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。"
   },
   {
     "id": "e130",
     "src": "考试一 组合门电路测试 · Q15",
     "srcKind": "exam",
-    "type": "single",
+    "type": "short",
     "stem": "或非表达式等于（ ）（原题四个选项均为公式图片，未转录）",
     "options": [],
-    "answer": "A",
-    "analysis": null
+    "answer": [
+      "或非 $Y=\\overline{A+B}=\\bar A\\cdot\\bar B$（即\"全 0 出 1\"）。"
+    ],
+    "analysis": null,
+    "note": " 原卷该题四个选项均为公式图片，未随文本转录；这里改为自测题，答案按教材写。"
   },
   {
     "id": "e131",
@@ -3037,7 +3284,9 @@
         "text": "2个与，2个或"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -3064,7 +3313,9 @@
         "text": "Y＝B"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -3091,7 +3342,9 @@
         "text": "有1出1，全零出零"
       }
     ],
-    "answer": "B",
+    "answer": [
+      "B"
+    ],
     "analysis": null
   },
   {
@@ -3118,7 +3371,9 @@
         "text": "输入相同，输出1，输入不同，输出零"
       }
     ],
-    "answer": "C",
+    "answer": [
+      "C"
+    ],
     "analysis": null
   },
   {
@@ -3145,8 +3400,11 @@
         "text": "5"
       }
     ],
-    "answer": "C（我的答案：D）",
-    "analysis": null
+    "answer": [
+      "C"
+    ],
+    "analysis": null,
+    "note": "原卷标注：本人作答 D，标准答案 C。"
   },
   {
     "id": "e136",
@@ -3172,7 +3430,9 @@
         "text": "3"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   },
   {
@@ -3199,7 +3459,9 @@
         "text": "5"
       }
     ],
-    "answer": "D",
+    "answer": [
+      "D"
+    ],
     "analysis": null
   }
 ]
