@@ -140,7 +140,10 @@
   }
 
   function mathHTML(src, display) {
-    return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(src, display) + '</span>';
+    var body = src;
+    // 行内公式里出现 \dfrac 时强制 displaystyle，否则分数在手机上小到看不清
+    if (!display && body.indexOf('\\dfrac') >= 0) body = '\\displaystyle ' + body;
+    return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(body, display) + '</span>';
   }
 
   // 先把公式段切出来再分别处理：文本段转义、公式段交给 KaTeX，

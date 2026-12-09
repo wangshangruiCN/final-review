@@ -2971,3 +2971,391 @@ body {
   color: rgba(74, 95, 115, 0.4);
   box-shadow: none;
 }
+
+/* ============================================================
+   移动端收口（最后一段，覆盖以上所有断点）
+   目标：390 宽下单列呼吸感，题目一屏能读，不出现横向滚动
+   ============================================================ */
+@media (max-width: 720px) {
+  :root {
+    --col-pad: 18px;
+    --radius: 12px;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  /* --- 导航：两行，第二行放面包屑 --- */
+  .nav {
+    height: auto;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+  .nav__inner {
+    flex-wrap: wrap;
+    gap: 10px;
+    row-gap: 6px;
+    padding: 0 14px;
+  }
+  .brand__mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .brand__title {
+    font-size: 13.5px;
+    letter-spacing: 0.08em;
+  }
+  .brand__sub {
+    display: none;
+  }
+  .nav__back {
+    padding: 4px 10px 4px 8px;
+    font-size: 11.5px;
+  }
+  .nav__right {
+    gap: 8px;
+  }
+  .nav__wrong {
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  .nav__meta {
+    display: none;
+  }
+  .trail {
+    order: 5;
+    flex-basis: 100%;
+    margin: 0;
+    padding: 4px 0 0;
+    border-left: 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--ink-4);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .trail .sep {
+    margin: 0 5px;
+  }
+
+  /* --- 页骨架 --- */
+  .page {
+    padding: 104px 18px 64px;
+  }
+
+  .eyebrow {
+    margin-bottom: 10px;
+    font-size: 9.5px;
+    letter-spacing: 0.2em;
+  }
+  .display,
+  .book-head .display {
+    font-size: 30px;
+    line-height: 1.28;
+    letter-spacing: 0.02em;
+  }
+  .lede {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.85;
+  }
+  .source,
+  .notice {
+    font-size: 12px;
+    line-height: 1.85;
+  }
+  .group-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+  }
+
+  /* --- 入口卡片 --- */
+  .entries {
+    gap: 12px;
+  }
+  .entry {
+    min-height: 0;
+    padding: 15px 14px;
+    gap: 12px;
+    border-radius: 12px;
+  }
+  .entry__num {
+    width: 26px;
+    font-size: 10.5px;
+  }
+  .entry__title {
+    font-size: 16.5px;
+    line-height: 1.45;
+  }
+  .entry__meta {
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+  .entry__arrow {
+    font-size: 13px;
+  }
+  .chips {
+    margin: 10px 0 0;
+    gap: 8px;
+  }
+  .chip-link {
+    padding: 7px 12px;
+    font-size: 12.5px;
+  }
+  .acc__panel {
+    padding: 2px 0 14px 0;
+  }
+  .acc__panel::before {
+    display: none;
+  }
+
+  /* --- 答题纸 --- */
+  .paper-stage {
+    max-width: 100%;
+    padding: 104px 14px 48px;
+  }
+  .paper {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin: 0;
+    padding: 24px 16px 18px;
+    border-radius: 14px;
+  }
+  .paper__head {
+    font-size: 11.5px;
+    letter-spacing: 0.04em;
+  }
+  .paper__progress {
+    margin: -24px -16px 18px;
+    border-radius: 14px 14px 0 0;
+  }
+  .q__stem {
+    margin: 18px 0 0;
+    font-size: 17.5px;
+    line-height: 1.85;
+    letter-spacing: 0.01em;
+  }
+  .opts {
+    margin-top: 18px;
+    gap: 10px;
+  }
+  .opt {
+    padding: 13px 11px;
+    gap: 9px;
+    border-radius: 10px;
+  }
+  .opt__key {
+    width: 22px;
+    height: 22px;
+    font-size: 11px;
+  }
+  .opt__text {
+    font-size: 15px;
+    line-height: 1.78;
+  }
+  .paper__foot {
+    margin: 22px -16px -18px;
+    padding: 14px 16px;
+    border-radius: 0 0 14px 14px;
+  }
+  .paper__actions {
+    gap: 10px;
+  }
+  .paper__actions .btn {
+    padding: 12px 16px;
+    font-size: 13.5px;
+  }
+  .paper__body {
+    min-height: 0;
+  }
+  .calc-hint {
+    margin-top: 16px;
+    padding: 14px;
+  }
+  .calc-hint__text {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  /* --- 答案 / 步骤 --- */
+  .answer {
+    margin-top: 20px;
+    padding-top: 18px;
+  }
+  .answer__label {
+    width: 46px;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+  }
+  .answer__verdict {
+    font-size: 14.5px;
+  }
+  .answer__text {
+    font-size: 14.5px;
+    line-height: 1.9;
+  }
+  .step {
+    gap: 12px;
+    padding: 16px 0;
+  }
+  .step__no {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .step__title {
+    font-size: 15.5px;
+  }
+  .step__note {
+    font-size: 14px;
+    line-height: 1.9;
+  }
+  .step__math,
+  .step__m,
+  .katex-display,
+  .math,
+  .math-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    max-width: 100%;
+  }
+  .calc-tip {
+    font-size: 13px;
+    line-height: 1.85;
+  }
+  .calc-result__text {
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+
+  /* --- 知识点页 --- */
+  .note {
+    max-width: 100%;
+    padding: 104px 16px 56px;
+  }
+  .note__head {
+    padding: 0 2px 18px;
+  }
+  .note__head .display {
+    font-size: 26px;
+  }
+  .topic {
+    padding: 22px 18px;
+    border-radius: 14px;
+  }
+  .topic__title {
+    margin-bottom: 14px;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+  }
+  .topic__list li {
+    gap: 12px;
+    padding: 14px 0;
+    font-size: 14.5px;
+    line-height: 1.95;
+  }
+  .topic__list .no {
+    width: 20px;
+    font-size: 10px;
+  }
+  .rel {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 14px 0;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .rel__arrow {
+    display: none;
+  }
+  .video {
+    padding: 13px 14px;
+    gap: 12px;
+  }
+  .video__title {
+    font-size: 14px;
+  }
+  .video__meta {
+    font-size: 11.5px;
+  }
+  .note__foot {
+    margin-top: 26px;
+    padding-top: 18px;
+  }
+
+  /* --- 错题本空状态 --- */
+  .empty {
+    padding: 36px 20px;
+    border-radius: 14px;
+  }
+  .empty__title {
+    font-size: 17px;
+  }
+  .empty__text {
+    font-size: 13px;
+    line-height: 1.9;
+  }
+
+  /* --- 书架 --- */
+  .stage {
+    padding: 104px 18px 56px;
+  }
+  .shelf__row {
+    gap: 14px;
+  }
+  .shelf__foot {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 380px) {
+  .page {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .display,
+  .book-head .display {
+    font-size: 27px;
+  }
+  .q__stem {
+    font-size: 16.5px;
+  }
+  .opt__text {
+    font-size: 15px;
+  }
+}
+
+/* 移动端：公式块允许横向滑动，不再被纸边裁切 */
+@media (max-width: 720px) {
+  .step__body {
+    min-width: 0;
+  }
+  .math--block,
+  .step__math,
+  .answer__text .math--block {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .math--block > .katex-display,
+  .katex-display {
+    margin: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 6px;
+  }
+  .katex {
+    font-size: 1.06em;
+  }
+  .step__math .katex,
+  .math--block .katex,
+  .q__stem .katex {
+    font-size: 1.12em;
+  }
+}
