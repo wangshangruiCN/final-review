@@ -3725,3 +3725,8 @@ body.is-locked { overflow: hidden; }
 .shelf__row {
   justify-content: center;
 }
+
+/* 同一章里多张入口卡之间留出间距 */
+.chapter > .entry + .entry {
+  margin-top: 12px;
+}

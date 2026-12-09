@@ -554,8 +554,9 @@
       crumb = '错题本';
       if (!list.length) return wrongView(book.id);
     } else if (scope === 'exam' || scope === 'drill') {
+      var srcKey = scope === 'drill' ? 'self' : 'exam';
       list = allQuestions(book).filter(function (q) {
-        return (q.source || 'exam') === scope;
+        return (q.source || 'exam') === srcKey;
       });
       crumb = scope === 'drill' ? '自编练习' : '原卷真题';
       if (!list.length) return bookView(book.id);
