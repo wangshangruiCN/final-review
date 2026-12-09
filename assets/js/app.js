@@ -364,8 +364,11 @@
       return q.type === 'design';
     }).length;
     var keyCount = calcCount + designCount;
+    var hasSplits = allQuestions(book).some(function (q) {
+      return q.source === 'exam' || q.source === 'self';
+    });
     var examN = allQuestions(book).filter(function (q) {
-      return (q.source || 'exam') === 'exam';
+      return q.source === 'exam';
     }).length;
     var selfN = allQuestions(book).filter(function (q) {
       return q.source === 'self';
@@ -422,7 +425,7 @@
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
         '</a>' +
-        (examN || selfN
+        (hasSplits && (examN || selfN)
           ? (examN ? '<a class="entry" href="#/practice/' + esc(book.id) + '/exam">' +
             '<span class="entry__num">原卷</span>' +
             '<span class="entry__body">' +
@@ -454,7 +457,7 @@
             '</div>'
           : '') +
         '<div class="chapter">' +
-        '<a class="entry" href="#/formulas/' + esc(book.id) + '">' +
+        (book.formulas ? '<a class="entry" href="#/formulas/' + esc(book.id) + '">' +
         '<span class="entry__num">公式</span>' +
         '<span class="entry__body">' +
         '<span class="entry__title">必背公式</span>' +
@@ -463,7 +466,7 @@
         }, 0) || '—') + ' 条 · 公式、符号、单位、易错一起看</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
-        '</a>' +
+        '</a>' : '') +
         '<a class="entry entry--wrong' + (wrongN ? '' : ' is-empty') + '" href="#/wrong/' + esc(book.id) + '">' +
         '<span class="entry__num">错题</span>' +
         '<span class="entry__body">' +
@@ -600,11 +603,19 @@
       if (!list.length) return wrongView(book.id);
     } else if (scope === 'exam' || scope === 'drill') {
       var srcKey = scope === 'drill' ? 'self' : 'exam';
-      list = allQuestions(book).filter(function (q) {
-        return (q.source || 'exam') === srcKey;
+      var anySplit = allQuestions(book).some(function (q) {
+        return q.source === 'exam' || q.source === 'self';
       });
-      crumb = scope === 'drill' ? '自编练习' : '原卷真题';
-      if (!list.length) return bookView(book.id);
+      if (!anySplit) {
+        list = allQuestions(book);
+        crumb = '整套';
+      } else {
+        list = allQuestions(book).filter(function (q) {
+          return (q.source || 'exam') === srcKey;
+        });
+        crumb = scope === 'drill' ? '自编练习' : '原卷真题';
+        if (!list.length) return bookView(book.id);
+      }
     } else {
       var ch = findChapter(book, scope) || (book.chapters || [])[0];
       if (!ch) return bookView(book.id);
@@ -1317,15 +1328,15 @@
     );
   }
 
-  function formulaGroups(no) {
-    var all = window.LIQUID_FORMULAS || [];
+  function formulaGroups(no, book) {
+    var all = book && book.formulas === 'liquid' ? window.LIQUID_FORMULAS || [] : [];
     return all.filter(function (g) {
       return !no || g.ch === no;
     });
   }
 
   function formulasHTML(book, no) {
-    var groups = formulaGroups(no);
+    var groups = formulaGroups(no, book);
     if (!groups.length) return '';
     var items = [];
     groups.forEach(function (g) {
@@ -1380,6 +1391,7 @@
   function formulasView(bookId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
+    if (book.formulas !== 'liquid') return bookView(book.id);
     currentBookId = book.id;
     var all = window.LIQUID_FORMULAS || [];
     if (!all.length) return bookView(book.id);

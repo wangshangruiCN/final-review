@@ -41,6 +41,7 @@
 
   var book = {
     id: 'liquid',
+  formulas: 'liquid',
     title: '液气压传动与控制',
     code: 'B09039025',
     term: '2026 秋',
