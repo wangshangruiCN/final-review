@@ -21,7 +21,7 @@
         "m": "\\frac{C(s)}{R(s)}=\\frac{P_1\\Delta_1}{\\Delta}=\\frac{G_1G_2G_3}{1+G_2H_1+G_1G_2G_3}"
       }
     ],
-    "result": "\\dfrac{C(s)}{R(s)}=\\dfrac{G_1G_2G_3}{1+G_2H_1+G_1G_2G_3}",
+    "result": "$\\dfrac{C(s)}{R(s)}=\\dfrac{G_1G_2G_3}{1+G_2H_1+G_1G_2G_3}$",
     "tip": "方框图题先数「回路」再套梅森公式，比一步步等效化简快，也不容易漏掉外环。"
   },
   {
@@ -51,7 +51,7 @@
         "m": "\\frac{Y(s)}{X(s)}=\\frac{AK_q}{s\\left(K_cms+K_cc+A^2\\right)}"
       }
     ],
-    "result": "\\dfrac{Y(s)}{X(s)}=\\dfrac{AK_q}{s\\left(K_cms+K_cc+A^2\\right)}",
+    "result": "$\\dfrac{Y(s)}{X(s)}=\\dfrac{AK_q}{s\\left(K_cms+K_cc+A^2\\right)}$",
     "tip": "这道题的关键是先把 $P$ 消掉：$p$ 是负载压力，题目让它同时出现在阀的流量方程和负载力方程里，正好用来连两个局部框图。"
   },
   {

@@ -1284,11 +1284,21 @@ a {
 }
 
 .calc-result__body {
-  margin-top: 8px;
+  margin-top: 9px;
   font-family: var(--serif);
-  font-size: 15px;
-  line-height: 1.95;
+  font-size: 15.5px;
+  line-height: 2.05;
   color: var(--ink);
+  word-break: break-word;
+}
+.calc-result__body .math--block,
+.calc-result__body .katex-display {
+  margin: 4px 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.calc-result__body .katex {
+  font-size: 1.05em;
 }
 
 .calc-tip {

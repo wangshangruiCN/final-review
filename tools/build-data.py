@@ -49,12 +49,34 @@ def load(name):
     return sorted(rows, key=order)
 
 
+JUDGE_OPTS = [{"key": "T", "text": "正确"}, {"key": "F", "text": "错误"}]
+TRUE_SET = {"T", "Y", "√", "对", "正确", "TRUE", "是"}
+FALSE_SET = {"F", "N", "×", "错", "错误", "FALSE", "否"}
+
+
 def normalize(default_type, item):
     q = {"id": item["id"], "type": item.get("type") or default_type, "stem": item["stem"]}
     for key in KEEP:
         value = item.get(key)
         if value not in (None, "", []):
             q[key] = value
+
+    # 判断题：题库里只有 answer: "T"/"F"，渲染层按选项题处理，这里补出两个选项
+    if q["type"] == "judge":
+        ans = q.get("answer")
+        if isinstance(ans, str):
+            token = ans.strip()
+            up = token.upper()
+            if token in TRUE_SET or up in TRUE_SET:
+                q["answer"] = ["T"]
+            elif token in FALSE_SET or up in FALSE_SET:
+                q["answer"] = ["F"]
+            else:
+                q["answer"] = [token[:1].upper()]
+        if not q.get("options"):
+            q["options"] = JUDGE_OPTS
+        if q.get("note") and not q.get("explanation"):
+            q["explanation"] = q.pop("note")
     return q
 
 

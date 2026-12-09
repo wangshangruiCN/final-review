@@ -146,6 +146,9 @@
     return '<span class="math' + (display ? ' math--block' : '') + '">' + tex(body, display) + '</span>';
   }
 
+  // 兜底：整段是 LaTeX 命令却没有 $ 定界（历史数据写漏），照公式渲染，别把 \dfrac 当正文显示
+  var LATEX_CMD_RE = /\\(dfrac|frac|sqrt|left|right|mathrm|text|times|cdot|approx|pm|circ|zeta|omega|nu|alpha|beta|theta|pi|Delta|sigma|varepsilon|infty|rightarrow|to)/;
+
   // 先把公式段切出来再分别处理：文本段转义、公式段交给 KaTeX，
   // 这样 LaTeX 里的 & < > 不会被 HTML 转义破坏。
   function rich(v) {
@@ -159,6 +162,7 @@
         if (part.slice(0, 2) === '\\[') return mathHTML(part.slice(2, -2), true);
         if (part.slice(0, 2) === '\\(') return mathHTML(part.slice(2, -2), false);
         if (part.charAt(0) === '$' && part.slice(-1) === '$') return mathHTML(part.slice(1, -1), false);
+        if (LATEX_CMD_RE.test(part)) return mathHTML(part.trim(), part.trim().length > 48);
         return esc(part);
       })
       .join('');
@@ -921,7 +925,7 @@
     return (
       '<li class="' + cls + '" data-key="' + esc(o.key) + '" role="button"' +
       ' tabindex="' + (ans.checked ? -1 : 0) + '" aria-pressed="' + (chosen ? 'true' : 'false') + '">' +
-      '<span class="opt__key">' + esc(o.key) + '</span>' +
+      '<span class="opt__key">' + esc(q.type === 'judge' ? (o.key === 'T' ? '√' : '×') : o.key) + '</span>' +
       '<span class="opt__text">' + rich(o.text) + '</span>' +
       '<span class="opt__mark" aria-hidden="true">' + mark + '</span>' +
       '</li>'
@@ -939,7 +943,14 @@
 
   function answerHTML(q, ans) {
     var right = isRight(q, ans);
-    var correctText = q.answer.slice().sort().join('、');
+    var correctText = q.answer
+      .slice()
+      .sort()
+      .map(function (k) {
+        if (q.type === 'judge') return k === 'T' ? '正确' : '错误';
+        return k;
+      })
+      .join('、');
 
     var verdict = right
       ? '<p class="answer__verdict is-ok">回答正确</p>'
@@ -976,6 +987,7 @@
         (q.options || []).forEach(function (o) {
           if (o.key === k) hit = o;
         });
+        if (q.type === 'judge') return esc(hit ? hit.text : k);
         return esc(k) + (hit ? '．' + rich(hit.text) : '');
       })
       .join('<br>');
