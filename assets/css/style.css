@@ -7,7 +7,7 @@
 /* ---------- 1. 变量 ---------- */
 :root {
   --bg: #f6f6f3;
-  --paper: #fffefb;
+  --paper: #ffffff;
 
   --ink: #1c1c1a;
   --ink-2: #4a4944;
@@ -1776,6 +1776,7 @@ a {
   max-width: 780px;
   margin: 0 auto;
   padding: 40px 52px 28px;
+  background: var(--paper);
   border: 1px solid var(--line-soft);
   border-radius: var(--radius);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 50px -40px rgba(28, 28, 26, 0.7);
@@ -3368,4 +3369,70 @@ body {
   .q__stem .katex {
     font-size: 1.12em;
   }
+}
+
+/* 手机端：答题区配色统一，去掉页脚的灰带 */
+@media (max-width: 720px) {
+  .paper {
+    background: #fff;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 18px 34px -30px rgba(20, 34, 48, 0.45);
+  }
+  .paper__foot {
+    background: none;
+  }
+  .paper__progress {
+    background: rgba(28, 28, 26, 0.06);
+  }
+}
+
+/* 手机端：答题区标签改为上方小标题，避免「正确答/案」折行 */
+@media (max-width: 720px) {
+  .answer {
+    margin-top: 22px;
+  }
+  .answer__block {
+    display: block;
+    margin-bottom: 18px;
+  }
+  .answer__label {
+    display: block;
+    width: auto;
+    padding-top: 0;
+    margin-bottom: 5px;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+  }
+  .answer__block p {
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  .answer__verdict {
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .answer__notes div {
+    display: block;
+  }
+  .answer__notes dt {
+    display: inline-block;
+    margin-right: 6px;
+  }
+}
+
+/* 冷调统一：纸面/文字/发丝线全部换成中性偏冷，去掉旧暖灰的「突感」 */
+:root {
+  --bg: #f2f5f9;
+  --paper: #ffffff;
+  --ink: #141a21;
+  --ink-2: #44515f;
+  --ink-3: #77828f;
+  --ink-4: #a7b1bc;
+  --line: rgba(20, 34, 48, 0.13);
+  --line-soft: rgba(20, 34, 48, 0.075);
+  --accent: #2f6a9e;
+  --accent-soft: #e9f1f8;
+  --ok: #2c6b4f;
+  --ok-soft: #e8f2ec;
+  --no: #a34a4a;
+  --no-soft: #fbecec;
 }
