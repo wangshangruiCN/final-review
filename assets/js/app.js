@@ -1402,6 +1402,11 @@
       '<div class="fx__math">' + mathHTML(it.tex, true) + '</div>' +
       (sym ? '<table class="fx__table">' + sym + '</table>' : '') +
       (it.note ? '<p class="fx__note">' + rich(it.note) + '</p>' : '') +
+      (it.steps && it.steps.length
+        ? '<ol class="fx__steps">' + it.steps.map(function (st) {
+            return '<li>' + rich(st) + '</li>';
+          }).join('') + '</ol>'
+        : '') +
       (key ? formulaExamplesHTML(key, book, chNo) : '') +
       '</div>'
     );
@@ -1471,7 +1476,19 @@
   function formulaSet(book) {
     if (!book || !book.formulas) return [];
     if (book.formulas === 'liquid') return window.LIQUID_FORMULAS || [];
-    if (book.formulas === 'eda') return window.EDA_FORMULAS || [];
+    if (book.formulas === 'eda') {
+      var base = (window.EDA_FORMULAS || []).map(function (g) {
+        return { ch: g.ch, title: g.title, items: g.items.slice() };
+      });
+      (window.EDA_FORMULAS_EXTRA || []).forEach(function (ex) {
+        var hit = null;
+        for (var i = 0; i < base.length; i++) if (base[i].ch === ex.ch) hit = base[i];
+        if (hit) {
+          ex.items.forEach(function (it) { hit.items.push(it); });
+        }
+      });
+      return base;
+    }
     return [];
   }
 
