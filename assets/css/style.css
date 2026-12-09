@@ -3436,3 +3436,148 @@ body {
   --no: #a34a4a;
   --no-soft: #fbecec;
 }
+
+/* ============================================================
+   玻璃系统 v6：除了顶栏，卡片 / 按钮 / 选项 / 纸面 / 侧栏区块
+   全部换成同一套半透明磨砂材质，底色带冷光彩晕
+   ============================================================ */
+:root {
+  --glass-2: rgba(255, 255, 255, 0.62);
+  --glass-3: rgba(255, 255, 255, 0.78);
+  --glass-4: rgba(255, 255, 255, 0.9);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-edge-2: rgba(23, 42, 61, 0.1);
+  --glass-shadow: 0 10px 30px -18px rgba(18, 38, 62, 0.35), 0 2px 6px -4px rgba(18, 38, 62, 0.14);
+  --glass-shadow-lg: 0 26px 60px -34px rgba(18, 38, 62, 0.45), 0 4px 12px -8px rgba(18, 38, 62, 0.16);
+  --glass-blur: saturate(168%) blur(18px);
+}
+
+body {
+  background:
+    radial-gradient(780px 520px at 10% -8%, rgba(96, 165, 250, 0.24), transparent 62%),
+    radial-gradient(700px 480px at 94% 2%, rgba(129, 140, 248, 0.2), transparent 60%),
+    radial-gradient(760px 540px at 82% 96%, rgba(45, 212, 191, 0.13), transparent 62%),
+    radial-gradient(520px 420px at 22% 90%, rgba(244, 114, 182, 0.08), transparent 66%),
+    linear-gradient(180deg, #f8fbfe 0%, #eef4fa 46%, #e8eef7 100%);
+  background-attachment: fixed;
+}
+
+/* 卡片类 */
+.entry,
+.chapter,
+.empty,
+.note,
+.topic,
+.video {
+  background-color: rgba(255, 255, 255, 0.56);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 46%);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--glass-shadow), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.entry:hover,
+.chapter:hover,
+.video:hover {
+  background-color: rgba(255, 255, 255, 0.76);
+  border-color: #fff;
+  box-shadow: var(--glass-shadow-lg);
+}
+
+.acc__head[aria-expanded="true"] {
+  background: var(--glass-3);
+  border-color: #fff;
+  box-shadow: var(--glass-shadow-lg);
+}
+
+/* 胶囊 / 按钮 */
+.chip-link,
+.chips a,
+.btn,
+.btn--quiet,
+.paper__todo button,
+.paper__todo a {
+  background: var(--glass-3);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 6px 16px -12px rgba(18, 38, 62, 0.4);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+  backdrop-filter: saturate(160%) blur(10px);
+}
+
+.chip-link:hover,
+.chips a:hover,
+.btn--quiet:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+.chip-link.is-key,
+.chips a.is-key {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(47, 106, 158, 0.5);
+  color: #1f4d75;
+}
+
+.btn--primary,
+button.btn--primary {
+  background: linear-gradient(180deg, #3d7fb8 0%, #2f6a9e 100%);
+  border: 1px solid rgba(33, 88, 136, 0.9);
+  color: #fff;
+  box-shadow: 0 12px 26px -16px rgba(47, 106, 158, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.btn--primary:hover {
+  background: linear-gradient(180deg, #468cc6 0%, #35729f 100%);
+}
+
+/* 纸面：保留可读性，带一点玻璃边 */
+.paper {
+  background: var(--glass-4);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  -webkit-backdrop-filter: saturate(150%) blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+/* 选项 */
+.opt {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 34, 48, 0.07);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+}
+.opt:hover {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(20, 34, 48, 0.12);
+}
+.opt.is-chosen {
+  background: rgba(47, 106, 158, 0.1);
+  border-color: rgba(47, 106, 158, 0.4);
+}
+.opt.is-correct {
+  background: rgba(44, 107, 79, 0.1);
+  border-color: rgba(44, 107, 79, 0.38);
+}
+.opt.is-wrong {
+  background: rgba(163, 74, 74, 0.09);
+  border-color: rgba(163, 74, 74, 0.34);
+}
+
+/* 段落小标题 / 分组线 */
+.section-title,
+.entries__label,
+.group-label {
+  color: var(--ink-3);
+}
+
+@media (max-width: 720px) {
+  .entry,
+  .chapter,
+  .empty,
+  .note,
+  .topic,
+  .paper {
+    -webkit-backdrop-filter: saturate(150%) blur(12px);
+    backdrop-filter: saturate(150%) blur(12px);
+  }
+}
