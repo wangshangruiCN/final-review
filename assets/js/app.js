@@ -985,9 +985,12 @@
         (sample ? ' <em class="chip">样题</em>' : '') +
         '<span class="paper__idx-mark" aria-hidden="true">目录</span>' +
         '</button>' +
-      '<span class="paper__type">' +
+      '<span class="paper__meta-right">' +
+        (q.from ? '<span class="paper__src">' + esc(q.from) + '</span>' : '') +
+        '<span class="paper__type">' +
         (q.source === 'self' ? '<em class="chip chip--self">自编</em> ' : '') +
         typeLabel + '</span>' +
+      '</span>' +
       '</header>' +
       '<div class="paper__rule"></div>' +
       '<div class="paper__body">' +
@@ -1348,7 +1351,7 @@
     return '<div class="fx-list">' + items.join('') + '</div>';
   }
 
-  function figureHTML(fig) {
+  function figureBlockHTML(fig) {
     if (!fig || !fig.src) return '';
     var parts = (fig.parts || [])
       .map(function (r) {
@@ -1506,7 +1509,7 @@
         ? section('本章要点', points ? '<ul class="topic__list">' + points + '</ul>' : '') +
           section('必背公式', formulasHTML(book, chapter.no)) +
           section('必会计算', calc ? '<ul class="calc-list">' + calc + '</ul>' : '') +
-          section('重点图', figureHTML(note.figure)) +
+          section('重点图', figureBlockHTML(note.figure)) +
           section('知识关系', links ? '<ul class="link-list">' + links + '</ul>' : '')
         : emptyNote) +
       section('推荐视频', videoHTML(book, chapter.no));
