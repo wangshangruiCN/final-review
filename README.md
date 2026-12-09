@@ -1,5 +1,8 @@
 # 期末复习 · FINAL REVIEW
 
+**在线版：<https://wangshangruiCN.github.io/final-review/>**
+（GitHub Pages，推送到 `main` 后 1 分钟左右自动更新）
+
 把期末复习资料做成一个能“逐题过”的静态小站：书架选科目 → 科目书页 → 按章节/题型刷题 → 答完展开答案与解题步骤。
 
 纯 HTML / CSS / JS，**没有框架、没有构建、没有后端**，所有页面由 `assets/js/app.js` 在浏览器里渲染，题库与渲染完全分离。
