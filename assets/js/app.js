@@ -1219,7 +1219,83 @@
       .join('');
   }
 
-  function formulaItemHTML(it) {
+  var liquidExamIndexCache = null;
+  function liquidExamMap() {
+    if (liquidExamIndexCache) return liquidExamIndexCache;
+    liquidExamIndexCache = {};
+    var book = getBook('liquid');
+    if (!book) return liquidExamIndexCache;
+    var list = [].concat
+      .apply([], (book.chapters || []).map(function (c) {
+        return c.questions || [];
+      }))
+      .filter(function (q) {
+        return (q.source || 'exam') === 'exam';
+      });
+    list.forEach(function (q, i) {
+      liquidExamIndexCache[q.id] = { index: i, q: q };
+    });
+    return liquidExamIndexCache;
+  }
+
+  function formulaExamplesHTML(key) {
+    var map = (window.LIQUID_FORMULA_Q || {})[key] || [];
+    var index = liquidExamMap();
+    var items = map
+      .map(function (id) {
+        return index[id];
+      })
+      .filter(Boolean);
+    if (!items.length) {
+      return (
+        '<button class="fx-q" type="button" data-acc="fxq-' + key + '" aria-expanded="false">' +
+        '<span>对应原题</span><span class="fx-q__n">本章暂无原题</span>' +
+        '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
+        '<div class="fx-q__panel" id="fxq-' + key + '" hidden>' +
+        '<p class="fx-q__none">这套卷子里没有直接考这条公式的题，先记住式子与适用条件。</p>' +
+        '</div>'
+      );
+    }
+    var cards = items
+      .map(function (row) {
+        var q = row.q;
+        var ans;
+        if (q.type === 'judge') {
+          ans = (q.answer || [])[0] === 'F' ? '错误' : '正确';
+        } else if (Array.isArray(q.answer)) {
+          ans = q.answer.join('、');
+        } else if (q.answer) {
+          ans = String(q.answer);
+        } else if (q.blanks) {
+          ans = [].concat(q.blanks).join(' / ');
+        } else if (q.result) {
+          ans = String(q.result);
+        } else {
+          ans = '见原题解析';
+        }
+        var why = q.analysis ? '<span class="fx-qa__why">' + rich(q.analysis) + '</span>' : '';
+        return (
+          '<a class="fx-qa" href="#/practice/liquid/exam?i=' + row.index + '">' +
+          '<span class="fx-qa__meta">原卷 · 第 ' +
+            (Number(String(q.id).replace(/[^0-9]/g, '')) || row.index + 1) +
+            ' 题 · ' + (TYPE_LABEL[q.type] || '题') + '</span>' +
+          '<span class="fx-qa__stem">' + rich(q.stem) + '</span>' +
+          '<span class="fx-qa__ans">正确答案 ' + esc(ans) + '</span>' +
+          why +
+          '<span class="fx-qa__go">去原题 →</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+    return (
+      '<button class="fx-q" type="button" data-acc="fxq-' + key + '" aria-expanded="false">' +
+      '<span>对应原题</span><span class="fx-q__n">' + items.length + ' 题</span>' +
+      '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
+      '<div class="fx-q__panel" id="fxq-' + key + '" hidden>' + cards + '</div>'
+    );
+  }
+
+  function formulaItemHTML(it, key) {
     var sym = (it.symbols || [])
       .map(function (row) {
         return (
@@ -1236,6 +1312,7 @@
       '<div class="fx__math">' + mathHTML(it.tex, true) + '</div>' +
       (sym ? '<table class="fx__table">' + sym + '</table>' : '') +
       (it.note ? '<p class="fx__note">' + rich(it.note) + '</p>' : '') +
+      (key ? formulaExamplesHTML(key) : '') +
       '</div>'
     );
   }
@@ -1252,8 +1329,9 @@
     if (!groups.length) return '';
     var items = [];
     groups.forEach(function (g) {
-      g.items.forEach(function (it) {
-        items.push(formulaItemHTML(it));
+      var gi = (window.LIQUID_FORMULAS || []).indexOf(g);
+      g.items.forEach(function (it, ii) {
+        items.push(formulaItemHTML(it, gi + '-' + ii));
       });
     });
     return '<div class="fx-list">' + items.join('') + '</div>';
@@ -1309,13 +1387,28 @@
       return n + g.items.length;
     }, 0);
     var body = all
-      .map(function (g) {
+      .map(function (g, gi) {
+        var pid = 'fxg-' + g.ch;
+        var open = gi === 0;
         return (
-          '<section class="topic">' +
-          '<h2 class="topic__title">' + esc(g.title) + '</h2>' +
+          '<div class="acc">' +
+          '<button class="entry acc__head fx-group" type="button" data-acc="' + pid + '"' +
+          ' aria-expanded="' + (open ? 'true' : 'false') + '">' +
+          '<span class="entry__num">' + (g.ch < 10 ? '0' : '') + g.ch + '</span>' +
+          '<span class="entry__body">' +
+          '<span class="entry__title">' + esc(g.title) + '</span>' +
+          '<span class="entry__meta">' + g.items.length + ' 条公式 · 点开展开</span>' +
+          '</span>' +
+          '<span class="entry__arrow acc__sign" aria-hidden="true">+</span>' +
+          '</button>' +
+          '<div class="acc__panel" id="' + pid + '"' + (open ? '' : ' hidden') + '>' +
           '<div class="fx-list">' +
-          g.items.map(formulaItemHTML).join('') +
-          '</div></section>'
+          g.items
+            .map(function (it, ii) {
+              return formulaItemHTML(it, gi + '-' + ii);
+            })
+            .join('') +
+          '</div></div></div>'
         );
       })
       .join('');
@@ -1533,7 +1626,7 @@
     var panel = document.getElementById(pid);
     if (!panel) return;
     var isOpen = head.getAttribute('aria-expanded') === 'true';
-    var scope = head.closest('.entries') || document;
+    var scope = head.closest('[data-acc-scope]') || head.parentElement || document;
     Array.prototype.forEach.call(scope.querySelectorAll('[data-acc][aria-expanded="true"]'), function (h) {
       if (h === head) return;
       h.setAttribute('aria-expanded', 'false');
