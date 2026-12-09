@@ -329,6 +329,12 @@
       return q.type === 'design';
     }).length;
     var keyCount = calcCount + designCount;
+    var examN = allQuestions(book).filter(function (q) {
+      return (q.source || 'exam') === 'exam';
+    }).length;
+    var selfN = allQuestions(book).filter(function (q) {
+      return q.source === 'self';
+    }).length;
     var wrongN = wrongIds(book.id).length;
     currentBookId = book.id;
 
@@ -368,6 +374,7 @@
         (book.sample
           ? '<p class="notice">当前题库是按教学大纲和教案排的样题，只用来说明版式与公式，还没有和资料里的原题逐条核对。资料到手后逐章替换。</p>'
           : '') +
+        (book.noticeText ? '<p class="notice">' + esc(book.noticeText) + '</p>' : '') +
         (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
         '</header>' +
         '<div class="entries">' +
@@ -380,6 +387,24 @@
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
         '</a>' +
+        (examN || selfN
+          ? (examN ? '<a class="entry" href="#/practice/' + esc(book.id) + '/exam">' +
+            '<span class="entry__num">原卷</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">原卷真题</span>' +
+            '<span class="entry__meta">' + examN + ' 题 · 半期考试卷原题</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>' : '') +
+            (selfN ? '<a class="entry" href="#/practice/' + esc(book.id) + '/drill">' +
+            '<span class="entry__num">自编</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">自编练习</span>' +
+            '<span class="entry__meta">' + selfN + ' 题 · 按课件补的，不是原卷</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>' : '')
+          : '') +
         '</div>' +
         (keyCount
           ? '<div class="chapter">' +
@@ -528,6 +553,12 @@
       });
       crumb = '错题本';
       if (!list.length) return wrongView(book.id);
+    } else if (scope === 'exam' || scope === 'drill') {
+      list = allQuestions(book).filter(function (q) {
+        return (q.source || 'exam') === scope;
+      });
+      crumb = scope === 'drill' ? '自编练习' : '原卷真题';
+      if (!list.length) return bookView(book.id);
     } else {
       var ch = findChapter(book, scope) || (book.chapters || [])[0];
       if (!ch) return bookView(book.id);
@@ -895,7 +926,9 @@
         (sample ? ' <em class="chip">样题</em>' : '') +
         '<span class="paper__idx-mark" aria-hidden="true">目录</span>' +
         '</button>' +
-      '<span class="paper__type">' + typeLabel + '</span>' +
+      '<span class="paper__type">' +
+        (q.source === 'self' ? '<em class="chip chip--self">自编</em> ' : '') +
+        typeLabel + '</span>' +
       '</header>' +
       '<div class="paper__rule"></div>' +
       '<div class="paper__body">' +

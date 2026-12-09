@@ -1,0 +1,1 @@
+window.LIQUID_DRILL = [];
