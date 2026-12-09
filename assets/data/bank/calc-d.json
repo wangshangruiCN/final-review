@@ -1,0 +1,107 @@
+[
+  {
+    "id": "a07",
+    "ch": 2,
+    "type": "calc",
+    "stem": "系统的结构框图如下图所示，将结构框图化简，求出其传递函数 $X_o/X_i$。",
+    "figure": "assets/img/control/p35-3.png",
+    "steps": [
+      {
+        "t": "看清只有一条前向通道",
+        "d": "从 $X_i$ 到 $X_o$ 只有一条通路：$G_1\\to G_2\\to G_3$，而且 $G_2$ 是两个回路的公共部分。",
+        "m": "P_1 = G_1G_2G_3,\\qquad \\Delta_1 = 1"
+      },
+      {
+        "t": "两条回路",
+        "d": "$H_1$ 从 $G_2$ 之后取出、送回最前面的相加点；$H_2$ 从输出 $X_o$ 取出、送回第二个相加点。两条都经过 $G_2$，互相接触。",
+        "m": "L_1 = -G_1G_2H_1,\\qquad L_2 = -G_2G_3H_2"
+      },
+      {
+        "t": "写特征式",
+        "m": "\\Delta = 1 - (L_1+L_2) = 1 + G_1G_2H_1 + G_2G_3H_2"
+      },
+      {
+        "t": "代入梅逊公式",
+        "m": "\\frac{X_o}{X_i} = \\frac{G_1G_2G_3}{1 + G_1G_2H_1 + G_2G_3H_2}"
+      }
+    ],
+    "result": "$\\dfrac{X_o}{X_i}=\\dfrac{G_1G_2G_3}{1+G_1G_2H_1+G_2G_3H_2}$",
+    "tip": "原卷这道题下面印了参考答案，就是这个式子：先认「一条前向通道 + 公共环节 $G_2$」，再套公式，比一步步挪相加点快得多。"
+  },
+  {
+    "id": "a13",
+    "ch": 3,
+    "type": "calc",
+    "stem": "如下图所示为一机械系统，在质块 $m$ 上施加 $x_i(t)=8.9\\,\\mathrm{N}$ 阶跃力后，质块的时间响应 $x_o(t)$ 如右图所示，求 $m$、$k$、$c$。",
+    "figure": "assets/img/control/p37-1.png",
+    "steps": [
+      {
+        "t": "先从图上读数",
+        "d": "曲线稳定在 $x_o(\\infty)=0.03\\,\\mathrm{m}$，峰值比它高 $0.0029\\,\\mathrm{m}$，峰值出现在 $t\\approx 2\\,\\mathrm{s}$。系统是欠阻尼二阶系统。",
+        "m": "x_o(\\infty) = 0.03\\ \\mathrm{m},\\qquad M_p = \\frac{0.0029}{0.03} \\approx 9.7\\%,\\qquad t_p \\approx 2\\ \\mathrm{s}"
+      },
+      {
+        "t": "稳态值定弹簧刚度",
+        "d": "阶跃力作用下，稳态时弹簧力与外力平衡：$kx_o(\\infty)=x_i$。",
+        "m": "k = \\frac{8.9}{0.03} \\approx 297\\ \\mathrm{N/m}"
+      },
+      {
+        "t": "超调量定阻尼比",
+        "d": "由 $M_p=e^{-\\zeta\\pi/\\sqrt{1-\\zeta^2}}=0.097$ 反解，$\\zeta\\approx 0.6$（$\\zeta$ 越大超调越小）。",
+        "m": "\\zeta \\approx 0.6"
+      },
+      {
+        "t": "峰值时间定无阻尼自然频率",
+        "d": "$t_p=\\pi/(\\omega_n\\sqrt{1-\\zeta^2})$，把 $t_p=2$、$\\zeta=0.6$ 代进去。",
+        "m": "\\omega_n = \\frac{\\pi}{t_p\\sqrt{1-\\zeta^2}} = \\frac{3.14}{2\\times 0.8} \\approx 1.96\\ \\mathrm{rad/s}"
+      },
+      {
+        "t": "由 ωn 反求质量和阻尼",
+        "d": "$\\omega_n^2=k/m$ 得 $m$；再由 $c=2\\zeta\\omega_n m$ 得阻尼系数。",
+        "m": "m = \\frac{k}{\\omega_n^2} = \\frac{297}{1.96^2} \\approx 77\\ \\mathrm{kg},\\qquad c = 2\\zeta\\omega_n m \\approx 181\\ \\mathrm{N\\cdot s/m}"
+      }
+    ],
+    "result": "$k\\approx 297\\ \\mathrm{N/m}$，$\\zeta\\approx 0.6$，$\\omega_n\\approx 1.96\\ \\mathrm{rad/s}$，$m\\approx 77\\ \\mathrm{kg}$，$c\\approx 181\\ \\mathrm{N\\cdot s/m}$",
+    "tip": "读数是这题的命：$x_o(\\infty)$、峰值和 $t_p$ 三个量读岔一个，后面全错。$M_p$ 是「峰值比稳态值高出来的部分」除以稳态值，不是峰值本身。"
+  },
+  {
+    "id": "a14",
+    "ch": 3,
+    "type": "calc",
+    "stem": "下图为某机械系统的时间响应曲线：(1) 请判断系统的收敛性；(2) 根据你所学知识，求出相应性能指标的值。",
+    "figure": "assets/img/control/p37-2.png",
+    "steps": [
+      {
+        "t": "判断收敛性",
+        "d": "曲线最后稳定在 $0.03\\,\\mathrm{m}$，振荡幅度越来越小，说明是**欠阻尼稳定系统**：特征根在左半平面，$0<\\zeta<1$。",
+        "m": "0 < \\zeta < 1"
+      },
+      {
+        "t": "稳态值（也叫终值）",
+        "m": "x_o(\\infty) = 0.03\\ \\mathrm{m}"
+      },
+      {
+        "t": "最大超调量",
+        "d": "峰值约 $0.0329\\,\\mathrm{m}$，超调量按定义用相对值表示。",
+        "m": "M_p = \\frac{x_o(t_p)-x_o(\\infty)}{x_o(\\infty)} = \\frac{0.0029}{0.03} \\approx 9.7\\%"
+      },
+      {
+        "t": "峰值时间",
+        "d": "从曲线上第一个峰对应的横坐标读出。",
+        "m": "t_p \\approx 2\\ \\mathrm{s}"
+      },
+      {
+        "t": "调整时间",
+        "d": "取 $\\pm 5\\%$ 误差带（即 $0.03\\pm 0.0015$），曲线约在 $t\\approx 5\\,\\mathrm{s}$ 之后不再超出这条带。",
+        "m": "t_s \\approx 5\\ \\mathrm{s}\\ (\\Delta=5\\%)"
+      },
+      {
+        "t": "反推参数（可选）",
+        "d": "由 $M_p$ 反解 $\\zeta\\approx 0.6$，再由 $t_p=\\pi/(\\omega_n\\sqrt{1-\\zeta^2})$ 得 $\\omega_n\\approx 1.96\\,\\mathrm{rad/s}$。",
+        "m": "\\zeta \\approx 0.6,\\qquad \\omega_n \\approx 1.96\\ \\mathrm{rad/s}"
+      }
+    ],
+    "result": "系统稳定（欠阻尼，$0<\\zeta<1$）：$x_o(\\infty)=0.03$，$M_p\\approx 9.7\\%$，$t_p\\approx 2\\,\\mathrm{s}$，$t_s\\approx 5\\,\\mathrm{s}$（$\\pm5\\%$）",
+    "tip": "这道题和第 13 题是同一条曲线，只是问法不同：13 题问「求 $m,k,c$」，14 题问「读指标、判稳定性」。答「收敛性」时要把「欠阻尼」和「稳定」都说出来。"
+  }
+]
