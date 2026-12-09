@@ -419,6 +419,16 @@
             '</div>'
           : '') +
         '<div class="chapter">' +
+        '<a class="entry" href="#/formulas/' + esc(book.id) + '">' +
+        '<span class="entry__num">公式</span>' +
+        '<span class="entry__body">' +
+        '<span class="entry__title">必背公式</span>' +
+        '<span class="entry__meta">' + ((window.LIQUID_FORMULAS || []).reduce(function (n, g) {
+          return n + g.items.length;
+        }, 0) || '—') + ' 条 · 公式、符号、单位、易错一起看</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>' +
         '<a class="entry entry--wrong' + (wrongN ? '' : ' is-empty') + '" href="#/wrong/' + esc(book.id) + '">' +
         '<span class="entry__num">错题</span>' +
         '<span class="entry__body">' +
@@ -1172,6 +1182,126 @@
       .join('');
   }
 
+  function formulaItemHTML(it) {
+    var sym = (it.symbols || [])
+      .map(function (row) {
+        return (
+          '<tr><td class="fx__sym">' + mathHTML(row[0], false) + '</td>' +
+          '<td class="fx__mean">' + esc(row[1]) + '</td>' +
+          (row[2] ? '<td class="fx__unit">' + esc(row[2]) + '</td>' : '<td></td>') +
+          '</tr>'
+        );
+      })
+      .join('');
+    return (
+      '<div class="fx">' +
+      '<p class="fx__name">' + esc(it.name) + '</p>' +
+      '<div class="fx__math">' + mathHTML(it.tex, true) + '</div>' +
+      (sym ? '<table class="fx__table">' + sym + '</table>' : '') +
+      (it.note ? '<p class="fx__note">' + rich(it.note) + '</p>' : '') +
+      '</div>'
+    );
+  }
+
+  function formulaGroups(no) {
+    var all = window.LIQUID_FORMULAS || [];
+    return all.filter(function (g) {
+      return !no || g.ch === no;
+    });
+  }
+
+  function formulasHTML(book, no) {
+    var groups = formulaGroups(no);
+    if (!groups.length) return '';
+    var items = [];
+    groups.forEach(function (g) {
+      g.items.forEach(function (it) {
+        items.push(formulaItemHTML(it));
+      });
+    });
+    return '<div class="fx-list">' + items.join('') + '</div>';
+  }
+
+  function figureHTML(fig) {
+    if (!fig || !fig.src) return '';
+    var parts = (fig.parts || [])
+      .map(function (r) {
+        return '<span class="fig__part"><b>' + esc(r[0]) + '</b>' + esc(r[1]) + '</span>';
+      })
+      .join('');
+    var rows = (fig.table || [])
+      .map(function (r) {
+        return (
+          '<tr>' + r.map(function (c, i) {
+            return '<td' + (i === 0 ? ' class="fig__rowhead"' : '') + '>' + esc(c) + '</td>';
+          }).join('') + '</tr>'
+        );
+      })
+      .join('');
+    var stages = (fig.stages || [])
+      .map(function (st) {
+        return '<li><b>' + esc(st[0]) + '</b><span>' + esc(st[1]) + '</span></li>';
+      })
+      .join('');
+    return (
+      '<figure class="fig">' +
+      '<div class="fig__frame"><img src="' + esc(fig.src) + '" alt="' + esc(fig.caption || '') + '" loading="lazy"></div>' +
+      (fig.caption ? '<figcaption class="fig__cap">' + esc(fig.caption) + '</figcaption>' : '') +
+      (parts ? '<p class="fig__parts-label">元件</p><div class="fig__parts">' + parts + '</div>' : '') +
+      (rows ? '<div class="fig__table-wrap"><table class="fig__table">' + rows + '</table></div>' : '') +
+      (stages ? '<ol class="fig__stages">' + stages + '</ol>' : '') +
+      (fig.extra || []).map(function (block) {
+        return (
+          '<p class="fig__parts-label">' + esc(block[0]) + '</p>' +
+          '<ul class="fig__extra">' + block[1].map(function (li) {
+            return '<li>' + esc(li) + '</li>';
+          }).join('') + '</ul>'
+        );
+      }).join('') +
+      '</figure>'
+    );
+  }
+
+  function formulasView(bookId) {
+    var book = getBook(bookId) || BOOKS[0];
+    if (!book) return shelfView();
+    currentBookId = book.id;
+    var all = window.LIQUID_FORMULAS || [];
+    if (!all.length) return bookView(book.id);
+    var total = all.reduce(function (n, g) {
+      return n + g.items.length;
+    }, 0);
+    var body = all
+      .map(function (g) {
+        return (
+          '<section class="topic">' +
+          '<h2 class="topic__title">' + esc(g.title) + '</h2>' +
+          '<div class="fx-list">' +
+          g.items.map(formulaItemHTML).join('') +
+          '</div></section>'
+        );
+      })
+      .join('');
+    return {
+      title: book.title + ' · 必背公式',
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '必背公式' }
+      ],
+      meta: total + ' 条',
+      html:
+        '<section class="note">' +
+        '<div class="note__head">' +
+        '<p class="eyebrow">' + esc(book.title) + ' · 公式表</p>' +
+        '<h1 class="display">必背公式</h1>' +
+        '<p class="lede">每条给公式、符号含义与单位、使用条件，背的时候连「什么时候用、哪里容易错」一起记。</p>' +
+        '</div>' +
+        body +
+        '</section>'
+    };
+  }
+
   function notesView(bookId, chId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
@@ -1230,9 +1360,11 @@
       '<p class="topic__empty">这一章的知识点还没整理：等教案与大纲的要点录入后，这里会按「要点 / 必会计算 / 知识关系」展开。</p>';
 
     var bodyHTML =
-      (points || calc || links
+      (points || calc || links || note.figure
         ? section('本章要点', points ? '<ul class="topic__list">' + points + '</ul>' : '') +
+          section('必背公式', formulasHTML(book, chapter.no)) +
           section('必会计算', calc ? '<ul class="calc-list">' + calc + '</ul>' : '') +
+          section('重点图', figureHTML(note.figure)) +
           section('知识关系', links ? '<ul class="link-list">' + links + '</ul>' : '')
         : emptyNote) +
       section('推荐视频', videoHTML(book, chapter.no));
@@ -1285,6 +1417,12 @@
       re: /^#\/practice\/([^/?#]+)\/([^/?#]+)(?:\/([a-z]+))?(?:\?[^#]*)?$/,
       fn: function (m) {
         return practiceView(decodeURIComponent(m[1]), decodeURIComponent(m[2]), m[3]);
+      }
+    },
+    {
+      re: /^#\/formulas\/([^/?#]+)$/,
+      fn: function (m) {
+        return formulasView(decodeURIComponent(m[1]));
       }
     },
     {
