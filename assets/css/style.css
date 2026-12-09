@@ -3719,11 +3719,11 @@ body.is-locked { overflow: hidden; }
 
 /* 书架：1~3 本书时整体居中 */
 .shelf {
-  margin-left: auto;
-  margin-right: auto;
+  margin-left: 0;
+  margin-right: 0;
 }
 .shelf__row {
-  justify-content: center;
+  justify-content: flex-start;
 }
 
 /* 同一章里多张入口卡之间留出间距 */

@@ -43,7 +43,9 @@ RULES = [
 
 
 def chapter_of(q):
-    base = SRC_CHAPTER.get(q["src"].split(" · ")[0], 1)
+    if isinstance(q.get("ch"), int) and 1 <= q["ch"] <= 7:
+        return q["ch"]
+    base = SRC_CHAPTER.get(str(q.get("src", "")).split(" · ")[0], 1)
     stem = q["stem"]
     for ch, pat in RULES:
         if re.search(pat, stem):
@@ -259,7 +261,20 @@ def main():
     qs = json.load(open(BANK, encoding="utf-8"))
     if BANK_PPT.exists():
         qs += json.load(open(BANK_PPT, encoding="utf-8"))
+    for extra in ("eda-mock1.json", "eda-mock.json", "eda-examples.json"):
+        ep = BANK.parent / extra
+        if ep.exists():
+            qs += json.load(open(ep, encoding="utf-8"))
     grouped = {i: [] for i in range(1, 8)}
+    seen = set()
+    deduped = []
+    for q in qs:
+        key = re.sub(r"[\s\u3000（）()，,。;；:：、'\"“”‘’?？!！]", "", str(q.get("stem", "")))[:40]
+        if key and key in seen:
+            continue
+        seen.add(key)
+        deduped.append(q)
+    qs = deduped
 
     for q in qs:
         ch = chapter_of(q)
@@ -270,8 +285,10 @@ def main():
         if not q["answer"]:
             notes.append("原卷未给出标准答案（本人未作答或未批阅），答案由我按教材补。")
         q["ch"] = ch
-        q["from"] = q["src"]
-        q["kind"] = TYPE_LABEL.get(q["type"], q["type"])
+        q["from"] = q.get("from") or q.get("src") or (
+            ("模拟卷%s · %s" % (q.get("paper"), q.get("no"))) if q.get("paper") else ""
+        )
+        q["kind"] = TYPE_LABEL.get(q.get("type"), q.get("type"))
         if notes:
             q["note"] = " ".join(notes)
         grouped[ch].append(q)
@@ -287,12 +304,41 @@ def main():
             "questions": grouped[idx],
             "points": nt["points"],
             "calc": nt["calc"],
-            "links": [{"from": a, "to": b, "why": c} for a, b, c in nt["links"]],
+            "links": [[a, b, c] for a, b, c in nt["links"]],
             "source": nt["source"],
         })
 
     book = {
         "id": "eda",
+        "formulas": "eda",
+        "videos": {
+            1: [
+                {"b": "BV18KfqY6E8X", "p": 1, "t": "01 半导体器件基础1", "up": "蜂考", "d": "13:49", "note": "本征/杂质半导体、PN 结、二极管伏安特性"},
+                {"b": "BV18KfqY6E8X", "p": 2, "t": "02 半导体器件基础2", "up": "蜂考", "d": "17:06", "note": "稳压管、三极管结构、三种工作状态"}
+            ],
+            2: [
+                {"b": "BV18KfqY6E8X", "p": 3, "t": "03 基本放大电路", "up": "蜂考", "d": "25:18", "note": "静态工作点、微变等效、Au/ri/ro 一条线讲完"},
+                {"b": "BV18KfqY6E8X", "p": 4, "t": "04 多级放大电路", "up": "蜂考", "d": "25:03", "note": "级联增益、耦合方式，对应作业第 5 次"}
+            ],
+            3: [
+                {"b": "BV18KfqY6E8X", "p": 5, "t": "05 集成运放线性应用1", "up": "蜂考", "d": "18:39", "note": "虚短虚断、比例/加减运算"},
+                {"b": "BV18KfqY6E8X", "p": 7, "t": "07 集成运放非线性应用", "up": "蜂考", "d": "12:37", "note": "比较器与稳压管限幅，模拟卷四题的解法"}
+            ],
+            4: [
+                {"b": "BV18KfqY6E8X", "p": 9, "t": "09 反馈放大电路", "up": "蜂考", "d": "14:15", "note": "四种组态判别、Af=A/(1+AF)"}
+            ],
+            5: [
+                {"b": "BV18KfqY6E8X", "p": 11, "t": "11 直流稳压电源", "up": "蜂考", "d": "17:38", "note": "整流、滤波、78xx 稳压，参数计算全在这里"}
+            ],
+            6: [
+                {"b": "BV1PifiYwEof", "p": 6, "t": "6 逻辑门电路", "up": "蜂考", "d": "23:12", "note": "门电路符号与逻辑表达式"},
+                {"b": "BV1PifiYwEof", "p": 7, "t": "7 组合逻辑电路", "up": "蜂考", "d": "44:52", "note": "卡诺图、组合逻辑设计四步"}
+            ],
+            7: [
+                {"b": "BV1PifiYwEof", "p": 12, "t": "12 触发器（1）", "up": "蜂考", "d": "51:12", "note": "RS/JK/D/T 触发器与特性方程"},
+                {"b": "BV1PifiYwEof", "p": 14, "t": "14 时序逻辑的分析和设计（1）", "up": "蜂考", "d": "37:03", "note": "状态表、计数器模值，对应模拟卷八、九题"}
+            ]
+        },
         "title": "电子技术基础（I）",
         "code": "B09010030",
         "term": "2026 秋",

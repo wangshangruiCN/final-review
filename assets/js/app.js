@@ -461,7 +461,7 @@
         '<span class="entry__num">公式</span>' +
         '<span class="entry__body">' +
         '<span class="entry__title">必背公式</span>' +
-        '<span class="entry__meta">' + ((window.LIQUID_FORMULAS || []).reduce(function (n, g) {
+        '<span class="entry__meta">' + (formulaSet(book).reduce(function (n, g) {
           return n + g.items.length;
         }, 0) || '—') + ' 条 · 公式、符号、单位、易错一起看</span>' +
         '</span>' +
@@ -955,7 +955,13 @@
         (q.given ? '<p class="q__given">' + rich(q.given) + '</p>' : '') +
         calcHTML(q, ans);
       mainLabel = !ans.shown
-        ? q.type === 'fill' ? '对答案' : q.type === 'short' ? '看要点' : '展开解题步骤'
+        ? q.type === 'fill'
+          ? '对答案'
+          : q.type === 'short'
+            ? '看要点'
+            : q.steps && q.steps.length
+              ? '展开解题步骤'
+              : '看答案'
         : last ? '完成' : '下一题';
       mainDisabled = false;
       canReset = !!ans.shown;
@@ -1038,8 +1044,9 @@
           ? (q.blanks ? q.blanks.length : 0) + ' 空'
           : q.type === 'short'
             ? (q.points ? q.points.length : 0) + ' 个要点'
-            : (q.steps ? q.steps.length : 0) + ' 步' +
-              (q.minutes ? ' · 建议 ' + q.minutes + ' 分钟' : '');
+            : (q.steps && q.steps.length
+                ? q.steps.length + ' 步' + (q.minutes ? ' · 建议 ' + q.minutes + ' 分钟' : '')
+                : '参考答案 + 解析');
       return (
         '<div class="calc-hint">' +
         '<p class="calc-hint__text">' + hint + '</p>' +
@@ -1083,6 +1090,30 @@
         '<p class="answer__verdict is-ok">答题要点</p>' +
         '<ol class="points">' + points + '</ol>' +
         (q.tip ? '<p class="calc-tip"><span>注意</span><em class="calc-tip__body">' + rich(q.tip) + '</em></p>' : '') +
+        '</div>'
+      );
+    }
+
+    if (!q.steps || !q.steps.length) {
+      var ansLines = [].concat(q.answer || [])
+        .filter(Boolean)
+        .map(function (a, k) {
+          return (
+            '<li class="blank">' +
+            '<span class="blank__no" aria-hidden="true">' + (k + 1) + '</span>' +
+            '<div class="blank__body">' + rich(a) + '</div>' +
+            '</li>'
+          );
+        })
+        .join('');
+      return (
+        '<div class="answer answer--calc">' +
+        '<p class="answer__verdict is-ok">参考答案</p>' +
+        (ansLines ? '<ol class="blanks">' + ansLines + '</ol>' : '') +
+        (q.analysis
+          ? '<div class="answer__block"><span class="answer__label">解析</span><p>' + rich(q.analysis) + '</p></div>'
+          : '') +
+        (q.note ? '<p class="calc-tip"><span>注意</span><em class="calc-tip__body">' + rich(q.note) + '</em></p>' : '') +
         '</div>'
       );
     }
@@ -1252,7 +1283,52 @@
     return liquidExamIndexCache;
   }
 
-  function formulaExamplesHTML(key) {
+  function relatedQuestionsHTML(book, chNo, key) {
+    var ch = (book.chapters || []).filter(function (c) { return +c.no === +chNo; })[0];
+    var list = (ch && ch.questions) || [];
+    var pick = [];
+    for (var i = 0; i < list.length && pick.length < 3; i++) {
+      var q = list[i];
+      if (q.type === 'single' || q.type === 'judge' || q.type === 'fill') pick.push({ q: q, i: i });
+    }
+    var pid = 'fxq-' + key;
+    if (!pick.length) {
+      return (
+        '<button class="fx-q" type="button" data-acc="' + pid + '" aria-expanded="false">' +
+        '<span>本主题的题</span><span class="fx-q__n">本章暂无题</span>' +
+        '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
+        '<div class="fx-q__panel" id="' + pid + '" hidden>' +
+        '<p class="fx-q__none">这一主题还没有可对照的题。</p></div>'
+      );
+    }
+    var cards = pick.map(function (row) {
+      var q = row.q;
+      var ans;
+      if (q.type === 'judge') ans = (q.answer || [])[0] === 'F' ? '错误' : '正确';
+      else if (Array.isArray(q.blanks)) ans = q.blanks.join(' / ');
+      else if (Array.isArray(q.answer)) ans = q.answer.join('、');
+      else ans = String(q.answer || '见解析');
+      return (
+        '<a class="fx-qa" href="#/practice/' + esc(book.id) + '/c' + ch.no + '?i=' + row.i + '">' +
+        '<span class="fx-qa__meta">' + esc(q.from || ('第 ' + (row.i + 1) + ' 题')) + ' · ' + (TYPE_LABEL[q.type] || '题') + '</span>' +
+        '<span class="fx-qa__stem">' + rich(q.stem) + '</span>' +
+        '<span class="fx-qa__ans">正确答案 ' + esc(ans) + '</span>' +
+        (q.analysis ? '<span class="fx-qa__why">' + rich(q.analysis) + '</span>' : '') +
+        '<span class="fx-qa__go">去原题 →</span>' +
+        '</a>'
+      );
+    }).join('');
+    return (
+      '<button class="fx-q" type="button" data-acc="' + pid + '" aria-expanded="false">' +
+      '<span>本主题的题</span><span class="fx-q__n">' + pick.length + ' 题</span>' +
+      '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
+      '<div class="fx-q__panel" id="' + pid + '" hidden>' +
+      '<div class="fx-qa-list">' + cards + '</div></div>'
+    );
+  }
+
+  function formulaExamplesHTML(key, book, chNo) {
+    if (book && book.formulas !== 'liquid') return relatedQuestionsHTML(book, chNo, key);
     var map = (window.LIQUID_FORMULA_Q || {})[key] || [];
     var index = liquidExamMap();
     var items = map
@@ -1309,7 +1385,7 @@
     );
   }
 
-  function formulaItemHTML(it, key) {
+  function formulaItemHTML(it, key, book, chNo) {
     var sym = (it.symbols || [])
       .map(function (row) {
         return (
@@ -1326,26 +1402,27 @@
       '<div class="fx__math">' + mathHTML(it.tex, true) + '</div>' +
       (sym ? '<table class="fx__table">' + sym + '</table>' : '') +
       (it.note ? '<p class="fx__note">' + rich(it.note) + '</p>' : '') +
-      (key ? formulaExamplesHTML(key) : '') +
+      (key ? formulaExamplesHTML(key, book, chNo) : '') +
       '</div>'
     );
   }
 
   function formulaGroups(no, book) {
-    var all = book && book.formulas === 'liquid' ? window.LIQUID_FORMULAS || [] : [];
+    var all = formulaSet(book);
     return all.filter(function (g) {
       return !no || g.ch === no;
     });
   }
 
   function formulasHTML(book, no) {
+    var all = formulaSet(book);
     var groups = formulaGroups(no, book);
     if (!groups.length) return '';
     var items = [];
     groups.forEach(function (g) {
-      var gi = (window.LIQUID_FORMULAS || []).indexOf(g);
+      var gi = all.indexOf(g);
       g.items.forEach(function (it, ii) {
-        items.push(formulaItemHTML(it, gi + '-' + ii));
+        items.push(formulaItemHTML(it, gi + '-' + ii, book, g.ch));
       });
     });
     return '<div class="fx-list">' + items.join('') + '</div>';
@@ -1391,12 +1468,19 @@
     );
   }
 
+  function formulaSet(book) {
+    if (!book || !book.formulas) return [];
+    if (book.formulas === 'liquid') return window.LIQUID_FORMULAS || [];
+    if (book.formulas === 'eda') return window.EDA_FORMULAS || [];
+    return [];
+  }
+
   function formulasView(bookId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
-    if (book.formulas !== 'liquid') return bookView(book.id);
+    if (!formulaSet(book).length) return bookView(book.id);
     currentBookId = book.id;
-    var all = window.LIQUID_FORMULAS || [];
+    var all = formulaSet(book);
     if (!all.length) return bookView(book.id);
     var total = all.reduce(function (n, g) {
       return n + g.items.length;
@@ -1420,7 +1504,7 @@
           '<div class="fx-list">' +
           g.items
             .map(function (it, ii) {
-              return formulaItemHTML(it, gi + '-' + ii);
+              return formulaItemHTML(it, gi + '-' + ii, book, g.ch);
             })
             .join('') +
           '</div></div></div>'
