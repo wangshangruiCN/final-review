@@ -163,6 +163,23 @@
     ta.addEventListener('keyup', caret);
     ta.addEventListener('scroll', syncScroll);
 
+    function markCur() {
+      var upto = String(ta.value).slice(0, ta.selectionStart);
+      var idx = upto.split('\n').length - 1;
+      Array.prototype.forEach.call(gutter.querySelectorAll('span'), function (sp, i) {
+        sp.classList.toggle('is-cur', i === idx);
+      });
+    }
+    // 输入/按键后也同步一次：内容变高时浏览器会自己滚，滚动事件偶尔不触发
+    ['input', 'keyup', 'click', 'focus'].forEach(function (ev) {
+      ta.addEventListener(ev, function () {
+        syncScroll();
+        markCur();
+        if (typeof onState === 'function') onState();
+      });
+    });
+    markCur();
+
     ta.addEventListener('keydown', function (ev) {
       if (ev.key === 'Tab') {
         ev.preventDefault();

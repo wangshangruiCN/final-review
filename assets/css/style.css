@@ -5180,3 +5180,62 @@ body.is-locked { overflow: hidden; }
 /* 代码知识（阅读模式）：不需要对勾 */
 .lab--read .lab-line__tick { display: none; }
 .lab--read .lab-line { padding-right: 14px; }
+
+/* 编辑器行对齐加固：行号槽、高亮层、输入层三处行高与字号必须完全一致 */
+.ed__gutter,
+.ed__gutter span {
+  font-size: 13.5px;
+  line-height: 22px !important;
+}
+.ed__gutter span {
+  display: block;
+  white-space: nowrap;
+}
+.ed__hl,
+.ed__ta {
+  line-height: 22px !important;
+  font-size: 13.5px !important;
+  letter-spacing: 0 !important;
+  word-spacing: 0 !important;
+  overflow-anchor: none;
+}
+@media (max-width: 720px) {
+  .ed__gutter,
+  .ed__gutter span,
+  .ed__hl,
+  .ed__ta {
+    line-height: 21px !important;
+  }
+}
+
+/* 当前行行号高亮（光标所在行一眼可见） */
+.ed__gutter span.is-cur {
+  color: #d7e6f5;
+  font-weight: 600;
+}
+
+/* 编辑器滚动结构修正：
+   之前 .ed__hl 会被内容撑高 → 整个 .ed__code 变高、textarea 不产生内部滚动，
+   而行号槽自己滚 → 行号和代码错位（用户看到的「在2和3行之间输入」）。
+   现在三者同高，滚动只发生在 textarea / hl 内部。 */
+.ed__body {
+  height: 360px;
+  max-height: none;
+  min-height: 0;
+}
+.ed__code {
+  height: 100%;
+  overflow: hidden;
+}
+.ed__hl {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+.ed__gutter {
+  height: 100%;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  .ed__body { height: 300px; }
+}
