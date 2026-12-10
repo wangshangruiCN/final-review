@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=124#/keypoints/eda" style="width:1200px;height:1400px;border:0"></iframe>
+<script>
+function pt(el){var r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};}
+function pe(t,x,y){return new PointerEvent(t,{bubbles:true,clientX:x,clientY:y,pointerId:1,isPrimary:true});}
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument, out=[];
+  var card=d.querySelectorAll('.km')[0]; if(!card){document.getElementById('o').textContent='no km';return;}
+  var body=card.querySelector('.km__body');
+  function cell(r,c){return card.querySelector('.kmc[data-r="'+r+'"][data-c="'+c+'"]');}
+  var a=pt(cell(1,0)), b=pt(cell(1,3));
+  cell(1,0).dispatchEvent(pe('pointerdown',a.x,a.y));
+  body.dispatchEvent(pe('pointermove',(a.x+b.x)/2,a.y));
+  body.dispatchEvent(pe('pointermove',b.x,b.y));
+  body.dispatchEvent(pe('pointerup',b.x,b.y));
+  out.push('groups='+card.querySelectorAll('.kmg:not(.kmg--pre)').length);
+  card.querySelector('[data-km-check]').click();
+  out.push('res='+card.querySelector('[data-km-res]').textContent);
+  setTimeout(function(){
+    var c2=d.querySelectorAll('.km')[0];
+    out.push('head='+c2.querySelector('.km__head span').textContent);
+    out.push('groups after reset='+c2.querySelectorAll('.kmg:not(.kmg--pre)').length);
+    document.getElementById('o').textContent=out.join('\n');
+  },2200);
+},1800);
+</script>

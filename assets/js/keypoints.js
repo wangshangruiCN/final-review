@@ -48,75 +48,203 @@
   }
 
   /* ---- 小互动 1：卡诺图找 1 ---- */
-  var KMAP_ROUNDS = [
-    { n: 3, ones: [1, 3, 7, 5], expr: 'F = C', why: '下面一整行都是 1，A、B 都变过，只剩 C。' },
-    { n: 3, ones: [0, 2, 6, 4], expr: "F = C′", why: '上面一整行都是 1，A、B 被消掉，剩 C 的反。' },
-    { n: 3, ones: [0, 1, 2, 3], expr: "F = A′", why: '左边两列（A=0）连成 4 格，B、C 都在变，只留 A′。' }
+  /* 3 变量卡诺图（标准画法）：列 = BC 格雷码 00/01/11/10，行 = A(0/1)，
+     左上角斜线分区；每格标最小项编号与 0/1；拖框圈组，圈里必须全是 1。 */
+  var KM_COLS = ['00', '01', '11', '10'];      // BC
+  var KM_BC = [0, 1, 3, 2];                    // 列 → BC 数值
+  var KM_ROUNDS = [
+    { ones: [4, 5, 7, 6], need: 1, expr: 'F = A', why: 'A=1 这一整行都是 1，B、C 都在变，只剩 A。' },
+    { ones: [0, 1, 2, 3], need: 1, expr: "F = A′", why: 'A=0 这一整行都是 1，B、C 被消掉，只剩 A 的反。' },
+    { ones: [1, 3, 5, 7], need: 1, expr: 'F = C', why: 'BC=01 和 11 两列连成 2×2（竖着跨两行），A、B 被消掉，只剩 C。' }
   ];
+  var KM_GEOM = { cw: 64, ch: 54, left: 34, head: 28, pad: 6 };
+
+  function kmM(r, c) { return r * 4 + KM_BC[c]; }
+  function kmRC(m) {
+    var bc = ((m >> 1) & 1) * 2 + (m & 1);
+    return { r: (m >> 2) & 1, c: bc === 0 ? 0 : bc === 1 ? 1 : bc === 3 ? 2 : 3 };
+  }
 
   function kmapWidget() {
-    var idx = 0;
-    var picked = {};
-    // 3 变量：列按 AB 的格雷码 00,01,11,10；行按 C = 0,1
-    function cells() {
-      return [0, 2, 6, 4, 1, 3, 7, 5];
+    var idx = 0, groups = [], drag = null, done = false, msg = '', ok = false;
+
+    function g() { return KM_GEOM; }
+    function cellXY(r, c) {
+      var G = g();
+      return { x: G.pad + G.left + c * G.cw, y: G.pad + G.head + r * G.ch };
     }
-    function render() {
-      var r = KMAP_ROUNDS[idx];
-      var cs = cells().map(function (n) {
-        var on = picked[n] ? ' is-on' : '';
-        var lab = 'm' + n;
-        var ab = ((n >> 2) & 1) + '' + ((n >> 1) & 1);
-        return '<button class="km__c' + on + '" data-km="' + n + '" type="button">' +
-          '<span class="km__ab">' + ab + '</span><span class="km__m">' + lab + '</span></button>';
-      }).join('');
+    function svg() {
+      var G = g(), W = G.pad * 2 + G.left + 4 * G.cw, H = G.pad * 2 + G.head + 2 * G.ch;
+      var R = KM_ROUNDS[idx];
+      var out = '<svg class="km__svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="三变量卡诺图">';
+      // 坐标轴：左上斜线分区
+      out += '<path d="M' + G.pad + ' ' + (G.pad + G.head) + ' L' + (G.pad + G.left) + ' ' + G.pad +
+             '" stroke="currentColor" stroke-opacity=".38" fill="none"/>';
+      out += '<text class="kmt kmt--ax" x="' + (G.pad + 4) + '" y="' + (G.pad + G.head + 12) + '">A</text>';
+      out += '<text class="kmt kmt--ax" x="' + (G.pad + G.left - 6) + '" y="' + (G.pad + 13) +
+             '" text-anchor="end">BC</text>';
+      // 列标题
+      KM_COLS.forEach(function (v, c) {
+        var p = cellXY(0, c);
+        out += '<text class="kmt kmt--head" x="' + (p.x + G.cw / 2) + '" y="' + (G.pad + 22) +
+               '" text-anchor="middle">' + v + '</text>';
+      });
+      // 行标题
+      ['0', '1'].forEach(function (v, r) {
+        var p = cellXY(r, 0);
+        out += '<text class="kmt kmt--head" x="' + (G.pad + G.left / 2) + '" y="' + (p.y + G.ch / 2 + 5) +
+               '" text-anchor="middle">' + v + '</text>';
+      });
+      // 格
+      for (var r = 0; r < 2; r++) {
+        for (var c = 0; c < 4; c++) {
+          var m = kmM(r, c), p = cellXY(r, c), on = R.ones.indexOf(m) >= 0;
+          out += '<g class="kmc" data-r="' + r + '" data-c="' + c + '">';
+          out += '<rect x="' + p.x + '" y="' + p.y + '" width="' + G.cw + '" height="' + G.ch +
+                 '" class="kmc__bg' + (on ? ' is-on' : '') + '"/>';
+          out += '<text class="kmt kmt--m" x="' + (p.x + 6) + '" y="' + (p.y + 14) + '">m' + m + '</text>';
+          if (on) out += '<text class="kmt kmt--v" x="' + (p.x + G.cw - 10) + '" y="' + (p.y + G.ch / 2 + 7) +
+                 '" text-anchor="end">1</text>';
+          out += '</g>';
+        }
+      }
+      // 已圈出的组
+      groups.forEach(function (gp, gi) {
+        var r0 = Math.min(gp.r0, gp.r1), r1 = Math.max(gp.r0, gp.r1);
+        var c0 = Math.min(gp.c0, gp.c1), c1 = Math.max(gp.c0, gp.c1);
+        var p0 = cellXY(r0, c0);
+        out += '<rect class="kmg" data-kmg="' + gi + '" x="' + (p0.x + 5) + '" y="' + (p0.y + 5) +
+               '" width="' + (G.cw * (c1 - c0 + 1) - 10) + '" height="' + (G.ch * (r1 - r0 + 1) - 10) +
+               '" rx="10"/>';
+      });
+      // 拖动预览
+      if (drag) {
+        var r0 = Math.min(drag.r0, drag.r1), r1 = Math.max(drag.r0, drag.r1);
+        var c0 = Math.min(drag.c0, drag.c1), c1 = Math.max(drag.c0, drag.c1);
+        var p = cellXY(r0, c0);
+        out += '<rect class="kmg kmg--pre" x="' + (p.x + 5) + '" y="' + (p.y + 5) +
+               '" width="' + (G.cw * (c1 - c0 + 1) - 10) + '" height="' + (G.ch * (r1 - r0 + 1) - 10) + '" rx="10"/>';
+      }
+      // 外框压住格线，像教材那样有边框
+      out += '<rect x="' + (G.pad + G.left) + '" y="' + (G.pad + G.head) + '" width="' + (4 * G.cw) +
+             '" height="' + (2 * G.ch) + '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/>';
+      out += '</svg>';
+      return out;
+    }
+
+    function frame() {
+      var R = KM_ROUNDS[idx];
       return '' +
         '<div class="km">' +
-          '<div class="km__head"><b>卡诺图小游戏</b><span>第 ' + (idx + 1) + ' / ' + KMAP_ROUNDS.length + ' 题 · 把 1 点亮成一组</span></div>' +
-          '<div class="km__grid">' + cs + '</div>' +
+          '<div class="km__head"><b>卡诺图小游戏</b>' +
+            '<span>第 ' + (idx + 1) + ' / ' + KM_ROUNDS.length + ' 题 · 拖动框，把相邻的 1 圈成一组</span></div>' +
+          '<div class="km__body">' + svg() + '</div>' +
+          '<p class="km__legend">格内 mᵢ 是最小项编号，深色 = 1；拖框圈住相邻的 1，圈越大消掉的变量越多。</p>' +
           '<div class="km__bar">' +
             '<button class="btn btn--tiny" data-km-check type="button">检查</button>' +
-            '<button class="btn btn--tiny btn--ghost" data-km-clear type="button">清空</button>' +
-            '<span class="km__res" data-km-res></span>' +
+            '<button class="btn btn--tiny btn--ghost" data-km-clear type="button">清空圈</button>' +
+            '<span class="km__res' + (ok ? ' is-ok' : (msg ? ' is-bad' : '')) + '" data-km-res>' + msg + '</span>' +
           '</div>' +
         '</div>';
     }
-    function bind(host) {
-      host.addEventListener('click', function (e) {
-        var c = e.target.closest('[data-km]');
-        if (c) {
-          var n = +c.getAttribute('data-km');
-          picked[n] = !picked[n];
-          c.classList.toggle('is-on', picked[n]);
-          return;
-        }
-        if (e.target.closest('[data-km-clear]')) {
-          picked = {};
-          host.querySelectorAll('.km__c').forEach(function (b) { b.classList.remove('is-on'); });
-          host.querySelector('[data-km-res]').textContent = '';
-          return;
-        }
-        if (e.target.closest('[data-km-check]')) {
-          var r = KMAP_ROUNDS[idx];
-          var want = r.ones.slice().sort().join(',');
-          var got = Object.keys(picked).filter(function (k) { return picked[k]; }).map(Number).sort().join(',');
-          var res = host.querySelector('[data-km-res]');
-          if (want === got) {
-            res.className = 'km__res is-ok';
-            res.textContent = '对了：' + r.expr + ' —— ' + r.why;
-            setTimeout(function () {
-              idx = (idx + 1) % KMAP_ROUNDS.length;
-              picked = {};
-              host.querySelector('.kp-mini').innerHTML = render();
-            }, 1600);
-          } else {
-            res.className = 'km__res is-bad';
-            res.textContent = '再看一眼：这题要圈的格子在' + r.ones.length + '个位置（相邻才能成圈）';
-          }
-        }
+
+    function commit(d) {
+      var R = KM_ROUNDS[idx];
+      var r0 = Math.min(d.r0, d.r1), r1 = Math.max(d.r0, d.r1);
+      var c0 = Math.min(d.c0, d.c1), c1 = Math.max(d.c0, d.c1);
+      var bad = false;
+      for (var r = r0; r <= r1; r++) for (var c = c0; c <= c1; c++) if (R.ones.indexOf(kmM(r, c)) < 0) bad = true;
+      if (bad) { msg = '圈里混进了 0 —— 只有相邻的 1 才能圈在一起。'; return; }
+      if ((r1 - r0 + 1) * (c1 - c0 + 1) < 2) { msg = '至少圈 2 格，单格不是最简。'; return; }
+      var dup = groups.some(function (x) {
+        return Math.min(x.r0, x.r1) === r0 && Math.max(x.r0, x.r1) === r1 &&
+               Math.min(x.c0, x.c1) === c0 && Math.max(x.c0, x.c1) === c1;
       });
+      if (dup) return;
+      groups.push({ r0: r0, r1: r1, c0: c0, c1: c1 });
+      msg = '';
     }
-    return { html: render(), bind: bind };
+
+    function covered() {
+      var R = KM_ROUNDS[idx], seen = {};
+      groups.forEach(function (gp) {
+        for (var r = Math.min(gp.r0, gp.r1); r <= Math.max(gp.r0, gp.r1); r++)
+          for (var c = Math.min(gp.c0, gp.c1); c <= Math.max(gp.c0, gp.c1); c++) seen[kmM(r, c)] = 1;
+      });
+      return R.ones.every(function (m) { return seen[m]; });
+    }
+
+    function check() {
+      var R = KM_ROUNDS[idx];
+      if (!groups.length) { msg = '还没圈呢：按住鼠标拖一个框。'; return false; }
+      if (!covered()) { msg = '还有 1 没被圈进去。'; return false; }
+      if (groups.length > R.need) { msg = '圈数偏多：能用更少的圈覆盖吗？'; return false; }
+      ok = true;
+      msg = '对了：' + R.expr + ' —— ' + R.why;
+      return true;
+    }
+
+    function bind(host) {
+      var box = host;
+      var body = box.querySelector('.km__body');
+      if (!body) return;
+
+      function paint() {
+        body.innerHTML = svg();
+        var res = box.querySelector('[data-km-res]');
+        if (res) {
+          res.textContent = msg;
+          res.className = 'km__res' + (ok ? ' is-ok' : (msg ? ' is-bad' : ''));
+        }
+      }
+
+      body.addEventListener('pointerdown', function (e) {
+        var gEl = e.target.closest('[data-kmg]');
+        if (gEl && !gEl.classList.contains('kmg--pre')) {
+          groups.splice(+gEl.getAttribute('data-kmg'), 1); msg = ''; ok = false; paint(); return;
+        }
+        var c = e.target.closest('[data-r]');
+        if (!c) return;
+        drag = { r0: +c.getAttribute('data-r'), c0: +c.getAttribute('data-c'),
+                 r1: +c.getAttribute('data-r'), c1: +c.getAttribute('data-c') };
+        try { body.setPointerCapture(e.pointerId); } catch (err) {}
+        paint();
+      });
+      body.addEventListener('pointermove', function (e) {
+        if (!drag) return;
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var c = el && el.closest ? el.closest('[data-r]') : null;
+        if (!c || !body.contains(c)) return;
+        var r = +c.getAttribute('data-r'), col = +c.getAttribute('data-c');
+        if (r === drag.r1 && col === drag.c1) return;
+        drag.r1 = r; drag.c1 = col; paint();
+      });
+      body.addEventListener('pointerup', function () {
+        if (!drag) return;
+        commit(drag); drag = null; paint();
+      });
+      body.addEventListener('pointercancel', function () { drag = null; paint(); });
+
+      function onBoxClick(e) {
+        if (e.target.closest('[data-km-clear]')) { groups = []; msg = ''; ok = false; paint(); return; }
+        if (e.target.closest('[data-km-check]')) {
+          if (check()) {
+            paint();
+            setTimeout(function () {
+              idx = (idx + 1) % KM_ROUNDS.length;
+              groups = []; msg = ''; ok = false; drag = null;
+              box.innerHTML = frame();
+              bind(box);
+            }, 1900);
+          } else paint();
+        }
+      }
+      if (box.__kmClick) box.removeEventListener('click', box.__kmClick);
+      box.__kmClick = onBoxClick;
+      box.addEventListener('click', onBoxClick);
+    }
+
+    return { html: frame(), bind: bind };
   }
 
   /* ---- 小互动 2：负反馈四象限 ---- */

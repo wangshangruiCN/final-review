@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=131#/keypoints/eda" style="width:390px;height:1200px;border:0"></iframe>
+<script>
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument, out=[];
+  var svg=d.querySelector('.km__svg'), card=d.querySelectorAll('.km')[0];
+  out.push('inner='+d.defaultView.innerWidth+' scrollW='+d.documentElement.scrollWidth);
+  out.push('svg w='+Math.round(svg.getBoundingClientRect().width)+' card w='+Math.round(card.getBoundingClientRect().width));
+  out.push('ones drawn='+[].map.call(d.querySelectorAll('.kmt--v'),function(t){return t.textContent}).join(','));
+  out.push('cells='+d.querySelectorAll('.kmc').length+' groups='+d.querySelectorAll('.kmg').length);
+  document.getElementById('o').textContent=out.join('\n');
+},1600);
+</script>
