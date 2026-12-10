@@ -416,7 +416,9 @@
     var wrongN = wrongIds(book.id).length;
     currentBookId = book.id;
 
-    var rows = (book.chapters || []).map(function (ch, i) {
+    var rows = (book.chapters || []).filter(function (ch) {
+      return (ch.questions || []).length > 0;
+    }).map(function (ch, i) {
       var href = '#/practice/' + book.id + '/' + ch.id;
       var n = (ch.questions || []).length;
       var pid = 'acc-' + book.id + '-' + ch.id;

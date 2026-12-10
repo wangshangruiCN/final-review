@@ -4539,3 +4539,192 @@ body.is-locked { overflow: hidden; }
   .lab-line__input { font-size: 12.8px; }
   .con__body { font-size: 12.4px; min-height: 76px; }
 }
+
+/* ============ 练习台 v3：PyCharm 风格深色编辑器 + 朴素输出面板 ============ */
+
+/* 编辑器（深色，Darcula 配色） */
+.lab {
+  background: #2b2b2b;
+  border: 1px solid #1e1e1e;
+  border-radius: 10px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 22px 46px -34px rgba(10, 16, 22, 0.85);
+}
+.lab__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #3c3f41;
+  border-bottom: 1px solid #2b2b2b;
+}
+.lab__file {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #d6dae0;
+}
+.lab__mode {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.1em;
+  color: #c9a227;
+  background: rgba(201, 162, 39, 0.14);
+  border-radius: 4px;
+  padding: 2px 7px;
+}
+.lab__prog {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #8b9198;
+  font-variant-numeric: tabular-nums;
+}
+.lab__prog.is-done { color: #6fbf73; }
+
+.lab__lines { margin: 0; padding: 8px 0 10px; background: #2b2b2b; }
+.lab-line {
+  grid-template-columns: 44px minmax(0, 1fr) 18px;
+  padding: 3px 14px 3px 0;
+  border-top: 0;
+  min-height: 30px;
+  background: transparent;
+}
+.lab-line__no {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #5f6368;
+  background: #313335;
+  border-right: 1px solid #262626;
+  padding: 2px 10px 2px 0;
+  text-align: right;
+  align-self: stretch;
+}
+.lab-line.is-active { background: #323232; }
+.lab-line.is-active .lab-line__no { color: #a9b7c6; background: #3a3d3f; }
+.lab-line.is-done { background: transparent; }
+.lab-line__code {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #a9b7c6;
+}
+.lab-line__indent { white-space: pre; }
+.lab-line__input {
+  border-bottom: 0;
+  background: transparent;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  line-height: 1.9;
+  color: #d7e0e8;
+  caret-color: #e8ebe9;
+}
+.lab-line__input::placeholder { color: #5c6066; }
+.lab-line__input:focus { border-bottom: 0; }
+.lab-line__done { color: #a9b7c6; }
+.lab-line__tick { color: #6fbf73; }
+.lab-line__note {
+  grid-column: 2 / 4;
+  margin: 4px 0 6px;
+  padding: 4px 0 4px 10px;
+  border-left: 2px solid #4b6eaf;
+  color: #98a3ae;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.75;
+}
+.lab-line.is-flash { background: rgba(111, 191, 115, 0.14); }
+
+/* 编辑区下方的按钮条：跟着深色走 */
+.lab__bar {
+  background: #313335;
+  border-top: 1px solid #262626;
+  color: #c7ccd1;
+  margin: 0;
+  padding: 10px 14px;
+}
+.lab__bar .btn {
+  background: #3c3f41;
+  border-color: #4a4e51;
+  color: #dfe3e7;
+}
+.lab__bar .btn:hover { background: #46494b; border-color: #5a5f62; }
+.lab__bar .btn--primary {
+  background: #2f6a9e;
+  border-color: #2f6a9e;
+  color: #fff;
+}
+.lab__bar .btn--primary:hover { background: #3778b1; }
+.lab__hint-label { color: #c9a227; }
+.lab__hint { background: #323436; border-color: #3f4245; color: #c4cad0; }
+.lab__hint-count { color: #808790; }
+
+/* 输出面板：朴素终端，不用编辑器外壳 */
+.con {
+  background: #ffffff;
+  border: 1px solid rgba(20, 34, 48, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 14px 30px -30px rgba(20, 34, 48, 0.4);
+}
+.con__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #f4f7fa;
+  border-bottom: 1px solid rgba(20, 34, 48, 0.08);
+}
+.con__prompt { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+.con__name { font-size: 12.5px; color: var(--ink); }
+.con__tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  border: 1px solid rgba(20, 34, 48, 0.12);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.con__clear {
+  margin-left: auto;
+  border: 1px solid rgba(20, 34, 48, 0.12);
+  background: #fff;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.con__body {
+  margin: 0;
+  padding: 12px 16px 14px;
+  min-height: 84px;
+  background: #fff;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.85;
+  color: #1d2b38;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.con__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  background: #fbfcfe;
+  border-top: 1px solid rgba(20, 34, 48, 0.07);
+}
+.con__state { font-size: 12px; color: var(--ink-3); }
+.con__state.is-good { color: #237a4d; }
+.con__state.is-bad { color: #b3261e; }
+.con__ms { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--ink-4); }
+
+@media (max-width: 720px) {
+  .lab-line { padding-right: 10px; grid-template-columns: 38px minmax(0, 1fr) 16px; }
+  .lab-line__code, .lab-line__input { font-size: 12.8px; }
+  .lab-line__note { font-size: 12px; }
+  .con__body { font-size: 12.4px; min-height: 72px; }
+}
