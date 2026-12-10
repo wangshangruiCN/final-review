@@ -5658,3 +5658,17 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .mcu__editor { max-height: 46vh; }
   .mcu__serial { max-height: 42vh; }
 }
+
+.chip--key { background: #24405c; color: #fff; border-color: #24405c; }
+
+/* 老师划的重点：整卡深色，压过任何后置的浅色卡片规则 */
+.chapter .entry.entry--key {
+  background: linear-gradient(135deg, #1b2f47 0%, #24405c 100%);
+  border-color: #24405c;
+  box-shadow: 0 18px 34px -26px rgba(18, 32, 50, 0.85);
+}
+.chapter .entry.entry--key .entry__title { color: #f4f8fc; }
+.chapter .entry.entry--key .entry__num { color: #9fc0e0; }
+.chapter .entry.entry--key .entry__meta { color: rgba(206, 226, 244, 0.72); }
+.chapter .entry.entry--key .entry__arrow { color: #cfe3f6; }
+.chapter .entry.entry--key:hover { background: linear-gradient(135deg, #213a57 0%, #2b4c6c 100%); }

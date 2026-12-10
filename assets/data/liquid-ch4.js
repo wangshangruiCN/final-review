@@ -4,7 +4,8 @@
 (function () {
   window.LIQUID_CH4 = [
     {
-      id: 'h4-1', ch: 4, type: 'short',
+      id: 'h4-1',
+    key: true, ch: 4, type: 'short',
       stem: '从能量观点和结构观点说明液压泵和液压马达的异同。',
       points: [
         '能量观点：泵把机械能（T、n）转成液压能（p、q），马达反过来把液压能转成机械能（T、n）；不计损失时都满足功率守恒 $T\\omega = pq$。',
@@ -17,7 +18,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章'
     },
     {
-      id: 'h4-2', ch: 4, type: 'calc',
+      id: 'h4-2',
+    key: true, ch: 4, type: 'calc',
       stem: '单杆活塞缸，$D=100\\ \\mathrm{mm}$，$d=50\\ \\mathrm{mm}$，无杆腔进油 $p_1=2\\ \\mathrm{MPa}$，有杆腔背压 $p_2=0.5\\ \\mathrm{MPa}$，流量 $q=10\\ \\mathrm{L/min}$。求推力 $F$ 和速度 $v$。',
       steps: [
         { title: '先换单位', body: 'D=0.1 m、d=0.05 m、p 换成 Pa、q 换成 m³/s（10 L/min = 1.667×10⁻⁴ m³/s）。', math: 'q=\\frac{10\\times10^{-3}}{60}=1.667\\times10^{-4}\\ \\mathrm{m^3/s}' },
@@ -30,7 +32,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章 题1'
     },
     {
-      id: 'h4-3', ch: 4, type: 'calc',
+      id: 'h4-3',
+    key: true, ch: 4, type: 'calc',
       stem: '差动连接的单杆缸，$D=50\\ \\mathrm{mm}$，$d=35\\ \\mathrm{mm}$，$q=10\\ \\mathrm{L/min}$，负载 $F=1000\\ \\mathrm{N}$。求差动速度和差动时的油液压力。',
       steps: [
         { title: '差动有效面积', body: '差动时两腔相通，真正起作用的只有活塞杆截面。', math: 'A_1-A_2=\\frac{\\pi d^2}{4}=\\frac{\\pi\\times0.035^2}{4}=9.621\\times10^{-4}\\ \\mathrm{m^2}' },
@@ -42,7 +45,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章 题2'
     },
     {
-      id: 'h4-4', ch: 4, type: 'calc',
+      id: 'h4-4',
+    key: true, ch: 4, type: 'calc',
       stem: '空心柱塞缸，柱塞外径 $d$、内孔直径 $d_0$，进油压力 $p$、流量 $q$。写出推力 $F$ 与速度 $v$ 的表达式（题干给的缸筒直径 $D$ 为干扰项）。',
       steps: [
         { title: '认清受力面', body: '油压作用在柱塞端面上，柱塞是空心的，所以是环形面，$D$ 不参与。', math: 'A=\\frac{\\pi(d^2-d_0^2)}{4}' },
@@ -54,7 +58,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章 题3'
     },
     {
-      id: 'h4-5', ch: 4, type: 'calc',
+      id: 'h4-5',
+    key: true, ch: 4, type: 'calc',
       stem: '叶片泵供油 $q=18\\ \\mathrm{L/min}$，额定压力 $p=6.3\\ \\mathrm{MPa}$；缸 $D=90\\ \\mathrm{mm}$、$d=60\\ \\mathrm{mm}$，负载 $F=28000\\ \\mathrm{N}$，背压 $p_2=2\\ \\mathrm{MPa}$。求泵出口压力并判断是否溢流，再求速度。',
       steps: [
         { title: '两个面积', body: '', math: 'A_1=\\frac{\\pi\\times0.09^2}{4}=6.362\\times10^{-3},\\quad A_2=\\frac{\\pi(0.09^2-0.06^2)}{4}=3.534\\times10^{-3}' },
@@ -67,7 +72,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章 题4'
     },
     {
-      id: 'h4-6', ch: 4, type: 'calc',
+      id: 'h4-6',
+    key: true, ch: 4, type: 'calc',
       stem: '两缸串联：缸 1 无杆腔 $A_1$、有杆腔 $A_1\'$，缸 2 无杆腔 $A_2$、有杆腔回油接油箱。流量 $q$、负载 $F_1,F_2$。求两缸速度与泵出口压力；若两缸完全相同，结果如何？',
       steps: [
         { title: '速度：流量连续', body: '缸 1 排出的油全部进缸 2。', math: 'v_1=\\frac{q}{A_1},\\quad v_2=\\frac{v_1A_1\'}{A_2}=\\frac{qA_1\'}{A_1A_2}' },
@@ -80,7 +86,8 @@
       source: 'textbook', from: '教材 P72 · 第 4 章 题5'
     },
     {
-      id: 'h4-7', ch: 4, type: 'calc',
+      id: 'h4-7',
+    key: true, ch: 4, type: 'calc',
       stem: '两缸并联，$A_1=A_2$，$F_1>F_2$，油缸 2 正在运动。求泵压 $p$、$v_1$、$v_2$；缸 2 到终点后又如何？',
       steps: [
         { title: '并联的约束', body: '两缸承受同一个泵压 $p$，谁先动取决于谁需要的压力小。', math: 'p_1^{\\text{需}}=\\frac{F_1}{A_1},\\quad p_2^{\\text{需}}=\\frac{F_2}{A_2}' },

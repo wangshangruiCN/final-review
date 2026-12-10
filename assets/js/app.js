@@ -1023,6 +1023,18 @@
             '</a>' +
             '</div>'
           : '') +
+        (book.id === 'liquid' && allQuestions(book).some(function (q) { return q.key; })
+          ? '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/practice/liquid/key">' +
+            '<span class="entry__num">重点</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">老师划的重点 · 第 4 章 ' +
+              allQuestions(book).filter(function (q) { return q.key; }).length + ' 题</span>' +
+            '<span class="entry__meta">章末思考与习题：推力/速度、差动连接、效率与功率——老师要求弄明白的那几道</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a></div>'
+          : '') +
         (book.id === 'embedded'
           ? '<h2 class="exsec__t">学习通 · 作业</h2>' +
             '<div class="chapter">' + hwEntries(book) + '</div>' +
@@ -1217,6 +1229,10 @@
       });
       crumb = '错题本';
       if (!list.length) return wrongView(book.id);
+    } else if (scope === 'key') {
+      list = allQuestions(book).filter(function (q) { return q.key; });
+      crumb = '老师划的重点';
+      if (!list.length) return bookView(book.id);
     } else if (scope === 'exam' || scope === 'drill') {
       var srcKey = scope === 'drill' ? 'self' : 'exam';
       var anySplit = allQuestions(book).some(function (q) {
@@ -1667,6 +1683,7 @@
       '<span class="paper__meta-right">' +
         (q.from ? '<span class="paper__src">' + esc(q.from) + '</span>' : '') +
         '<span class="paper__type">' +
+        (q.key ? '<em class="chip chip--key">重点</em> ' : '') +
         (q.source === 'self' ? '<em class="chip chip--self">自编</em> ' : '') +
         typeLabel + '</span>' +
       '</span>' +
