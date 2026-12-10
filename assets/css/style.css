@@ -5641,3 +5641,11 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
   .book-head .source { font-size: 12.5px; }
   .entries { margin-top: 20px; }
 }
+
+/* 手机端：知识点正文再宽松一点，长段落读起来不费劲 */
+@media (max-width: 720px) {
+  .topic__list li { font-size: 15.5px; line-height: 1.95; }
+  .topic__list li > span { font-size: 15.5px; }
+  .link-item { grid-template-columns: 1fr; row-gap: 4px; }
+  .link-item__note { grid-column: 1; }
+}
