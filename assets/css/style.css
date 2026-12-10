@@ -5375,3 +5375,14 @@ body.is-locked { overflow: hidden; }
   .sim__code { height: 300px; }
   .sim__title { font-size: 24px; }
 }
+
+/* 窄屏防溢出：网格子项允许收缩 */
+.sim > * { min-width: 0; }
+.sim__ta { min-width: 0; }
+.sim-board, .sim__sidecard, .sim__serial, .sim__editor { min-width: 0; overflow: hidden; }
+.sim-tree { overflow-wrap: anywhere; }
+@media (max-width: 720px) {
+  .page--sim { overflow-x: hidden; }
+  .sim-board__temp { flex-wrap: wrap; }
+  .sim__term { height: 132px; }
+}
