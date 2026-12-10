@@ -21,13 +21,13 @@
     {
       id: 'c3',
       no: 3,
-      title: '第 3 章 · 运维监控脚本',
+      title: '第 3 章 · 运维监控脚本（拓展）',
       desc: 'os 与 psutil 取 CPU/内存/磁盘、文件系统与 os.path、socket 取网络信息、异常处理'
     },
     {
       id: 'c4',
       no: 4,
-      title: '第 4 章 · 综合题（综合与知识点运用）',
+      title: '第 4 章 · 综合题（拓展）',
       desc: '把前面的拼成小脚本、邮件报警（smtplib/email）、常见坑'
     }
   ];

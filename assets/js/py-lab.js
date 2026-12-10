@@ -207,35 +207,33 @@
 
     var lines = ex.lines
       .map(function (ln, i) {
-        return lineHTML(ex, ln, i, false, i === 0);
+        return lineHTML(ex, ln, i, true, false);
       })
       .join('');
 
     return (
       '<section class="page lab-page">' +
       '<header class="head">' +
-      '<p class="eyebrow">代码练习台 · Python</p>' +
+      '<p class="eyebrow">代码知识 · Python</p>' +
       '<h1 class="display">' + esc(ex.title) + '</h1>' +
       '<p class="lede">' + esc(ex.goal) + '</p>' +
-      '<p class="lede lab-tip">规则：照着打，打对一行就自动出注解；卡住点「提示」，最多三次；实在不行点「看这行」。</p>' +
+      '<p class="lede lab-tip">先读：每行代码下面是对这行的解释；读完点「运行」看输出，再对着改自己的写法。</p>' +
       '</header>' +
 
       '<div class="lab-picker" role="list">' + picker + '</div>' +
 
-      '<div class="lab" data-lab="' + esc(ex.id) + '">' +
+      '<div class="lab lab--read" data-lab="' + esc(ex.id) + '">' +
       '<div class="lab__head">' +
       '<span class="lab__dots"><i></i><i></i><i></i></span>' +
       '<span class="lab__file">main.py</span>' +
-      '<span class="lab__mode">跟着打</span>' +
-      '<span class="lab__prog" data-lab-prog>0 / ' + ex.lines.length + '</span>' +
+      '<span class="lab__mode">代码知识</span>' +
+      '<span class="lab__prog">' + ex.lines.length + ' 行</span>' +
       '</div>' +
       '<ol class="lab__lines">' + lines + '</ol>' +
       '<div class="lab__hint" hidden><span class="lab__hint-label">提示</span><span class="lab__hint-body"></span></div>' +
       '<div class="lab__bar">' +
-      '<button class="btn" type="button" data-lab-hint>提示 <em class="lab__hint-count"></em></button>' +
-      '<button class="btn" type="button" data-lab-fill>看这行</button>' +
-      '<button class="btn btn--primary" type="button" data-lab-run>运行</button>' +
-      '<button class="btn btn--quiet" type="button" data-lab-reset>重来</button>' +
+      '<button class="btn btn--primary" type="button" data-lab-run>运行这段代码</button>' +
+      '<a class="btn btn--quiet" href="#/lab/' + esc(book.id) + '/progs">去做程序设计题 →</a>' +
       '</div>' +
       '</div>' +
 
@@ -539,7 +537,7 @@
     }
 
     var drillRows = drills.map(function (e) {
-      return row(e.id, '跟练', e.title, e.level + ' · ' + (e.lines ? e.lines.length + ' 行' : ''));
+      return row(e.id, '知识', e.title, (e.lines ? e.lines.length + ' 行代码 · 逐行注解' : ''));
     }).join('');
 
     var progRows = progs.map(function (p) {
@@ -549,14 +547,19 @@
     return (
       '<section class="page lab-page">' +
       '<header class="head">' +
-      '<p class="eyebrow">编程练习 · Python</p>' +
-      '<h1 class="display">代码练习台</h1>' +
-      '<p class="lede">两种练法：<b>跟练</b>是照着打、逐行出注解；<b>程序题</b>是给要求和期望输出，你自己写，运行后自动判对错。</p>' +
+      '<p class="eyebrow">代码知识 · Python</p>' +
+      '<h1 class="display">代码知识</h1>' +
+      '<p class="lede">每段代码下面逐行写着它做什么、坑在哪；点「运行」直接看输出。先把这些读熟，再去写程序设计题。</p>' +
       '</header>' +
-      '<div class="group"><p class="group__label">程序设计题</p>' +
-      '<div class="entries">' + (progRows || '<p class="topic__empty">程序题还没加。</p>') + '</div></div>' +
-      '<div class="group"><p class="group__label">跟着打</p>' +
+      '<div class="group"><p class="group__label">第 1、2 章 · ' + drills.length + ' 段</p>' +
       '<div class="entries">' + drillRows + '</div></div>' +
+      '<div class="group"><p class="group__label">接着练</p><div class="entries">' +
+      '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '/progs">' +
+      '<span class="entry__num">程序</span>' +
+      '<span class="entry__body"><span class="entry__title">程序设计题</span>' +
+      '<span class="entry__meta">' + progs.length + ' 道 · 自己写，运行后自动判对错</span></span>' +
+      '<span class="entry__arrow" aria-hidden="true">→</span></a>' +
+      '</div></div>' +
       '</section>'
     );
   }

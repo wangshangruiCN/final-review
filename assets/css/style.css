@@ -5176,3 +5176,7 @@ body.is-locked { overflow: hidden; }
 }
 .con__bar { background: #121a22; border-bottom: 1px solid #1d2833; }
 .con__name { font-size: 12px; color: #c7d3de; }
+
+/* 代码知识（阅读模式）：不需要对勾 */
+.lab--read .lab-line__tick { display: none; }
+.lab--read .lab-line { padding-right: 14px; }

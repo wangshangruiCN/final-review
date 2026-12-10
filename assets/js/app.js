@@ -401,7 +401,7 @@
         { label: book.title, href: '#/book/' + book.id },
         { label: '代码练习台' }
       ],
-      meta: exId === 'progs' ? '程序设计题' : (/^pg/.test(exId || '') ? '程序题' : '跟着打'),
+      meta: exId === 'progs' ? '程序设计题' : (/^pg/.test(exId || '') ? '程序题' : '代码知识'),
       html: window.pyLab.view(book, exId, chArg),
       mount: function () {
         window.pyLab.mount(book, exId, chArg);
@@ -475,6 +475,7 @@
           : '') +
         (book.noticeText ? '<p class="notice">' + esc(book.noticeText) + '</p>' : '') +
         (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
+        (book.notice ? '<p class="notice">' + rich(book.notice) + '</p>' : '') +
         '</header>' +
         '<div class="entries">' +
         (book.lab
@@ -489,11 +490,11 @@
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +
             '<a class="entry" href="#/lab/' + esc(book.id) + '">' +
-            '<span class="entry__num">跟练</span>' +
+            '<span class="entry__num">知识</span>' +
             '<span class="entry__body">' +
-            '<span class="entry__title">跟练 · 照着打</span>' +
+            '<span class="entry__title">代码知识</span>' +
             '<span class="entry__meta">' + ((window.PY_LAB && window.PY_LAB.exercises) || []).length +
-              ' 道 · 打对一行自动出注解</span>' +
+              ' 段 · 每行都有注解，可运行看输出</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +

@@ -10,7 +10,7 @@ window.PYTHON_BOOK = {
   lab: true,
   chapters: [],
   notes: [],
-  notice: '这一科按「开卷」来练：语法速查放前面，代码练习台放在最显眼的位置；题目按教材章节逐步补进来。'
+  notice: '开卷考试，老师划的范围是教材第 1、2 章；第 3、4 章标了「拓展」，时间紧可以先跳过。先把「代码知识」读熟，再做第 1、2 章的程序设计题。'
 };
 
 window.SUBJECTS = window.SUBJECTS || [];
