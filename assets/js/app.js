@@ -647,6 +647,32 @@
     );
   }
 
+  /* 学习通作业：每个作业 = 真实工程 + 挖空 main.c（sim 页里填） */
+  function hwEntries(book) {
+    if (book.id !== 'embedded') return '';
+    var list = [
+      ['p1', 'GPIO 输出：灯闪烁', 'CH04 工程 · gpio_init / gpio_set 挖空'],
+      ['p2', '串口通信：发送字节', 'CH06 工程 · emuart_init / uart_send1 挖空'],
+      ['p3', 'SysTick 定时', 'CH07 工程 · systick_init / 中断里累计挖空'],
+      ['p4', 'PWM 输出', 'CH07 工程 · pwm_init / pwm_update 挖空'],
+      ['p5', 'ADC 采集', 'CH08 工程 · adc_init / adc_ave 挖空'],
+      ['p6', 'Flash 存储', 'CH08 工程 · flash_erase / write / read_logic 挖空']
+    ];
+    return list.map(function (it) {
+      var sim = (window.EMBED_SIM || {})[it[0]] || {};
+      return (
+        '<a class="entry" href="#/sim/' + it[0] + '">' +
+          '<span class="entry__num">作业</span>' +
+          '<span class="entry__body">' +
+            '<span class="entry__title">' + esc(it[1]) + '</span>' +
+            '<span class="entry__meta">' + esc(it[2]) + ' · 可对照原工程 main.c</span>' +
+          '</span>' +
+          '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>'
+      );
+    }).join('');
+  }
+
   function mockEntry(book) {
     var d = exData();
     if (book.id !== 'embedded' || !d) return '';
@@ -960,9 +986,14 @@
             '</a>' +
             '</div>'
           : '') +
-        (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
-        (mockEntry(book) ? '<div class="chapter">' + mockEntry(book) + '</div>' : '') +
-        (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '') +
+        (book.id === 'embedded'
+          ? '<h2 class="exsec__t">学习通 · 作业</h2>' +
+            '<div class="chapter">' + hwEntries(book) + '</div>' +
+            '<h2 class="exsec__t">学习通 · 期中测试</h2>' +
+            '<div class="chapter">' + (exEntry(book) || '') + (mockEntry(book) || '') + '</div>'
+          : (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
+            (mockEntry(book) ? '<div class="chapter">' + mockEntry(book) + '</div>' : '') +
+            (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '')) +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
         '<span class="entry__num">整套</span>' +

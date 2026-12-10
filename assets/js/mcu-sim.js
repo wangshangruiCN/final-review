@@ -287,6 +287,8 @@
     this.frozen = false;
     this.pwm = {};
     this.events = [];
+    this.stubs = [];
+    this.allowStubs = true;
     this.sec = 0;
   };
 
@@ -542,6 +544,8 @@
       case 'id':
         if (env.has(n.v)) return env.get(n.v);
         if (this.funcs[n.v]) return { fn: n.v };
+        // 真实工程里的宏/寄存器名：给 0，不炸（只影响画面，不影响学习写法）
+        if (this.allowStubs && /^[A-Z_][A-Z0-9_]*$/.test(n.v)) return 0;
         throw runtime(n.line, 'undefined symbol "' + n.v + '"');
       case 'assign':
         var name = n.l.k === 'id' ? n.l.v : null;
@@ -587,7 +591,13 @@
         var args = n.args.map(function (x) { return this.eval(x, env); }, this);
         if (this.funcs[fname]) return this.runFunc(this.funcs[fname], args);
         var r = this.builtinCall(fname, args);
-        if (r === undefined) throw runtime(n.line, 'undefined function "' + fname + '()"');
+        if (r === undefined) {
+          if (this.allowStubs) {
+            if (this.stubs.indexOf(fname) < 0) this.stubs.push(fname);
+            return 0;
+          }
+          throw runtime(n.line, 'undefined function "' + fname + '()"');
+        }
         return r;
       }
       default:

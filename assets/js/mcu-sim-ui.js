@@ -261,7 +261,11 @@
     range.value = startTemp;
     tval.textContent = Number(startTemp).toFixed(1) + ' ℃';
     sim.temp = startTemp;
-    var mainSrc = cfg.starter || '';
+    var PROJ = (window.MCU_PROJECTS || {})[cfg.proj] || null;
+    var FILES = (PROJ && PROJ.files) || window.MCU_FILES || {};
+    var mainSrc = cfg.useProject
+      ? ((window.MCU_BLANKED || {})[cfg.proj] || cfg.starter || '')
+      : (cfg.starter || '');
     var activeFile = 'main.c';
     ta.value = mainSrc;
     var roBadge = host.querySelector('[data-ro]');
@@ -402,6 +406,18 @@
     }
 
     /* ---- 文件切换（main.c 可编辑，其余取自工程、只读） ---- */
+    if (PROJ) {
+      var firstTab = host.querySelector('[data-tab-file="main.c"]');
+      if (firstTab) firstTab.textContent = 'main.c（练习片段）';
+      if (firstTab && !host.querySelector('[data-tab-file="__orig"]')) {
+        var o = document.createElement('span');
+        o.className = 'mcu__tab';
+        o.setAttribute('data-tab-file', '__orig');
+        o.textContent = '原工程 main.c';
+        firstTab.parentNode.insertBefore(o, firstTab.nextSibling);
+      }
+    }
+
     var tabEls = host.querySelectorAll('[data-tab-file]');
     var fileEls = host.querySelectorAll('[data-file]');
 
@@ -422,9 +438,17 @@
         ta.value = mainSrc;
         ta.classList.remove('is-ro');
         if (roBadge) { roBadge.hidden = true; roBadge.textContent = ''; }
-      } else if (MCU_FILES && MCU_FILES[name]) {
+      } else if (name === '__orig') {
         ta.readOnly = true;
-        ta.value = MCU_FILES[name];
+        ta.value = FILES['main.c'] || '';
+        ta.classList.add('is-ro');
+        if (roBadge) {
+          roBadge.hidden = false;
+          roBadge.textContent = '只读 · 原工程 main.c（' + (PROJ ? PROJ.dir : '') + '）';
+        }
+      } else if (FILES && FILES[name]) {
+        ta.readOnly = true;
+        ta.value = FILES[name];
         ta.classList.add('is-ro');
         if (roBadge) {
           roBadge.hidden = false;
