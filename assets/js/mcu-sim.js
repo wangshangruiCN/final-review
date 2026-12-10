@@ -16,6 +16,7 @@
     UART_Debug: 3, UART_User: 2,
     AD_MCU_TEMP: 17, AD_TEMP: 15,
     ADC_CHANNEL_TEMPSENSOR: 17,
+    ADC_CHANNEL_0: 0, ADC_CHANNEL_1: 1, ADC_CHANNEL_2: 2, ADC_CHANNEL_3: 3, ADC_CHANNEL_4: 4, ADC_CHANNEL_5: 5, ADC_CHANNEL_6: 6, ADC_CHANNEL_7: 7, ADC_CHANNEL_8: 8, ADC_CHANNEL_9: 9, ADC_CHANNEL_10: 10, ADC_CHANNEL_11: 11, ADC_CHANNEL_12: 12, ADC_CHANNEL_13: 13, ADC_CHANNEL_14: 14, ADC_CHANNEL_15: 15,
     AD_SINGLE: 0, AD_DIFF: 1,
     PWM_1: 1, PWM_2: 2, PWM_POLARITY: 0
   };
@@ -393,6 +394,10 @@
         return this.adcRaw(a[0]);
       case 'adc_ave':
         return this.adcRaw(a[0]);
+      case 'Regression_Ext_Temp': case 'adc_ext_temp': case 'adc_temp_ext':
+        return this.ntcTemp(a[0]);
+      case 'Regression_MCU_Temp':
+        return -50 + (Number(a[0]) || 0) * 165 / 4095;
       case 'adc_mcu_temp':
         // 不带参数就返回仿真板上的温度；带参数时按真机的线性换算
         return a.length ? (-50 + a[0] * 165 / 4095) : this.temp;
@@ -419,9 +424,33 @@
     return undefined;
   };
 
+  // 热敏电阻（PTB0 / ADC 通道 15）：10k NTC + 10k 上拉，3.3 V 供电
+  // R(T) = R25 * exp(B * (1/(T+273.15) - 1/298.15))，分压后进 ADC
+  Sim.prototype.ntcRaw = function (tC) {
+    var R25 = 10000, B = 3950, RM = 10000, VREF = 3.3;
+    var tC2 = (tC === undefined || tC === null || isNaN(tC)) ? 25 : Number(tC);
+    var tK = tC2 + 273.15;
+    var R = R25 * Math.exp(B * (1 / tK - 1 / 298.15));
+    var v = VREF * R / (R + RM);
+    var raw = Math.round(v / VREF * 4095);
+    return Math.max(0, Math.min(4095, raw));
+  };
+
+  // 由 AD 值反推温度（和 Regression_Ext_Temp 同一个模型）
+  Sim.prototype.ntcTemp = function (raw) {
+    var R25 = 10000, B = 3950, RM = 10000;
+    var v = (Number(raw) || 0) / 4095;
+    if (v <= 0.001) return -40;
+    if (v >= 0.999) return 125;
+    var R = RM * v / (1 - v);
+    var tK = 1 / (Math.log(R / R25) / B + 1 / 298.15);
+    return tK - 273.15;
+  };
+
   Sim.prototype.adcRaw = function (ch) {
-    if (ch === 17 || ch === MACROS.ADC_CHANNEL_TEMPSENSOR) {
-      return Math.round((this.temp + 50) * 4095 / 165);
+    if (ch === MACROS.AD_TEMP || ch === 15) return this.ntcRaw(this.temp);        // 热敏：环境温度
+    if (ch === MACROS.AD_MCU_TEMP || ch === MACROS.ADC_CHANNEL_TEMPSENSOR || ch === 17) {
+      return Math.round((this.temp + 50) * 4095 / 165);                            // 片内温度传感器
     }
     return Math.round((this.temp + 50) * 4095 / 165);
   };

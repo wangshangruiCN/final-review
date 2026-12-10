@@ -143,5 +143,37 @@ window.EMBED_SIM = {
       '    }',
       '}'
     ].join('\n')
+  },
+
+  /* ---------- 工程题 6：热敏电阻测环境温度 ---------- */
+  p6: {
+    title: '热敏电阻测环境温度',
+    subtitle: '板子左侧是 <code>10k NTC</code>（接 <code>PTB0</code> → <code>ADC 通道 15</code>）。拖动右侧「环境温度」，程序用 <code>adc_read(AD_TEMP)</code> 采到分压值，再用 <code>Regression_Ext_Temp()</code> 反算出温度。',
+    temp: 25,
+    starter: [
+      'int main(void)',
+      '{',
+      '    uint16_t raw;',
+      '    float t;',
+      '',
+      '    emuart_init(UART_User, 115200);',
+      '    adc_init(ADC_CHANNEL_15, AD_DIFF);      // PTB0 上的热敏电阻',
+      '',
+      '    while (1)',
+      '    {',
+      '        raw = adc_ave(ADC_CHANNEL_15);       // 平均值更稳',
+      '        t = Regression_Ext_Temp(raw);        // 分压值 → 温度',
+      '',
+      '        printf("raw=%d  环境温度=%.1f C\\n", raw, t);',
+      '',
+      '        if (t > 30.0)',
+      '            gpio_set(LIGHT_RED, LIGHT_ON);   // 超过 30 ℃ 亮红灯',
+      '        else',
+      '            gpio_set(LIGHT_RED, LIGHT_OFF);',
+      '',
+      '        Delay_ms(800);',
+      '    }',
+      '}'
+    ].join('\n')
   }
 };

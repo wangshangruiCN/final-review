@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1400px;height:1000px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p6"></iframe>
+<script>
+var f=document.getElementById('f');
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d) return;
+  var r=d.querySelector('.brd__range'), b=d.querySelector('[data-run]');
+  if(!r||!b) return;
+  clearInterval(t);
+  r.value=42; r.dispatchEvent(new Event('input',{bubbles:true}));
+  setTimeout(function(){ b.click(); }, 200);
+}, 400);
+</script>

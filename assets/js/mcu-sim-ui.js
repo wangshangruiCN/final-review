@@ -100,9 +100,14 @@
           '<text x="120" y="132" fill="#82a9bb" font-size="10" text-anchor="middle">GEC · 金葫芦</text>' +
           '<rect x="198" y="96" width="28" height="18" rx="3" fill="#293740" stroke="#3d5a68"/>' +
           '<text x="212" y="109" fill="#82a9bb" font-size="9" text-anchor="middle">UART</text>' +
+          // 热敏电阻 NTC：PTB0 分压
+          '<rect x="24" y="96" width="16" height="34" rx="3" fill="#22323a" stroke="#3d5a68"/>' +
+          '<path d="M32 96 L32 88 M32 130 L32 138" stroke="#4f7285" stroke-width="2"/>' +
+          '<text x="32" y="118" fill="#cfe0ea" font-size="9" text-anchor="middle" transform="rotate(-90 32 118)">NTC</text>' +
+          '<text x="46" y="150" fill="#7fa6b8" font-size="8.5">PTB0</text>' +
         '</svg>' +
         '<div class="brd__temp">' +
-          '<span class="brd__tno">热敏</span>' +
+          '<span class="brd__tno">环境温度</span>' +
           '<input class="brd__range" type="range" min="-20" max="85" step="0.5" value="25">' +
           '<span class="brd__tval">25.0 ℃</span>' +
         '</div>' +
