@@ -944,7 +944,8 @@
       return q.source === 'exam';
     }).length;
     var selfN = allQuestions(book).filter(function (q) {
-      return q.source === 'self';
+      // e900/e901 是「复习要点」里补的两道小题，归到要点页，不算自编练习
+      return q.source === 'self' && q.id !== 'e900' && q.id !== 'e901';
     }).length;
     var wrongN = wrongIds(book.id).length;
     currentBookId = book.id;
@@ -1043,6 +1044,17 @@
           : (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
             (mockEntry(book) ? '<div class="chapter">' + mockEntry(book) + '</div>' : '') +
             (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '')) +
+        (book.id === 'eda'
+          ? '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/keypoints/eda">' +
+            '<span class="entry__num">要点</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">复习要点 · 老师划的 20 条</span>' +
+            '<span class="entry__meta">数字 9 条 + 模拟 11 条，每条 3 行看完，右边直接点题练</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">\u2192</span>' +
+            '</a></div>'
+          : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
         '<span class="entry__num">整套</span>' +
@@ -1210,6 +1222,12 @@
   }
 
   /* ---------- 纸面刷题 ---------- */
+  function keypointsView(bookId) {
+    var book = getBook(bookId) || getBook('eda');
+    if (!window.EDAKeypoints) return bookView(book.id);
+    return window.EDAKeypoints.view(book);
+  }
+
   function practiceView(bookId, scope, type) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
@@ -2399,6 +2417,10 @@
     {
       re: /^#\/section\/([^/?#]+)\/([^/?#]+)$/,
       fn: function (m) { return sectionView(decodeURIComponent(m[1]), decodeURIComponent(m[2])); }
+    },
+    {
+      re: /^#\/keypoints\/([^/?#]+)$/,
+      fn: function (m) { return keypointsView(decodeURIComponent(m[1])); }
     },
     {
       re: /^#\/practice\/([^/?#]+)\/([^/?#]+)(?:\/([a-z]+))?(?:\?[^#]*)?$/,

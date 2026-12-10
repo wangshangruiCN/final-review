@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=106#/keypoints/eda" style="width:1100px;height:1000px;border:0"></iframe>
+<script>
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument, out=[];
+  var bs=d.querySelectorAll('[data-fb]');
+  out.push('fb buttons='+bs.length);
+  if(bs.length){ bs[1].click();
+    out.push('after click: ri='+d.querySelector('[data-fb-ri]').textContent+' ro='+d.querySelector('[data-fb-ro]').textContent);
+    out.push('tip='+d.querySelector('[data-fb-tip]').textContent); }
+  var d6=d.querySelector('.kp__t'); out.push('first card='+d6.textContent);
+  var qs=[].slice.call(d.querySelectorAll('.kp')).slice(5,7).map(function(c){return c.querySelector('.kp__t').textContent+' :: '+[].map.call(c.querySelectorAll('.kp__q'),function(a){return a.textContent.trim().split(' ')[0]}).join(',');});
+  out=out.concat(qs);
+  document.getElementById('o').textContent=out.join('\n');
+},1600);
+</script>

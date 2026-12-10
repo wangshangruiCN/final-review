@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=99#/keypoints/eda" style="width:1200px;height:1200px;border:0"></iframe>
+<script>
+var t=setInterval(function(){
+ var f=document.getElementById('f'),d=null;
+ try{d=f.contentDocument;}catch(e){return;}
+ if(!d||!d.querySelector('.kp__q'))return;
+ clearInterval(t);
+ var a=d.querySelectorAll('.kp__q');
+ var lines=[];
+ lines.push('links='+a.length);
+ for(var i=0;i<3;i++){lines.push(a[i].textContent.trim()+' -> '+a[i].getAttribute('href'));}
+ var km=d.querySelectorAll('.km__c');
+ lines.push('kmap cells='+km.length+' first='+km[0].textContent.replace(/\s+/g,' ')+' last='+km[km.length-1].textContent.replace(/\s+/g,' '));
+ document.getElementById('o').textContent=lines.join('\n');
+},400);
+</script>
