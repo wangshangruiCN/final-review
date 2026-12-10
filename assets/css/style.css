@@ -5592,3 +5592,8 @@ html.mcu-fs, html.mcu-fs body { overflow: hidden; }
 .wq__q .icode, .wq__points .icode, .wq__why .icode {
   display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: baseline;
 }
+
+.mcu__tasks { margin: 10px 0 0; padding-left: 22px; font-size: 13px; line-height: 1.85; color: #33506b; }
+.mcu__tasks li { margin: 2px 0; }
+.mcu__ref { border-top: 1px solid #e3e8ef; background: #f7f9fc; max-height: 320px; overflow: auto; }
+.mcu__ref pre { margin: 0; padding: 12px 16px; font: 13px/20px var(--font-mono, ui-monospace, monospace); color: #24313f; white-space: pre; }

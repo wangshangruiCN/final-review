@@ -289,6 +289,12 @@
     this.events = [];
     this.stubs = [];
     this.allowStubs = true;
+    this.consts = {
+      FlashSector0: 0, FlashSector1: 1, FlashSector2: 2, FlashSector3: 3,
+      FlashPage0: 0, FlashPage1: 1,
+      PWM_USER: 0, PWM_PLUS: 0, PWM_MINUS: 1, PWM_CENTER: 2,
+      GPIO_OUTPUT: 1, GPIO_INPUT: 0, LIGHT_ON: 0, LIGHT_OFF: 1
+    };
     this.sec = 0;
   };
 
@@ -543,6 +549,7 @@
       case 'str': return n.v;
       case 'id':
         if (env.has(n.v)) return env.get(n.v);
+        if (this.consts && Object.prototype.hasOwnProperty.call(this.consts, n.v)) return this.consts[n.v];
         if (this.funcs[n.v]) return { fn: n.v };
         // 真实工程里的宏/寄存器名：给 0，不炸（只影响画面，不影响学习写法）
         if (this.allowStubs && /^[A-Z_][A-Z0-9_]*$/.test(n.v)) return 0;
@@ -590,6 +597,9 @@
         var fname = n.fn.k === 'id' ? n.fn.v : (n.fn.v || '');
         var args = n.args.map(function (x) { return this.eval(x, env); }, this);
         if (this.funcs[fname]) return this.runFunc(this.funcs[fname], args);
+        if (/^todo_/.test(fname)) {
+          throw runtime(n.line, '这一行的空还没填（' + fname + '），按上面注释补上');
+        }
         var r = this.builtinCall(fname, args);
         if (r === undefined) {
           if (this.allowStubs) {

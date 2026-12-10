@@ -425,7 +425,8 @@
   function simIndexView() {
     var book = getBook('embedded');
     var all = window.EMBED_SIM || {};
-    var ids = Object.keys(all);
+    var alias = { p7: 1 };
+    var ids = Object.keys(all).filter(function (k) { return !alias[k]; });
     if (!ids.length) return shelfView();
     currentBookId = book.id;
 

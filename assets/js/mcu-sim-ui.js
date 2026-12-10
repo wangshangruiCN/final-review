@@ -196,10 +196,14 @@
           '<div class="mcu__acts">' +
             '<button class="mcu__btn mcu__btn--go" type="button" data-run>▶ 编译并运行</button>' +
             '<button class="mcu__btn" type="button" data-reset>■ 停止</button>' +
+            '<button class="mcu__btn" type="button" data-ref>看参考答案</button>' +
             '<button class="mcu__btn" type="button" data-fs>⛶ 全屏</button>' +
           '</div>' +
         '</div>' +
         '<p class="mcu__tip">' + (cfg.subtitle || '') + '</p>' +
+        (cfg.tasks && cfg.tasks.length
+          ? '<ol class="mcu__tasks">' + cfg.tasks.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ol>'
+          : '') +
         '<p class="mcu__mobile">仿真实验建议用平板或电脑打开：手机屏幕放不下「编辑器 + 开发板 + 串口」。</p>' +
         '<div class="mcu__body">' +
           '<aside class="mcu__side">' + treeHTML() + '</aside>' +
@@ -218,6 +222,7 @@
                 '<textarea class="mcu__ta" spellcheck="false" wrap="off" data-ta></textarea>' +
               '</div>' +
             '</div>' +
+            '<div class="mcu__ref" data-ref-panel hidden><pre></pre></div>' +
             '<div class="mcu__out">' +
               '<div class="mcu__outbar"><span>编译输出</span><em data-outtag></em>' +
                 '<button class="mcu__mini" type="button" data-outclear>清空</button></div>' +
@@ -527,6 +532,19 @@
         run();
       }
     });
+
+    var refBtn = host.querySelector('[data-ref]');
+    var refPanel = host.querySelector('[data-ref-panel]');
+    if (refBtn && refPanel) {
+      var refPre = refPanel.querySelector('pre');
+      refPre.textContent = cfg.answer || '（这道题没有给参考实现）';
+      refBtn.addEventListener('click', function () {
+        var on = refPanel.hasAttribute('hidden');
+        if (on) refPanel.removeAttribute('hidden'); else refPanel.setAttribute('hidden', '');
+        refBtn.classList.toggle('is-on', on);
+        refBtn.textContent = on ? '收起参考答案' : '看参考答案';
+      });
+    }
 
     runBtn.addEventListener('click', run);
     resetBtn.addEventListener('click', function () {
