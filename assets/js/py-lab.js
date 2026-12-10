@@ -185,6 +185,7 @@
   function view(book, exId) {
     var pg = programById(exId);
     if (pg) return programPage(book, pg);
+    if (exId === 'progs') return progsIndex(book);
     if (!exId) return labIndex(book);
 
     var ex = exerciseById(exId);
@@ -486,6 +487,32 @@
   }
 
   /* ---------- 练习台首页（跟练 + 程序题） ---------- */
+  function progsIndex(book) {
+    var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+    var rows = progs.map(function (p) {
+      return '<a class="entry" href="#/lab/' + esc(book.id) + '/' + esc(p.id) + '">' +
+        '<span class="entry__num">程序</span>' +
+        '<span class="entry__body">' +
+        '<span class="entry__title">' + esc(p.title) + '</span>' +
+        '<span class="entry__meta">自己写 · 写完点运行自动判对错</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>';
+    }).join('');
+
+    return (
+      '<section class="page lab-page">' +
+      '<header class="head">' +
+      '<p class="eyebrow">程序设计题 · Python</p>' +
+      '<h1 class="display">程序设计题</h1>' +
+      '<p class="lede">给要求和期望输出，<b>你自己写</b>；点「运行」后浏览器里直接执行，并和期望输出逐字比对。卡住可以点「提示」，实在不行再看「参考实现」。</p>' +
+      '</header>' +
+      '<div class="group"><p class="group__label">共 ' + progs.length + ' 题</p>' +
+      '<div class="entries">' + (rows || '<p class="topic__empty">还没有程序题。</p>') + '</div></div>' +
+      '</section>'
+    );
+  }
+
   function labIndex(book) {
     var drills = (window.PY_LAB && window.PY_LAB.exercises) || [];
     var progs = (window.PY_LAB && window.PY_LAB.programs) || [];

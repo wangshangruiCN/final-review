@@ -388,7 +388,7 @@
         { label: book.title, href: '#/book/' + book.id },
         { label: '代码练习台' }
       ],
-      meta: /^pg/.test(exId || '') ? '程序题' : '跟着打',
+      meta: exId === 'progs' ? '程序设计题' : (/^pg/.test(exId || '') ? '程序题' : '跟着打'),
       html: window.pyLab.view(book, exId),
       mount: function () {
         window.pyLab.mount(book, exId);
@@ -466,11 +466,21 @@
         '<div class="entries">' +
         (book.lab
           ? '<div class="chapter">' +
-            '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '">' +
-            '<span class="entry__num">练习</span>' +
+            '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '/progs">' +
+            '<span class="entry__num">程序</span>' +
             '<span class="entry__body">' +
-            '<span class="entry__title">编程练习</span>' +
-            '<span class="entry__meta">跟着打 + 程序题 · 浏览器里直接运行</span>' +
+            '<span class="entry__title">程序设计题</span>' +
+            '<span class="entry__meta">' + ((window.PY_LAB && window.PY_LAB.programs) || []).length +
+              ' 道 · 自己写，运行后自动判对错</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>' +
+            '<a class="entry" href="#/lab/' + esc(book.id) + '">' +
+            '<span class="entry__num">跟练</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">跟练 · 照着打</span>' +
+            '<span class="entry__meta">' + ((window.PY_LAB && window.PY_LAB.exercises) || []).length +
+              ' 道 · 打对一行自动出注解</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +
