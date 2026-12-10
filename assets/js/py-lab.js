@@ -513,7 +513,7 @@
       '<header class="head">' +
       '<p class="eyebrow">' + (chNo ? '第 ' + chNo + ' 章 · ' + (isFinal ? '综合题' : '程序设计题') : '程序设计题') + ' · Python</p>' +
       '<h1 class="display">' + (chNo ? (isFinal ? '综合题' : '第 ' + chNo + ' 章 · 程序设计题') : '程序设计题') + '</h1>' +
-      '<p class="lede">给要求和期望输出，<b>你自己写</b>；点「运行」后浏览器里直接执行，并和期望输出逐字比对。卡住可以点「提示」，实在不行再看「参考实现」。</p>' +
+      '<p class="lede">给要求和期望输出，<b>你自己写</b>；点「运行」后浏览器里直接执行，并和期望输出逐字比对。卡住点「提示」；实在没有头绪，点「看参考答案」——答案不会藏起来。</p>' +
       '</header>' +
       '<div class="group"><p class="group__label">共 ' + progs.length + ' 题' + (chNo ? ' · 本章' : '') + '</p>' +
       '<div class="entries">' + (rows || '<p class="topic__empty">还没有程序题。</p>') + '</div></div>' +
@@ -601,10 +601,11 @@
       '<button class="btn btn--primary" type="button" data-pg-run>运行</button>' +
       '<button class="btn" type="button" data-pg-hint>提示</button>' +
       '<button class="btn" type="button" data-pg-reset>重置代码</button>' +
+      '<button class="btn btn--quiet" type="button" data-pg-answer>看参考答案</button>' +
       '</div>' +
       '<div class="py-task__hint" data-pg-hintbox hidden></div>' +
       '<details class="py-task__ref">' +
-      '<summary>看参考实现（先自己写，写完再对照）</summary>' +
+      '<summary>看参考答案（自己写不出来就直接看）</summary>' +
       '<pre>' + esc(pg.solution || '') + '</pre>' +
       '</details>' +
       '</div>' +
@@ -627,6 +628,38 @@
     );
   }
 
+  // 输出判定：先严格，再宽松（格式/空格/大小写/数字写法不同不算错）
+  function judgeOutput(got, want) {
+    var g = String(got == null ? '' : got);
+    var w = String(want == null ? '' : want);
+    function lines(t) {
+      return t.split('\n').map(function (l) { return l.replace(/\s+$/, ''); })
+        .filter(function (l, i, arr) { return l !== '' || i < arr.length - 1; });
+    }
+    function flat(t) {
+      return t.split('\n').map(function (l) {
+        return l.trim().replace(/\s+/g, ' ');
+      }).filter(Boolean).join('\n');
+    }
+    if (lines(g).join('\n').trim() === lines(w).join('\n').trim()) return { ok: true, kind: 'exact' };
+    if (flat(g).toLowerCase() === flat(w).toLowerCase()) return { ok: true, kind: 'loose' };
+    // 数字序列 + 文字序列都比较：允许 32 / 32.0、22.0 / 22、全角空格等差异
+    function tokens(t) {
+      var nums = [], words = [];
+      String(t).replace(/[-+]?\d+(?:\.\d+)?/g, function (m) {
+        nums.push(parseFloat(m));
+        return ' ';
+      }).replace(/[A-Za-z_]+/g, function (m) { words.push(m.toLowerCase()); return ' '; });
+      return { nums: nums, words: words };
+    }
+    var gt = tokens(g), wt = tokens(w);
+    if (gt.nums.length === wt.nums.length && gt.words.join(',') === wt.words.join(',')) {
+      var same = gt.nums.every(function (n, i) { return Math.abs(n - wt.nums[i]) < 1e-6; });
+      if (same && gt.nums.length) return { ok: true, kind: 'numbers' };
+    }
+    return { ok: false, kind: 'bad' };
+  }
+
   function programMount(book, pg) {
     var host = document.querySelector('[data-ped]');
     if (!host || !window.pyEditor) return;
@@ -635,6 +668,16 @@
     var conState = document.querySelector('[data-con-state]');
     var conMs = document.querySelector('[data-con-ms]');
     var hintBox = document.querySelector('[data-pg-hintbox]');
+    var attempts = 0;
+
+    function revealRef() {
+      var det = document.querySelector('.py-task__ref');
+      if (!det) return;
+      det.open = true;
+      det.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+    var ansBtn = document.querySelector('[data-pg-answer]');
+    if (ansBtn) ansBtn.addEventListener('click', revealRef);
 
     function setState(text, tone) {
       if (!conState) return;
@@ -651,10 +694,15 @@
       }
       conBody.textContent = out || '（没有输出）';
       var want = toLines(pg.expect).join('\n').trim();
-      var got = String(out || '').trim();
-      var ok = got === want;
-      setState(ok ? '输出与预期一致 ✓' : '输出和预期不一致，再对一下', ok ? 'good' : 'bad');
-      return ok;
+      var verdict = judgeOutput(out, want);
+      if (verdict.ok) {
+        setState(verdict.kind === 'exact' ? '输出与预期一致 ✓' : '结果对得上（格式略有不同）✓', 'good');
+      } else {
+        attempts += 1;
+        setState('输出和预期不一致，再对一下' + (attempts >= 3 ? '（参考答案已展开）' : ''), 'bad');
+        if (attempts >= 3) revealRef();
+      }
+      return verdict.ok;
     }
 
     var ed = window.pyEditor.mount(host, {
