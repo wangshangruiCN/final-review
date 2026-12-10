@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2" style="width:1400px;height:1000px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(!done){done=true;
+    d.querySelector('[data-tab-file="isr.c"]').click();
+    setTimeout(function(){
+      d.querySelector('[data-run]').click();
+      setTimeout(function(){
+        var on=d.querySelector('.mcu__tab--on').textContent;
+        var tag=d.querySelector('[data-outtag]').textContent;
+        var p1=d.querySelector('[data-pane="0"] [data-rx]').textContent.length;
+        document.getElementById('o').textContent='activeTab='+on+' outTag='+tag+' p1len='+p1;
+      },4000);
+    },300);
+  }
+},500);
+</script>

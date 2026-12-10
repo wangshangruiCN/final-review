@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2" style="width:1400px;height:1000px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'),step=0;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(step===0){step=1;
+    d.querySelector('[data-run]').click();               // 串口1 会自动打开
+    d.querySelector('[data-tab="1"]').click();            // 看串口2（未打开）
+    setTimeout(function(){
+      var p2rx=d.querySelector('[data-pane="1"] [data-rx]');
+      var before=p2rx.textContent.length;
+      d.querySelector('[data-pane="1"] [data-open]').click();  // 打开串口2（无数据应也能开）
+      var ta=d.querySelector('[data-ta]');
+      document.getElementById('o').textContent='p2 before='+before+' afterOpen='+p2rx.textContent.length;
+    },2500);
+  }
+},500);
+</script>

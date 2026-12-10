@@ -5535,3 +5535,19 @@ html.mcu-fs, html.mcu-fs body { overflow: hidden; }
   background: #eef2f6; border: 1px solid #c2ccd6; border-radius: 2px;
   padding: 2px 6px;
 }
+
+/* 工程树折叠 + 只读文件 */
+.tree__c { display: none; }
+.tree__g.is-open > .tree__c { display: block; }
+.tree__g.is-foldable { cursor: pointer; }
+.tree__g.is-foldable::before { content: '▸'; display: inline-block; width: 10px; color: #8fa8c0; }
+.tree__g.is-open.is-foldable::before { content: '▾'; }
+.tree__f { cursor: pointer; }
+.tree__f:hover { color: #0b3f78; }
+.mcu__ro {
+  margin-left: auto; font: 11px "Microsoft YaHei", var(--sans);
+  color: #7a5b12; background: #fdf3d6; border: 1px solid #e8d79a;
+  border-radius: 3px; padding: 1px 8px;
+}
+.mcu__ta.is-ro { background: transparent; }
+.mcu__wrap:has(.mcu__ta.is-ro) { background: #fbfbf7; }

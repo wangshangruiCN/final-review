@@ -114,6 +114,17 @@
       '</div>';
   }
 
+  var MCU_TABS = ['main.c', 'isr.c', 'includes.h', 'user.h'];
+  var MCU_RO_PATH = {
+    'isr.c': '07_NosPrg/isr.c',
+    'includes.h': '07_NosPrg/includes.h',
+    'user.h': '05_UserBoard/user.h'
+  };
+
+  function fileHTML(name, on) {
+    return '<div class="tree__f' + (on ? ' tree__f--on' : '') + '" data-file="' + name + '">' + name + '</div>';
+  }
+
   function treeHTML() {
     return '' +
       '<div class="tree">' +
@@ -122,17 +133,15 @@
         '<div class="tree__g">02_CPU</div>' +
         '<div class="tree__g">03_MCU</div>' +
         '<div class="tree__g">04_GEC</div>' +
-        '<div class="tree__g">05_UserBoard' +
-          '<div class="tree__f">user.h</div>' +
-        '</div>' +
-        '<div class="tree__g">06_SoftComponent' +
-          '<div class="tree__f">gpio.c</div><div class="tree__f">uart.c</div><div class="tree__f">adc.c</div>' +
-        '</div>' +
-        '<div class="tree__g tree__g--open">07_NosPrg' +
-          '<div class="tree__f tree__f--on">main.c</div>' +
-          '<div class="tree__f">isr.c</div>' +
-          '<div class="tree__f">includes.h</div>' +
-        '</div>' +
+        '<div class="tree__g is-open">05_UserBoard<div class="tree__c">' + fileHTML('user.h') + '</div></div>' +
+        '<div class="tree__g">06_SoftComponent<div class="tree__c">' +
+          '<div class="tree__f" data-file="gpio.c">gpio.c</div>' +
+          '<div class="tree__f" data-file="uart.c">uart.c</div>' +
+          '<div class="tree__f" data-file="adc.c">adc.c</div>' +
+        '</div></div>' +
+        '<div class="tree__g is-open">07_NosPrg<div class="tree__c">' +
+          fileHTML('main.c', true) + fileHTML('isr.c') + fileHTML('includes.h') +
+        '</div></div>' +
         '<div class="tree__g">Debug</div>' +
       '</div>';
   }
@@ -195,8 +204,13 @@
         '<div class="mcu__body">' +
           '<aside class="mcu__side">' + treeHTML() + '</aside>' +
           '<section class="mcu__main">' +
-            '<div class="mcu__tabs"><span class="mcu__tab mcu__tab--on">main.c</span>' +
-              '<span class="mcu__tab">isr.c</span><span class="mcu__tab">includes.h</span></div>' +
+            '<div class="mcu__tabs">' +
+              '<span class="mcu__tab mcu__tab--on" data-tab-file="main.c">main.c</span>' +
+              '<span class="mcu__tab" data-tab-file="isr.c">isr.c</span>' +
+              '<span class="mcu__tab" data-tab-file="includes.h">includes.h</span>' +
+              '<span class="mcu__tab" data-tab-file="user.h">user.h</span>' +
+              '<span class="mcu__ro" data-ro hidden></span>' +
+            '</div>' +
             '<div class="mcu__edit">' +
               '<div class="mcu__ln" data-ln></div>' +
               '<div class="mcu__wrap">' +
@@ -247,7 +261,10 @@
     range.value = startTemp;
     tval.textContent = Number(startTemp).toFixed(1) + ' ℃';
     sim.temp = startTemp;
-    ta.value = cfg.starter || '';
+    var mainSrc = cfg.starter || '';
+    var activeFile = 'main.c';
+    ta.value = mainSrc;
+    var roBadge = host.querySelector('[data-ro]');
     paint();
 
     /* ---- 编辑器 ---- */
@@ -299,6 +316,7 @@
     function rxWrite(text, idx) {
       var p = panes[idx || 0];
       if (!p) return;
+      if (!p.isOpen) { p.pending = (p.pending || '') + text; return; }
       if (p.hex.checked) {
         var arr = [];
         for (var i = 0; i < text.length; i++) arr.push(('0' + text.charCodeAt(i).toString(16)).slice(-2).toUpperCase());
@@ -342,7 +360,8 @@
       outLine("Build target 'Flash-STM32L431'", 'bo-dim');
       outLine('compiling main.c...', 'bo-dim');
 
-      var res = sim.run(ta.value);
+      if (activeFile !== 'main.c') showFile('main.c');
+      var res = sim.run(mainSrc);
       if (!res.ok) {
         var where = res.line ? 'main.c(' + res.line + '): ' : 'main.c: ';
         outLine(where + 'error: ' + res.msg, 'bo-err');
@@ -372,16 +391,106 @@
       }
     }
 
+    /* ---- 文件切换（main.c 可编辑，其余取自工程、只读） ---- */
+    var tabEls = host.querySelectorAll('[data-tab-file]');
+    var fileEls = host.querySelectorAll('[data-file]');
+
+    function markActive(name) {
+      Array.prototype.forEach.call(tabEls, function (t) {
+        t.classList.toggle('mcu__tab--on', t.getAttribute('data-tab-file') === name);
+      });
+      Array.prototype.forEach.call(fileEls, function (f) {
+        f.classList.toggle('tree__f--on', f.getAttribute('data-file') === name);
+      });
+    }
+
+    function showFile(name) {
+      activeFile = name;
+      markActive(name);
+      if (name === 'main.c') {
+        ta.readOnly = false;
+        ta.value = mainSrc;
+        ta.classList.remove('is-ro');
+        if (roBadge) { roBadge.hidden = true; roBadge.textContent = ''; }
+      } else if (MCU_FILES && MCU_FILES[name]) {
+        ta.readOnly = true;
+        ta.value = MCU_FILES[name];
+        ta.classList.add('is-ro');
+        if (roBadge) {
+          roBadge.hidden = false;
+          roBadge.textContent = '只读 · 工程文件 ' + (MCU_RO_PATH[name] || name);
+        }
+      } else {
+        // 没有原文件的（gpio.c / uart.c / adc.c 等），明确说明，不伪造内容
+        ta.readOnly = true;
+        ta.value = '// ' + name + '\n//\n// 这个文件在资源包 06_SoftComponent 里，网页仿真只载入\n' +
+          '// main.c / isr.c / includes.h / user.h 四个文件的真实内容；\n' +
+          '// 其余文件请对照随课资源包查看。\n';
+        ta.classList.add('is-ro');
+        if (roBadge) { roBadge.hidden = false; roBadge.textContent = '未载入 · 资源包里有原件'; }
+      }
+      ta.scrollTop = 0;
+      paint();
+    }
+
+    Array.prototype.forEach.call(tabEls, function (t) {
+      t.addEventListener('click', function () { showFile(t.getAttribute('data-tab-file')); });
+    });
+    Array.prototype.forEach.call(fileEls, function (f) {
+      f.addEventListener('click', function () { showFile(f.getAttribute('data-file')); });
+    });
+    Array.prototype.forEach.call(host.querySelectorAll('.tree__g'), function (g) {
+      if (!g.querySelector('.tree__c')) return;
+      g.classList.add('is-foldable');
+      g.addEventListener('click', function (e) {
+        if (e.target.classList.contains('tree__f')) return;
+        g.classList.toggle('is-open');
+      });
+    });
+
     /* ---- 交互 ---- */
-    ta.addEventListener('input', paint);
+    ta.addEventListener('input', function () {
+      if (activeFile === 'main.c') mainSrc = ta.value;
+      paint();
+    });
     ta.addEventListener('scroll', sync);
     ta.addEventListener('keydown', function (e) {
+      if (activeFile !== 'main.c') return;
       if (e.key === 'Tab') {
         e.preventDefault();
-        var s = ta.selectionStart, en = ta.selectionEnd;
-        ta.value = ta.value.slice(0, s) + '    ' + ta.value.slice(en);
-        ta.selectionStart = ta.selectionEnd = s + 4;
+        var a = ta.selectionStart, b = ta.selectionEnd;
+        if (e.shiftKey) {
+          var ls = ta.value.lastIndexOf('\n', a - 1) + 1;
+          if (ta.value.slice(ls, ls + 4) === '    ') {
+            ta.value = ta.value.slice(0, ls) + ta.value.slice(ls + 4);
+            ta.selectionStart = Math.max(ls, a - 4);
+            ta.selectionEnd = Math.max(ls, b - 4);
+          }
+        } else {
+          ta.value = ta.value.slice(0, a) + '    ' + ta.value.slice(b);
+          ta.selectionStart = ta.selectionEnd = a + 4;
+        }
+        mainSrc = ta.value;
         paint();
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var p0 = ta.selectionStart;
+        var lineStart = ta.value.lastIndexOf('\n', p0 - 1) + 1;
+        var line = ta.value.slice(lineStart, p0);
+        var indent = (line.match(/^\s*/) || [''])[0];
+        if (/\{\s*$/.test(line)) indent += '    ';
+        var ins = '\n' + indent;
+        ta.value = ta.value.slice(0, p0) + ins + ta.value.slice(ta.selectionEnd);
+        ta.selectionStart = ta.selectionEnd = p0 + ins.length;
+        mainSrc = ta.value;
+        paint();
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        run();
       }
     });
 
@@ -400,13 +509,22 @@
     });
 
     panes.forEach(function (p) {
+      p.send.disabled = true;
+      p.tx.disabled = true;
       p.open.addEventListener('click', function () {
         p.isOpen = !p.isOpen;
         p.open.textContent = p.isOpen ? '关闭串口' : '打开串口';
         p.open.classList.toggle('is-on', p.isOpen);
+        p.send.disabled = !p.isOpen;
+        p.tx.disabled = !p.isOpen;
         p.rx.textContent += p.isOpen
           ? '[' + p.port.textContent + '] 已打开，' + p.baud.value + ' 8N1\n'
-          : '串口已关闭\n';
+          : '串口已关闭（这段时间收到的数据会缓存，重新打开后补上）\n';
+        if (p.isOpen && p.pending) {
+          var pend = p.pending;
+          p.pending = '';
+          p.rx.textContent += '(离线期间收到)\n' + pend;
+        }
         p.rx.scrollTop = p.rx.scrollHeight;
       });
       p.clear.addEventListener('click', function () { p.rx.textContent = ''; });

@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p1" style="width:1200px;height:800px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-tab-file="isr.c"]'))return;
+  if(!done){done=true;
+    d.querySelector('[data-tab-file="isr.c"]').click();
+    setTimeout(function(){
+      var ta=d.querySelector('[data-ta]'), hl=d.querySelector('[data-hl]');
+      document.getElementById('o').textContent='taLen='+ta.value.length+' hlLen='+hl.innerHTML.length+' ro='+ta.readOnly+' head='+JSON.stringify(ta.value.slice(0,40));
+    },400);
+  }
+},400);
+</script>
