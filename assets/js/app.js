@@ -595,6 +595,194 @@
     );
   }
 
+  /* ---------- 嵌入式：真題 / 分模块 ---------- */
+  function exData() { return window.EMBED_EXAM || null; }
+
+  function projList(book) {
+    return allQuestions(book).filter(function (q) { return q.type === 'project'; });
+  }
+
+  function projHref(book, id) {
+    var list = projList(book);
+    var idx = -1;
+    list.forEach(function (q, i) { if (q.id === id) idx = i; });
+    return '#/practice/' + book.id + '/all/project?i=' + (idx < 0 ? 0 : idx);
+  }
+
+  function exEntry(book) {
+    var d = exData();
+    if (book.id !== 'embedded' || !d) return '';
+    var n = (d.realDesign || []).length;
+    return (
+      '<a class="entry entry--key" href="#/exam/' + esc(book.id) + '">' +
+        '<span class="entry__num">真題</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">真題 · 期中测试1</span>' +
+          '<span class="entry__meta">' + n + ' 道工程设计（学习通原题）+ 模拟笔试 + 模拟设计</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
+  function designEntry(book) {
+    var d = exData();
+    if (book.id !== 'embedded' || !d) return '';
+    return (
+      '<a class="entry" href="#/design/' + esc(book.id) + '">' +
+        '<span class="entry__num">模块</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">按模块练 · 六个构件</span>' +
+          '<span class="entry__meta">GPIO / UART / SysTick / PWM / FLASH / ADC，单独练再结合考</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
+  function writtenCard(w) {
+    var body = '';
+    if (w.type === 'single') {
+      body =
+        '<ol class="wq__opts">' +
+          (w.options || []).map(function (o, i) {
+            return '<li class="wq__opt' + (i === w.answer ? ' is-right' : '') + '">' +
+              '<span class="wq__key">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></li>';
+          }).join('') +
+        '</ol>';
+    }
+    var ans = w.type === 'single'
+      ? '<p class="wq__line"><b>答案</b> ' + 'ABCD'[w.answer] + '</p>' +
+        '<p class="wq__why">' + esc(w.why || '') + '</p>'
+      : '<ol class="wq__points">' + (w.points || []).map(function (t) {
+          return '<li>' + esc(t) + '</li>';
+        }).join('') + '</ol>';
+    return (
+      '<details class="wq" id="wq-' + esc(w.id) + '">' +
+        '<summary class="wq__head">' +
+          '<span class="wq__type">' + (w.type === 'single' ? '单选' : '简答') + '</span>' +
+          '<span class="wq__q">' + esc(w.q) + '</span>' +
+        '</summary>' +
+        '<div class="wq__body">' + body + ans + '</div>' +
+      '</details>'
+    );
+  }
+
+  function examView(bookId) {
+    var book = getBook(bookId);
+    var d = exData();
+    if (!book || !d) return shelfView();
+
+    var real = (d.realDesign || []).map(function (r) {
+      return (
+        '<a class="entry" href="' + projHref(book, r.id) + '">' +
+          '<span class="entry__num">真題</span>' +
+          '<span class="entry__body">' +
+            '<span class="entry__title">' + esc(r.title) + '</span>' +
+            '<span class="entry__meta">' + (r.score || 50) + ' 分 · ' + (r.mods || []).join(' + ') + '</span>' +
+          '</span>' +
+          '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>'
+      );
+    }).join('');
+
+    var byMod = {};
+    (d.mockDesign || []).forEach(function (m) { (byMod[m.mod] = byMod[m.mod] || []).push(m); });
+    var mock = (d.modules || []).map(function (mod) {
+      var items = byMod[mod.key] || [];
+      if (!items.length) return '';
+      return (
+        '<div class="exmod">' +
+          '<div class="exmod__name">' + esc(mod.name) + '</div>' +
+          items.map(function (m) {
+            return '<a class="entry entry--sm" href="' + projHref(book, m.id) + '">' +
+              '<span class="entry__num">模拟</span>' +
+              '<span class="entry__body"><span class="entry__title">' + esc(m.title) + '</span>' +
+              '<span class="entry__meta">模拟·自编 · 可上机仿真</span></span>' +
+              '<span class="entry__arrow" aria-hidden="true">→</span></a>';
+          }).join('') +
+        '</div>'
+      );
+    }).join('');
+
+    var written = (d.written || []).map(writtenCard).join('');
+
+    return {
+      title: '真題与模拟 · ' + book.title,
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '真題与模拟' }
+      ],
+      meta: (d.realDesign || []).length + ' 真题 + ' + (d.written || []).length + ' 模拟笔试',
+      html:
+        '<section class="page">' +
+          '<header class="doc-head">' +
+            '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 期中</div>' +
+            '<h1 class="doc-head__title">真題与模拟</h1>' +
+            '<p class="doc-head__lede">' + esc(d.meta.source) + '（' + esc(d.meta.when) + '）：' + esc(d.meta.rules) + '</p>' +
+            '<p class="doc-head__note">' + esc(d.meta.scope) + '</p>' +
+          '</header>' +
+          '<h2 class="exsec__t">真题 · 学习通原卷</h2>' +
+          '<div class="chapter">' + real + '</div>' +
+          '<h2 class="exsec__t">模拟 · 笔试（自编，按大纲六个构件出）</h2>' +
+          '<div class="wqs">' + written + '</div>' +
+          '<h2 class="exsec__t">模拟 · 工程设计（自编，可上机仿真）</h2>' +
+          mock +
+        '</section>'
+    };
+  }
+
+  function designIndexView(bookId) {
+    var book = getBook(bookId);
+    var d = exData();
+    if (!book || !d) return shelfView();
+    var cards = (d.modules || []).map(function (mod) {
+      var acts = '';
+      if (mod.sim) acts += '<a class="btn btn--sm" href="#/sim/' + esc(mod.sim) + '">上机仿真 →</a>';
+      (mod.design || []).forEach(function (qid, i) {
+        acts += '<a class="btn btn--sm' + (i === 0 ? ' btn--primary' : '') + '" href="' + projHref(book, qid) + '">设计题 ' + esc(qid) + ' →</a>';
+      });
+      (mod.written || []).forEach(function (wid) {
+        acts += '<a class="btn btn--sm" href="#/exam/' + esc(book.id) + '#wq-' + esc(wid) + '">模拟题 ' + esc(wid) + '</a>';
+      });
+      return (
+        '<article class="dsg">' +
+          '<div class="dsg__head"><span class="dsg__name">' + esc(mod.name) + '</span>' +
+            '<span class="dsg__tag">' + (mod.design || []).length + ' 设计 · ' + (mod.written || []).length + ' 模拟笔试题</span></div>' +
+          '<p class="dsg__desc">' + esc(mod.desc) + '</p>' +
+          '<div class="dsg__acts">' + acts + '</div>' +
+        '</article>'
+      );
+    }).join('');
+    return {
+      title: '按模块练 · ' + book.title,
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '按模块练' }
+      ],
+      meta: (d.modules || []).length + ' 个构件',
+      html:
+        '<section class="page">' +
+          '<header class="doc-head">' +
+            '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 工程设计的考点</div>' +
+            '<h1 class="doc-head__title">按模块练</h1>' +
+            '<p class="doc-head__lede">老师划的范围就是这六个构件：先每个模块单独练（仿真 + 设计题 + 模拟笔试题），再回到「真題」页做两道 50 分的结合题。</p>' +
+          '</header>' +
+          '<div class="dsg-grid">' + cards + '</div>' +
+          '<h2 class="exsec__t">结合考</h2>' +
+          '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/exam/' + esc(book.id) + '">' +
+              '<span class="entry__num">真題</span>' +
+              '<span class="entry__body"><span class="entry__title">两道 50 分设计题（ADC+GPIO+SysTick+UART 等组合）</span>' +
+              '<span class="entry__meta">学习通 · 期中测试1 原题</span></span>' +
+              '<span class="entry__arrow" aria-hidden="true">→</span></a>' +
+          '</div>' +
+        '</section>'
+    };
+  }
+
   function bookView(bookId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
@@ -641,7 +829,11 @@
         '<div class="acc__panel" id="' + pid + '" hidden>' +
         ((ch.sections && ch.sections.length)
           ? secRows(book, ch)
-          : typeChips(href, ch.questions || [], progChipHTML(book, ch))) +
+          : typeChips(href, ch.questions || [],
+              progChipHTML(book, ch) +
+              (book.id === 'embedded' && (ch.questions || []).some(function (q) { return q.type === 'project'; })
+                ? '<a class="chip-link chip-link--key" href="#/sim">仿真上机</a>'
+                : ''))) +
         '</div>' +
         '</div>'
       );
@@ -690,6 +882,8 @@
             '</a>' +
             '</div>'
           : '') +
+        (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
+        (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '') +
         (simIndexEntry(book) ? '<div class="chapter">' + simIndexEntry(book) + '</div>' : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
@@ -1969,6 +2163,14 @@
       fn: function () {
         return shelfView();
       }
+    },
+    {
+      re: /^#\/exam\/([^/?#]+)$/,
+      fn: function (m) { return examView(decodeURIComponent(m[1])); }
+    },
+    {
+      re: /^#\/design\/([^/?#]+)$/,
+      fn: function (m) { return designIndexView(decodeURIComponent(m[1])); }
     },
     {
       re: /^#\/sim$/,

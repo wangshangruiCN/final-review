@@ -145,8 +145,8 @@ window.EMBED_SIM = {
     ].join('\n')
   },
 
-  /* ---------- 工程题 6：热敏电阻测环境温度 ---------- */
-  p6: {
+  /* ---------- 扩展实验：热敏电阻测环境温度（对应 p7 自编题） ---------- */
+  p7: {
     title: '热敏电阻测环境温度',
     subtitle: '板子左侧是 <code>10k NTC</code>（接 <code>PTB0</code> → <code>ADC 通道 15</code>）。拖动右侧「环境温度」，程序用 <code>adc_read(AD_TEMP)</code> 采到分压值，再用 <code>Regression_Ext_Temp()</code> 反算出温度。',
     temp: 25,

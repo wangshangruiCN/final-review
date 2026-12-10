@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1360px;height:1500px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/exam/embedded"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d) return;
+  var ds=d.querySelectorAll('.wq');
+  if(ds.length<2) return;
+  if(!done){done=true; ds[0].open=true; ds[1].open=true;}
+},400);
+</script>
