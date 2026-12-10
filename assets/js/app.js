@@ -133,11 +133,11 @@
     return '<button class="todo-btn" type="button" data-wrong="add" data-qid="' + esc(q.id) + '">加入错题本</button>';
   }
 
-  var TYPE_LABEL = { single: '单选题', multi: '多选题', judge: '判断题', fill: '填空题', short: '简答题', calc: '计算题', design: '设计题' };
+  var TYPE_LABEL = { single: '单选题', multi: '多选题', judge: '判断题', fill: '填空题', short: '简答题', calc: '计算题', design: '设计题', project: '工程题' };
 
-  var TYPE_SHORT = { fill: '填空', judge: '判断', single: '单选', multi: '多选', short: '简答', calc: '计算', design: '设计' };
+  var TYPE_SHORT = { fill: '填空', judge: '判断', single: '单选', multi: '多选', short: '简答', calc: '计算', design: '设计', project: '工程' };
   /* 分析题排在前面：它才是考试里的大分项 */
-  var TYPE_ORDER = ['calc', 'design', 'single', 'multi', 'judge', 'fill', 'short'];
+  var TYPE_ORDER = ['project', 'calc', 'design', 'single', 'multi', 'judge', 'fill', 'short'];
   var TYPE_KEY = { calc: true, design: true };
 
   /* 章节下面的题型入口：只列实际存在的题型 */
@@ -262,9 +262,13 @@
     return /#define|#include|\b(if|for|while|return)\b|;\s*$|%/.test(s) || /^[A-Za-z_]\w*\s*\(/.test(s.trim());
   }
 
+  function bold(v) {
+    return v.replace(/\*\*([^*\n]+)\*\*/g, '<strong>$1</strong>');
+  }
+
   function rich(v) {
     var s = String(v == null ? '' : v);
-    if (s.indexOf('$') < 0 && s.indexOf('\\(') < 0 && s.indexOf('\\[') < 0) return inlineCode(esc(s));
+    if (s.indexOf('$') < 0 && s.indexOf('\\(') < 0 && s.indexOf('\\[') < 0) return bold(inlineCode(esc(s)));
     return s
       .split(MATH_RE)
       .map(function (part) {
@@ -274,7 +278,7 @@
         if (part.slice(0, 2) === '\\(') return mathHTML(part.slice(2, -2), false);
         if (part.charAt(0) === '$' && part.slice(-1) === '$') return mathHTML(part.slice(1, -1), false);
         if (LATEX_CMD_RE.test(part)) return mathHTML(part.trim(), part.trim().length > 48);
-        return inlineCode(esc(part));
+        return bold(inlineCode(esc(part)));
       })
       .join('');
   }
@@ -638,6 +642,20 @@
             '</a>' +
             '</div>'
           : '') +
+        (allQuestions(book).filter(function (q) { return q.type === 'project'; }).length
+          ? '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/project">' +
+            '<span class="entry__num">工程</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">工程题 · 补全工程</span>' +
+            '<span class="entry__meta">' +
+              allQuestions(book).filter(function (q) { return q.type === 'project'; }).length +
+              ' 道 · 在真实工程里照着步骤补代码，编译下载验证</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>' +
+            '</div>'
+          : '') +
         '<div class="chapter">' +
         (book.formulas ? '<a class="entry" href="#/formulas/' + esc(book.id) + '">' +
         '<span class="entry__num">公式</span>' +
@@ -891,7 +909,7 @@
       var main = wrap.querySelector('[data-main]');
       if (main) {
         main.disabled =
-          ['calc', 'design', 'fill', 'short'].indexOf(q.type) >= 0 ? false : !ans.checked && ans.sel.length === 0;
+          ['calc', 'design', 'project', 'fill', 'short'].indexOf(q.type) >= 0 ? false : !ans.checked && ans.sel.length === 0;
       }
       saveProg();
     }
@@ -931,7 +949,7 @@
       if (!cur) return;
       var ans = cur.ans;
 
-      if (cur.q.type === 'calc' || cur.q.type === 'design' || cur.q.type === 'fill' || cur.q.type === 'short') {
+      if (cur.q.type === 'calc' || cur.q.type === 'design' || cur.q.type === 'project' || cur.q.type === 'fill' || cur.q.type === 'short') {
         if (!ans.shown) {
           ans.shown = true;
           paint(false);
@@ -961,7 +979,7 @@
       var ans = state.answers[list[idx].id];
       if (!ans) return 'todo';
       if (ans.checked || ans.shown) {
-        if (list[idx].type === 'calc' || list[idx].type === 'design' || list[idx].type === 'fill' || list[idx].type === 'short') {
+        if (list[idx].type === 'calc' || list[idx].type === 'design' || list[idx].type === 'project' || list[idx].type === 'fill' || list[idx].type === 'short') {
           return 'done';
         }
         return isRight(list[idx], ans) ? 'right' : 'wrong';
@@ -1121,7 +1139,7 @@
   function paperHTML(q, ans, i, total, book) {
     var sample = book && book.sample;
     var pct = Math.round(((i + 1) / total) * 100);
-    var isCalc = ['calc', 'design', 'fill', 'short'].indexOf(q.type) >= 0;
+    var isCalc = ['calc', 'design', 'project', 'fill', 'short'].indexOf(q.type) >= 0;
     var typeLabel = TYPE_LABEL[q.type] || '题目';
     var last = i === total - 1;
 
@@ -1220,7 +1238,9 @@
           ? '先在心里填一遍，再对答案。'
           : q.type === 'short'
             ? '先在纸上写要点，再对照下面这份。'
-            : '先在纸上按老师的顺序写一遍，写完再展开步骤对照。';
+            : (q.type === 'project'
+                ? '先看「要动的文件」，再一步步在工程里补；补完对照参考代码。'
+                : '先在纸上按老师的顺序写一遍，写完再展开步骤对照。');
       var meta =
         q.type === 'fill'
           ? (q.blanks ? q.blanks.length : 0) + ' 空'
@@ -1319,7 +1339,14 @@
       })
       .join('');
 
-    var out = '<ol class="steps">' + steps + '</ol>';
+    var files = '';
+    if (q.files && q.files.length) {
+      files = '<div class="pj-files"><span class="pj-files__label">要动的文件</span><ul>' +
+        q.files.map(function (f) {
+          return '<li><code>' + esc(f.path) + '</code><span>' + rich(f.what || '') + '</span></li>';
+        }).join('') + '</ul></div>';
+    }
+    var out = files + '<ol class="steps">' + steps + '</ol>';
 
     var verdict = q.result || (typeof q.answer === 'string' ? q.answer : '');
     if (verdict) {
@@ -1327,6 +1354,10 @@
     }
     if (q.tip) {
       out += '<p class="calc-tip"><span>易错</span><em class="calc-tip__body">' + rich(q.tip) + '</em></p>';
+    }
+    if (q.checklist && q.checklist.length) {
+      out += '<div class="pj-check"><span class="pj-check__label">验收清单</span><ul>' +
+        q.checklist.map(function (x) { return '<li>' + rich(x) + '</li>'; }).join('') + '</ul></div>';
     }
 
     return '<div class="answer answer--calc">' + out + '</div>';

@@ -5279,3 +5279,36 @@ body.is-locked { overflow: hidden; }
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 工程题：要动的文件 / 验收清单 */
+.pj-files, .pj-check {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  background: rgba(20, 22, 28, .035);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 0 6px 6px 0;
+}
+.pj-files__label, .pj-check__label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: .12em;
+  color: var(--ink-4);
+}
+.pj-files ul, .pj-check ul { margin: 0; padding-left: 16px; }
+.pj-files li { margin: 4px 0; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+.pj-files li code {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 1px 6px;
+  font-family: var(--mono);
+  font-size: 12px;
+  background: rgba(20, 22, 28, .06);
+  border-radius: 3px;
+}
+.pj-check li { margin: 4px 0; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
+.pj-check li::marker { color: var(--accent); }
+
+.paper__src { margin-right: 10px; }
+
+.pj-check, .calc-tip + .pj-check { margin-top: 18px; }
