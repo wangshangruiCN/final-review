@@ -454,7 +454,7 @@
       html:
         '<section class="page">' +
           '<header class="doc-head">' +
-            '<div class="doc-head__eyebrow">' + esc(book.code + ' · ' + book.term) + '</div>' +
+            '<div class="doc-head__eyebrow">' + esc(book.code || '') + (book.term ? ' · ' + esc(book.term) : '') + '</div>' +
             '<h1 class="doc-head__title">仿真实验</h1>' +
             '<p class="doc-head__lede">左边编辑器、右边板子和串口：改代码、点运行，灯和终端立刻有反应。' +
             '和考试一样只调构件函数，不碰寄存器。</p>' +

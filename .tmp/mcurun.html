@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1400px;height:1100px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2"></iframe>
+<script>
+var f=document.getElementById('f');
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d) return;
+  var b=d.querySelector('[data-run]');
+  if(!b) return;
+  clearInterval(t);
+  b.click();
+  setTimeout(function(){
+    d.querySelector('[data-fs]').click();
+  }, 5000);
+}, 500);
+</script>
