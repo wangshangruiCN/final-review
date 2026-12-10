@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1400px;height:1200px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/book/python"></iframe>
+<script>
+var t=setInterval(function(){
+  var d=null; try{d=document.getElementById('f').contentDocument;}catch(e){return;}
+  if(!d) return;
+  var acc=d.querySelector('.acc__head');
+  if(!acc) return;
+  clearInterval(t);
+  acc.click();
+},300);
+</script>

@@ -5,45 +5,57 @@
   var BOOK = window.PYTHON_BOOK;
   if (!BOOK) return;
 
+  // 按教材目录（第 1、2 章）分章，章内再分小节
   var CH = [
     {
       id: 'c1',
       no: 1,
       title: '第 1 章 · 自动化运维与 Python',
-      desc: '自动化运维是干什么的、Python 环境与工具、变量与数据类型、运算符、输入输出、f-string'
+      desc: '1.1 运维概述、1.2 初识 Python、1.3 环境搭建、1.4 开发工具、1.5 基础语法、1.6 实战、1.7 pip',
+      sections: []
     },
     {
       id: 'c2',
       no: 2,
       title: '第 2 章 · 基础运维技能',
-      desc: '字符串与内建方法、列表/元组/字典/集合、条件与循环、函数、推导式'
-    },
-    {
-      id: 'c3',
-      no: 3,
-      title: '第 3 章 · 运维监控脚本（拓展）',
-      desc: 'os 与 psutil 取 CPU/内存/磁盘、文件系统与 os.path、socket 取网络信息、异常处理'
-    },
-    {
-      id: 'c4',
-      no: 4,
-      title: '第 4 章 · 综合题（拓展）',
-      desc: '把前面的拼成小脚本、邮件报警（smtplib/email）、常见坑'
+      desc: '2.1 文本处理、2.2 系统信息监控、2.3 文件系统监控、2.4 外部命令、2.5 日志、2.6 FTP、2.7 邮件、2.8 微信',
+      sections: []
     }
   ];
 
+  var SEC = (window.PY_SECTIONS && window.PY_SECTIONS.list) || [];
   var qs = (window.PY_QUESTIONS || []).concat(window.PY_QUESTIONS_EXTRA || []);
+
+  // 题目按小节归位（再回落到章）
   qs.forEach(function (q) {
-    var idx = Math.max(0, Math.min(CH.length - 1, (q.ch || 1) - 1));
-    CH[idx].questions = CH[idx].questions || [];
-    CH[idx].questions.push(q);
+    var sid = window.PY_SECTIONS ? window.PY_SECTIONS.secOfQuestion(q) : '1.5';
+    var si = null;
+    SEC.forEach(function (x) { if (x.id === sid) si = x; });
+    if (!si) si = SEC[0];
+    q.sec = sid;
+    var ch = CH[Math.max(0, (si ? si.ch : 1) - 1)];
+    ch.questions = ch.questions || [];
+    ch.questions.push(q);
   });
 
-  CH.forEach(function (c) {
-    c.questions = c.questions || [];
+  // 小节挂上统计（题、代码知识、程序题）
+  var drills = (window.PY_LAB && window.PY_LAB.exercises) || [];
+  var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+  SEC.forEach(function (sec) {
+    var ch = CH[sec.ch - 1];
+    if (!ch) return;
+    var qn = (ch.questions || []).filter(function (q) { return q.sec === sec.id; }).length;
+    var dn = drills.filter(function (d) {
+      return window.PY_SECTIONS.drillSec(d.id) === sec.id;
+    }).length;
+    var pn = progs.filter(function (g) {
+      return window.PY_SECTIONS.progSec(g.id) === sec.id;
+    }).length;
+    ch.sections.push({ id: sec.id, no: sec.no, title: sec.title, note: sec.note, q: qn, d: dn, p: pn });
   });
 
   BOOK.chapters = CH;
+  BOOK.sections = SEC;
   if (window.PY_NOTES) BOOK.chapterNotes = window.PY_NOTES;
 
   /* 从作业里再补两道练习：作业2（while 累加 1..100）、作业5 的邮件标题拼接（不联网，只拼字符串） */

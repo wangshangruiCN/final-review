@@ -2,7 +2,8 @@
    开卷考试科目：以「查得到 + 写得出」为主，练习台按「跟着打」设计。 */
 
 window.PYTHON_BOOK = {
-  id: 'python',
+  
+  textbook: 'Python自动化运维快速入门（第2版）',id: 'python',
   title: 'Python程序设计',
   code: 'B0905xxx',
   term: '2026 秋',
