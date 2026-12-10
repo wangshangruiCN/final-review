@@ -5585,3 +5585,10 @@ html.mcu-fs, html.mcu-fs body { overflow: hidden; }
   .dsg-grid { grid-template-columns: minmax(0, 1fr); }
   .wq__head { padding: 12px; }
 }
+
+.wq__q { flex: 1 1 auto; min-width: 0; }
+.wq__head { align-items: flex-start; }
+
+.wq__q .icode, .wq__points .icode, .wq__why .icode {
+  display: inline-block; max-width: 100%; overflow-wrap: anywhere; vertical-align: baseline;
+}

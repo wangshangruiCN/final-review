@@ -625,6 +625,21 @@
     );
   }
 
+  function textbookEntry(book) {
+    var t = window.EMBED_TEXTBOOK;
+    if (book.id !== 'embedded' || !t) return '';
+    return (
+      '<a class="entry" href="#/textbook/' + esc(book.id) + '">' +
+        '<span class="entry__num">教材</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">教材实验问答 · ' + (t.count || 0) + ' 问</span>' +
+          '<span class="entry__meta">实验一/二/三 的思考题与实验要求（P91 / P135 / P166）</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
   function designEntry(book) {
     var d = exData();
     if (book.id !== 'embedded' || !d) return '';
@@ -647,21 +662,21 @@
         '<ol class="wq__opts">' +
           (w.options || []).map(function (o, i) {
             return '<li class="wq__opt' + (i === w.answer ? ' is-right' : '') + '">' +
-              '<span class="wq__key">' + 'ABCD'[i] + '</span><span>' + esc(o) + '</span></li>';
+              '<span class="wq__key">' + 'ABCD'[i] + '</span><span>' + rich(o) + '</span></li>';
           }).join('') +
         '</ol>';
     }
     var ans = w.type === 'single'
       ? '<p class="wq__line"><b>答案</b> ' + 'ABCD'[w.answer] + '</p>' +
-        '<p class="wq__why">' + esc(w.why || '') + '</p>'
+        '<p class="wq__why">' + rich(w.why || '') + '</p>'
       : '<ol class="wq__points">' + (w.points || []).map(function (t) {
-          return '<li>' + esc(t) + '</li>';
+          return '<li>' + rich(t) + '</li>';
         }).join('') + '</ol>';
     return (
       '<details class="wq" id="wq-' + esc(w.id) + '">' +
         '<summary class="wq__head">' +
           '<span class="wq__type">' + (w.type === 'single' ? '单选' : '简答') + '</span>' +
-          '<span class="wq__q">' + esc(w.q) + '</span>' +
+          '<span class="wq__q">' + rich(w.q) + '</span>' +
         '</summary>' +
         '<div class="wq__body">' + body + ans + '</div>' +
       '</details>'
@@ -733,6 +748,49 @@
     };
   }
 
+  function textbookView(bookId) {
+    var book = getBook(bookId);
+    var list = window.EMBED_TEXTBOOK_QS || [];
+    var meta = window.EMBED_TEXTBOOK;
+    if (!book || !list.length) return bookView(bookId);
+    var cards = list.map(function (q) {
+      return (
+        '<details class="wq">' +
+          '<summary class="wq__head">' +
+            '<span class="wq__type">' + esc((q.from || '').replace('教材 ', '').split(' · ')[0] || '教材') + '</span>' +
+            '<span class="wq__q">' + rich(q.stem) + '</span>' +
+          '</summary>' +
+          '<div class="wq__body">' +
+            '<ol class="wq__points">' + (q.points || []).map(function (t) {
+              return '<li>' + rich(t) + '</li>';
+            }).join('') + '</ol>' +
+            (q.analysis ? '<p class="wq__why">' + rich(q.analysis) + '</p>' : '') +
+            '<p class="wq__line">' + esc(q.from || '') + '</p>' +
+          '</div>' +
+        '</details>'
+      );
+    }).join('');
+    return {
+      title: '教材实验问答 · ' + book.title,
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '教材实验问答' }
+      ],
+      meta: list.length + ' 问',
+      html:
+        '<section class="page">' +
+          '<header class="doc-head">' +
+            '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 教材原文</div>' +
+            '<h1 class="doc-head__title">教材实验问答</h1>' +
+            '<p class="doc-head__lede">' + esc((meta && meta.source) || '') + '：这三节实验的思考题与实验要求，上机/笔试都可能考。</p>' +
+            '<p class="doc-head__note">' + esc((meta && meta.note) || '') + '</p>' +
+          '</header>' +
+          '<div class="wqs">' + cards + '</div>' +
+        '</section>'
+    };
+  }
+
   function designIndexView(bookId) {
     var book = getBook(bookId);
     var d = exData();
@@ -743,6 +801,9 @@
       (mod.design || []).forEach(function (qid, i) {
         acts += '<a class="btn btn--sm' + (i === 0 ? ' btn--primary' : '') + '" href="' + projHref(book, qid) + '">设计题 ' + esc(qid) + ' →</a>';
       });
+      if ((mod.text || []).length) {
+        acts += '<a class="btn btn--sm" href="#/textbook/' + esc(book.id) + '">教材问答 ' + mod.text.length + '</a>';
+      }
       (mod.written || []).forEach(function (wid) {
         acts += '<a class="btn btn--sm" href="#/exam/' + esc(book.id) + '#wq-' + esc(wid) + '">模拟题 ' + esc(wid) + '</a>';
       });
@@ -884,6 +945,7 @@
           : '') +
         (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
         (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '') +
+        (textbookEntry(book) ? '<div class="chapter">' + textbookEntry(book) + '</div>' : '') +
         (simIndexEntry(book) ? '<div class="chapter">' + simIndexEntry(book) + '</div>' : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
@@ -2167,6 +2229,10 @@
     {
       re: /^#\/exam\/([^/?#]+)$/,
       fn: function (m) { return examView(decodeURIComponent(m[1])); }
+    },
+    {
+      re: /^#\/textbook\/([^/?#]+)$/,
+      fn: function (m) { return textbookView(decodeURIComponent(m[1])); }
     },
     {
       re: /^#\/design\/([^/?#]+)$/,
