@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2" style="width:1400px;height:1000px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'), done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(!done){
+    done=true;
+    d.querySelector('[data-run]').click();
+    setTimeout(function(){
+      var rx0=d.querySelector('[data-pane="0"] [data-rx]').textContent;
+      var rx1=d.querySelector('[data-pane="1"] [data-rx]').textContent;
+      var st=d.querySelector('[data-status]'); var ob=d.querySelector('[data-outbody]');
+      document.getElementById('o').textContent='status='+(st?st.textContent.slice(0,60):'-')+'\nout='+(ob?ob.textContent.slice(-120):'-')+'\np1 len='+rx0.length;
+    }, 6000);
+  }
+},600);
+</script>

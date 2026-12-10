@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2" style="width:1400px;height:1000px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'), done=false;
+var CODE = 'int main(void)\n{\n    emuart_init(UART_Debug, 115200);\n    while (1)\n    {\n        printf("debug port hello\\n");\n        Delay_ms(500);\n    }\n}';
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(!done){ done=true;
+    var ta=d.querySelector('[data-ta]');
+    ta.value=CODE; ta.dispatchEvent(new Event('input',{bubbles:true}));
+    setTimeout(function(){ d.querySelector('[data-run]').click(); },300);
+    setTimeout(function(){
+      var h=d.querySelector('[data-sim-host]');
+      document.getElementById('o').textContent='pane0='+h.__panes[0].rx.textContent.length+' pane1='+h.__panes[1].rx.textContent.length
+        +' sample='+JSON.stringify(h.__panes[1].rx.textContent.slice(0,22));
+    },6000);
+  }
+},600);
+</script>

@@ -137,13 +137,16 @@
       '</div>';
   }
 
-  function serialHTML() {
+  function serialPaneHTML(i) {
     return '' +
-      '<div class="uart">' +
-        '<div class="uart__bar">串口调试助手</div>' +
+      '<div class="uart__pane' + (i === 0 ? ' is-on' : '') + '" data-pane="' + i + '">' +
         '<div class="uart__row">' +
           '<label class="uart__lab">串口</label>' +
-          '<select class="uart__sel" data-port><option>COM3</option><option>COM4</option></select>' +
+          '<select class="uart__sel" data-port>' +
+            (i === 0
+              ? '<option>COM3</option><option>COM4</option>'
+              : '<option>COM5</option><option>COM6</option>') +
+          '</select>' +
           '<label class="uart__lab">波特率</label>' +
           '<select class="uart__sel" data-baud><option>9600</option><option selected>115200</option></select>' +
           '<button class="uart__open" type="button" data-open>打开串口</button>' +
@@ -157,6 +160,19 @@
           '<button class="uart__btn uart__btn--mini" type="button" data-clear>清空接收</button>' +
         '</div>' +
         '<pre class="uart__rx" data-rx></pre>' +
+      '</div>';
+  }
+
+  function serialHTML() {
+    return '' +
+      '<div class="uart">' +
+        '<div class="uart__bar"><span class="uart__title">串口调试助手</span>' +
+          '<span class="uart__tabs">' +
+            '<button class="uart__tab is-on" type="button" data-tab="0">串口1</button>' +
+            '<button class="uart__tab" type="button" data-tab="1">串口2</button>' +
+          '</span>' +
+        '</div>' +
+        serialPaneHTML(0) + serialPaneHTML(1) +
       '</div>';
   }
 
@@ -212,12 +228,23 @@
     var fsBtn = host.querySelector('[data-fs]');
     var range = host.querySelector('.brd__range');
     var tval = host.querySelector('.brd__tval');
-    var rx = host.querySelector('[data-rx]');
-    var openBtn = host.querySelector('[data-open]');
-    var txBtn = host.querySelector('[data-tx]');
-    var sendIn = host.querySelector('[data-send]');
-    var clearBtn = host.querySelector('[data-clear]');
-    var hexChk = host.querySelector('[data-hex]');
+    var panes = [0, 1].map(function (i) {
+      var pane = host.querySelector('[data-pane="' + i + '"]');
+      return {
+        el: pane,
+        port: pane.querySelector('[data-port]'),
+        baud: pane.querySelector('[data-baud]'),
+        open: pane.querySelector('[data-open]'),
+        send: pane.querySelector('[data-send]'),
+        tx: pane.querySelector('[data-tx]'),
+        clear: pane.querySelector('[data-clear]'),
+        hex: pane.querySelector('[data-hex]'),
+        rx: pane.querySelector('[data-rx]'),
+        isOpen: false
+      };
+    });
+    host.__sim = sim;
+    host.__panes = null;
     var ledEls = {};
     ['red', 'green', 'blue'].forEach(function (k) { ledEls[k] = host.querySelector('[data-led="' + k + '"]'); });
 
@@ -273,15 +300,17 @@
     }
 
     /* ---- 串口 ---- */
-    function rxWrite(text) {
-      if (hexChk.checked) {
+    function rxWrite(text, idx) {
+      var p = panes[idx || 0];
+      if (!p) return;
+      if (p.hex.checked) {
         var arr = [];
         for (var i = 0; i < text.length; i++) arr.push(('0' + text.charCodeAt(i).toString(16)).slice(-2).toUpperCase());
-        rx.textContent += arr.join(' ') + ' ';
+        p.rx.textContent += arr.join(' ') + ' ';
       } else {
-        rx.textContent += text;
+        p.rx.textContent += text;
       }
-      rx.scrollTop = rx.scrollHeight;
+      p.rx.scrollTop = p.rx.scrollHeight;
     }
 
     function stop() {
@@ -303,7 +332,7 @@
         while (idx < events.length && events[idx].t <= vt) {
           var ev = events[idx++];
           if (ev.k === 'led') setLed(ev.name, ev.v);
-          else if (ev.k === 'out') rxWrite(ev.text);
+          else if (ev.k === 'out') rxWrite(ev.text, ev.port === 3 ? 1 : 0);
         }
         if (idx >= events.length) stop();
       }, 16);
@@ -333,13 +362,17 @@
       outTag.textContent = '0 error';
       outTag.className = 'is-ok';
 
-      if (!isOpen) { isOpen = true; openBtn.textContent = '关闭串口'; openBtn.classList.add('is-on'); }
+      if (!panes[0].isOpen) {
+        panes[0].isOpen = true;
+        panes[0].open.textContent = '关闭串口';
+        panes[0].open.classList.add('is-on');
+      }
 
       var last = sim.events.length ? sim.events[sim.events.length - 1].t : 0;
       play(sim.events.slice(), Math.max(last, 1));
       if (!sim.events.length) {
         setLed('red', sim.leds.red); setLed('green', sim.leds.green); setLed('blue', sim.leds.blue);
-        if (res.out) rxWrite(res.out);
+        if (res.out) rxWrite(res.out, 0);
       }
     }
 
@@ -370,21 +403,37 @@
       tval.textContent = parseFloat(range.value).toFixed(1) + ' ℃';
     });
 
-    openBtn.addEventListener('click', function () {
-      isOpen = !isOpen;
-      openBtn.textContent = isOpen ? '关闭串口' : '打开串口';
-      openBtn.classList.toggle('is-on', isOpen);
-      rx.textContent += isOpen ? '[' + host.querySelector('[data-port]').value + '] 已打开，' +
-        host.querySelector('[data-baud]').value + ' 8N1\n' : '串口已关闭\n';
+    panes.forEach(function (p) {
+      p.open.addEventListener('click', function () {
+        p.isOpen = !p.isOpen;
+        p.open.textContent = p.isOpen ? '关闭串口' : '打开串口';
+        p.open.classList.toggle('is-on', p.isOpen);
+        p.rx.textContent += p.isOpen
+          ? '[' + p.port.value + '] 已打开，' + p.baud.value + ' 8N1\n'
+          : '串口已关闭\n';
+        p.rx.scrollTop = p.rx.scrollHeight;
+      });
+      p.clear.addEventListener('click', function () { p.rx.textContent = ''; });
+      p.tx.addEventListener('click', function () {
+        var v = String(p.send.value || '');
+        if (!v) return;
+        p.rx.textContent += '→ ' + v + '\n';
+        p.rx.scrollTop = p.rx.scrollHeight;
+        p.send.value = '';
+      });
+      p.send.addEventListener('keydown', function (e) { if (e.key === 'Enter') p.tx.click(); });
     });
-    clearBtn.addEventListener('click', function () { rx.textContent = ''; });
-    txBtn.addEventListener('click', function () {
-      var v = String(sendIn.value || '');
-      if (!v) return;
-      rxWrite('→ ' + v + '\n');
-      sendIn.value = '';
+
+    host.__panes = panes;
+
+    var tabBtns = host.querySelectorAll('[data-tab]');
+    Array.prototype.forEach.call(tabBtns, function (b) {
+      b.addEventListener('click', function () {
+        var idx = Number(b.getAttribute('data-tab'));
+        Array.prototype.forEach.call(tabBtns, function (x) { x.classList.toggle('is-on', x === b); });
+        panes.forEach(function (p, i) { p.el.classList.toggle('is-on', i === idx); });
+      });
     });
-    sendIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') txBtn.click(); });
 
     var fsPlaceholder = null;
 
