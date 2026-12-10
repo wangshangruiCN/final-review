@@ -7,28 +7,32 @@
 
   var CH = [
     {
+      id: 'c1',
       no: 1,
       title: '第 1 章 · 自动化运维与 Python',
       desc: '自动化运维是干什么的、Python 环境与工具、变量与数据类型、运算符、输入输出、f-string'
     },
     {
+      id: 'c2',
       no: 2,
       title: '第 2 章 · 基础运维技能',
       desc: '字符串与内建方法、列表/元组/字典/集合、条件与循环、函数、推导式'
     },
     {
+      id: 'c3',
       no: 3,
       title: '第 3 章 · 运维监控脚本',
       desc: 'os 与 psutil 取 CPU/内存/磁盘、文件系统与 os.path、socket 取网络信息、异常处理'
     },
     {
+      id: 'c4',
       no: 4,
       title: '第 4 章 · 综合与知识点运用',
       desc: '把前面的拼成小脚本、邮件报警（smtplib/email）、常见坑'
     }
   ];
 
-  var qs = window.PY_QUESTIONS || [];
+  var qs = (window.PY_QUESTIONS || []).concat(window.PY_QUESTIONS_EXTRA || []);
   qs.forEach(function (q) {
     var idx = Math.max(0, Math.min(CH.length - 1, (q.ch || 1) - 1));
     CH[idx].questions = CH[idx].questions || [];
@@ -44,6 +48,9 @@
 
   /* 从作业里再补两道练习：作业2（while 累加 1..100）、作业5 的邮件标题拼接（不联网，只拼字符串） */
   var LAB = window.PY_LAB;
+  if (LAB && LAB.programs && window.PY_PROGRAMS_EXTRA) {
+    LAB.programs = LAB.programs.concat(window.PY_PROGRAMS_EXTRA);
+  }
   if (LAB && LAB.exercises) {
     LAB.exercises.push({
       id: 'p10',
