@@ -255,6 +255,13 @@
     return t.replace(/`([^`]+)`/g, '<code class="icode">$1</code>');
   }
 
+  function looksLikeCode(t) {
+    var s = String(t || '');
+    if (!s) return false;
+    if (s.indexOf('$') >= 0 || s.indexOf('\\') >= 0) return false;
+    return /#define|#include|\b(if|for|while|return)\b|;\s*$|%/.test(s) || /^[A-Za-z_]\w*\s*\(/.test(s.trim());
+  }
+
   function rich(v) {
     var s = String(v == null ? '' : v);
     if (s.indexOf('$') < 0 && s.indexOf('\\(') < 0 && s.indexOf('\\[') < 0) return inlineCode(esc(s));
@@ -621,7 +628,7 @@
         '</div>' +
         (keyCount
           ? '<div class="chapter">' +
-            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/calc">' +
+            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/' + (calcCount ? 'calc' : 'design') + '">' +
             '<span class="entry__num">重点</span>' +
             '<span class="entry__body">' +
             '<span class="entry__title">' + (calcCount ? '计算分析题' : '分析题') + '</span>' +
@@ -1305,7 +1312,7 @@
           '<div class="step__body">' +
           (t ? '<p class="step__title">' + rich(t) + '</p>' : '') +
           (d ? '<p class="step__note">' + rich(d) + '</p>' : '') +
-          (m ? '<div class="step__math">' + mathHTML(m, true) + '</div>' : '') +
+          (m ? '<div class="step__math">' + (looksLikeCode(m) ? '<p class="step__code">' + rich(m) + '</p>' : mathHTML(m, true)) + '</div>' : '') +
           '</div>' +
           '</li>'
         );

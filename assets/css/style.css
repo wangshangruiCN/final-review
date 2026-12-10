@@ -5264,3 +5264,18 @@ body.is-locked { overflow: hidden; }
 .secrow__title { font: 600 14.5px/1.5 var(--serif); color: var(--ink); }
 .secrow__meta { font: 400 12px/1.5 var(--sans); color: var(--ink-3); }
 .secrow__arrow { color: var(--ink-4); font-size: 13px; }
+
+/* 构造题里的“代码行”：和公式块同一视觉位置，但用等宽字体 */
+.step__code {
+  margin: 6px 0 0 2px;
+  padding: 6px 10px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--ink-2);
+  background: rgba(20, 22, 28, .04);
+  border-left: 2px solid var(--accent-soft);
+  border-radius: 0 4px 4px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
