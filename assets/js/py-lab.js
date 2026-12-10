@@ -183,7 +183,15 @@
   }
 
   function view(book, exId) {
+    var pg = programById(exId);
+    if (pg) return programPage(book, pg);
+    if (!exId) return labIndex(book);
+
     var ex = exerciseById(exId);
+    if (!ex) {
+      var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+      if (!progs.length) return '<section class="page"><p>练习还没准备好。</p></section>';
+    }
     if (!ex) return '<section class="page"><p>练习还没准备好。</p></section>';
     var list = (window.PY_LAB && window.PY_LAB.exercises) || [];
 
@@ -215,6 +223,7 @@
 
       '<div class="lab" data-lab="' + esc(ex.id) + '">' +
       '<div class="lab__head">' +
+      '<span class="lab__dots"><i></i><i></i><i></i></span>' +
       '<span class="lab__file">main.py</span>' +
       '<span class="lab__mode">跟着打</span>' +
       '<span class="lab__prog" data-lab-prog>0 / ' + ex.lines.length + '</span>' +
@@ -250,6 +259,9 @@
   /* ---------- 交互 ---------- */
 
   function mount(book, exId) {
+    var pg = programById(exId);
+    if (pg) return programMount(book, pg);
+
     var ex = exerciseById(exId);
     var root = document.querySelector('.lab[data-lab]');
     if (!ex || !root) return;
@@ -471,6 +483,170 @@
     }
 
     refreshActive();
+  }
+
+  /* ---------- 练习台首页（跟练 + 程序题） ---------- */
+  function labIndex(book) {
+    var drills = (window.PY_LAB && window.PY_LAB.exercises) || [];
+    var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+
+    function row(id, lv, title, desc) {
+      return '<a class="entry" href="#/lab/' + esc(book.id) + '/' + esc(id) + '">' +
+        '<span class="entry__num">' + esc(lv) + '</span>' +
+        '<span class="entry__body">' +
+        '<span class="entry__title">' + esc(title) + '</span>' +
+        '<span class="entry__meta">' + esc(desc) + '</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>';
+    }
+
+    var drillRows = drills.map(function (e) {
+      return row(e.id, '跟练', e.title, e.level + ' · ' + (e.lines ? e.lines.length + ' 行' : ''));
+    }).join('');
+
+    var progRows = progs.map(function (p) {
+      return row(p.id, '程序', p.title, '自己写 · 写完运行自动判对错');
+    }).join('');
+
+    return (
+      '<section class="page lab-page">' +
+      '<header class="head">' +
+      '<p class="eyebrow">编程练习 · Python</p>' +
+      '<h1 class="display">代码练习台</h1>' +
+      '<p class="lede">两种练法：<b>跟练</b>是照着打、逐行出注解；<b>程序题</b>是给要求和期望输出，你自己写，运行后自动判对错。</p>' +
+      '</header>' +
+      '<div class="group"><p class="group__label">程序设计题</p>' +
+      '<div class="entries">' + (progRows || '<p class="topic__empty">程序题还没加。</p>') + '</div></div>' +
+      '<div class="group"><p class="group__label">跟着打</p>' +
+      '<div class="entries">' + drillRows + '</div></div>' +
+      '</section>'
+    );
+  }
+
+  /* ---------- 程序设计题（自己写，不跟打） ---------- */
+  function programById(id) {
+    var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+    for (var i = 0; i < progs.length; i++) if (progs[i].id === id) return progs[i];
+    return null;
+  }
+
+  function programPage(book, pg) {
+    var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+    var picker = progs
+      .map(function (p) {
+        return '<a class="lab-pick' + (p.id === pg.id ? ' is-on' : '') + '" href="#/lab/' + esc(book.id) + '/' + esc(p.id) + '">' +
+          '<span class="lab-pick__lv">' + esc(p.level || '程序题') + '</span>' +
+          '<span class="lab-pick__t">' + esc(p.title) + '</span>' +
+          '</a>';
+      })
+      .join('');
+
+    var expect = (pg.expect || []).join('\n');
+
+    return (
+      '<section class="page lab-page">' +
+      '<header class="head">' +
+      '<p class="eyebrow">程序设计题 · Python</p>' +
+      '<h1 class="display">' + esc(pg.title) + '</h1>' +
+      '<p class="lede">' + esc(pg.goal) + '</p>' +
+      '</header>' +
+
+      '<div class="lab-picker" role="list">' + picker + '</div>' +
+
+      '<div class="py-task">' +
+      '<div class="py-task__expect"><b>期望输出</b><pre>' + esc(expect) + '</pre></div>' +
+      '<div class="ed" data-ped></div>' +
+      '<div class="py-task__bar">' +
+      '<button class="btn btn--primary" type="button" data-pg-run>运行</button>' +
+      '<button class="btn" type="button" data-pg-hint>提示</button>' +
+      '<button class="btn" type="button" data-pg-reset>重置代码</button>' +
+      '</div>' +
+      '<div class="py-task__hint" data-pg-hintbox hidden></div>' +
+      '<details class="py-task__ref">' +
+      '<summary>看参考实现（先自己写，写完再对照）</summary>' +
+      '<pre>' + esc(pg.solution || '') + '</pre>' +
+      '</details>' +
+      '</div>' +
+
+      '<section class="lab-console">' +
+      '<div class="con">' +
+      '<div class="con__bar">' +
+      '<span class="con__prompt" aria-hidden="true">&gt;_</span>' +
+      '<span class="con__name">输出</span>' +
+      '<span class="con__tag">stdout</span>' +
+      '<button class="con__clear" type="button" data-con-clear>清空</button>' +
+      '</div>' +
+      '<pre class="con__body" data-con>还没有运行。写完点「运行」。</pre>' +
+      '<div class="con__status"><span data-con-state>就绪</span>' +
+      '<span class="con__ms" data-con-ms></span></div>' +
+      '</div>' +
+      '</section>' +
+
+      '</section>'
+    );
+  }
+
+  function programMount(book, pg) {
+    var host = document.querySelector('[data-ped]');
+    if (!host || !window.pyEditor) return;
+
+    var conBody = document.querySelector('[data-con]');
+    var conState = document.querySelector('[data-con-state]');
+    var conMs = document.querySelector('[data-con-ms]');
+    var hintBox = document.querySelector('[data-pg-hintbox]');
+
+    function setState(text, tone) {
+      if (!conState) return;
+      conState.textContent = text;
+      conState.className = 'con__state' + (tone ? ' is-' + tone : '');
+    }
+
+    function show(out, err, ms) {
+      if (conMs) conMs.textContent = ms ? ms + ' ms' : '';
+      if (err) {
+        conBody.textContent = '运行出错：' + err;
+        setState('运行出错', 'bad');
+        return false;
+      }
+      conBody.textContent = out || '（没有输出）';
+      var want = (pg.expect || []).join('\n').trim();
+      var got = String(out || '').trim();
+      var ok = got === want;
+      setState(ok ? '输出与预期一致 ✓' : '输出和预期不一致，再对一下', ok ? 'good' : 'bad');
+      return ok;
+    }
+
+    var ed = window.pyEditor.mount(host, {
+      value: pg.starter || '',
+      onRun: function (code, done) {
+        runPython(code, function (err, out, ms) {
+          show(out, err, ms);
+          if (typeof done === 'function') done(ms);
+        });
+      }
+    });
+
+    var hintAt = 0;
+    document.querySelector('[data-pg-run]').addEventListener('click', function () { ed.run(); });
+    document.querySelector('[data-pg-reset]').addEventListener('click', function () {
+      ed.val(pg.starter || '');
+      setState('已重置', 'ok');
+    });
+    document.querySelector('[data-pg-hint]').addEventListener('click', function () {
+      var hints = pg.hints || [];
+      if (!hints.length) return;
+      var at = Math.min(hintAt, hints.length - 1);
+      hintBox.hidden = false;
+      hintBox.textContent = '提示 ' + (at + 1) + '/' + hints.length + '：' + hints[at];
+      hintAt = Math.min(hintAt + 1, hints.length);
+    });
+    var clearBtn = document.querySelector('[data-con-clear]');
+    if (clearBtn) clearBtn.addEventListener('click', function () {
+      conBody.textContent = '还没有运行。写完点「运行」。';
+      setState('就绪', '');
+      if (conMs) conMs.textContent = '';
+    });
   }
 
   function navigateHard() {

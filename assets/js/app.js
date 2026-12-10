@@ -382,13 +382,13 @@
     if (!book) return shelfView();
     if (!window.pyLab || !book.lab) return bookView(book.id);
     return {
-      title: '代码练习台 · ' + book.title,
+      title: '代码练习台 · ' + book.title + (/^pg/.test(exId || '') ? ' · 程序设计题' : ''),
       trail: [
         { label: '书架', href: '#/' },
         { label: book.title, href: '#/book/' + book.id },
         { label: '代码练习台' }
       ],
-      meta: '跟着打',
+      meta: /^pg/.test(exId || '') ? '程序题' : '跟着打',
       html: window.pyLab.view(book, exId),
       mount: function () {
         window.pyLab.mount(book, exId);
@@ -469,8 +469,8 @@
             '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '">' +
             '<span class="entry__num">练习</span>' +
             '<span class="entry__body">' +
-            '<span class="entry__title">代码练习台</span>' +
-            '<span class="entry__meta">跟着打 · 打对一行自动出注解 · 浏览器里直接运行</span>' +
+            '<span class="entry__title">编程练习</span>' +
+            '<span class="entry__meta">跟着打 + 程序题 · 浏览器里直接运行</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +

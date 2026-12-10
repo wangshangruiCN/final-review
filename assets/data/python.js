@@ -182,3 +182,63 @@ window.PY_LAB = {
     }
   ]
 };
+
+/* ---------- 程序设计题（自己写，不跟打） ---------- */
+window.PY_LAB.programs = [
+  {
+    id: 'pg1',
+    level: '程序题',
+    title: '统计日志里各级别的条数',
+    goal: '给定日志列表 lines，统计 INFO / WARNING / ERROR 各出现多少次，按 "INFO:3 WARNING:1 ERROR:2" 的格式输出（级别顺序固定）。',
+    starter: 'lines = [\n    "INFO start",\n    "WARNING disk 90%",\n    "INFO ok",\n    "ERROR disk full",\n    "WARNING mem 80%",\n    "ERROR io fail",\n    "INFO done"\n]\n\n# 提示：用一个字典计数，key 是级别\ncount = {}\n\n# 在这里写循环\n\n# 按固定顺序输出\nprint("INFO:%d WARNING:%d ERROR:%d" % (count.get("INFO", 0), count.get("WARNING", 0), count.get("ERROR", 0)))\n',
+    expect: ['INFO:3 WARNING:2 ERROR:2'],
+    hints: [
+      '每行用 split() 取第一个词，就是日志级别。',
+      '字典取值用 count.get(级别, 0) 先累加：count[k] = count.get(k, 0) + 1。',
+      '最后用 % 格式化或 f-string 拼成一行输出。'
+    ],
+    solution: 'lines = [\n    "INFO start", "WARNING disk 90%", "INFO ok",\n    "ERROR disk full", "WARNING mem 80%", "ERROR io fail", "INFO done"\n]\n\ncount = {}\nfor line in lines:\n    level = line.split()[0]\n    count[level] = count.get(level, 0) + 1\n\nprint("INFO:%d WARNING:%d ERROR:%d" % (count.get("INFO", 0), count.get("WARNING", 0), count.get("ERROR", 0)))\n'
+  },
+  {
+    id: 'pg2',
+    level: '程序题',
+    title: '找出占用率最高的磁盘分区',
+    goal: '给定分区使用率列表 disks（每组是 "分区名, 百分比" 的字符串），找出百分比最高的分区，输出 "sda2 91.5%"（百分比保留一位小数）。',
+    starter: 'disks = ["sda1, 62.5", "sda2, 91.47", "sdb1, 40.0"]\n\n# 提示：解析出 (名字, 百分比) 后比较\nbest_name = ""\nbest_pct = -1\n\n# 在这里写循环\n\nprint("%s %.1f%%" % (best_name, best_pct))\n',
+    expect: ['sda2 91.5%'],
+    hints: [
+      '用 item.split(", ") 拆成名字和数字两段。',
+      '字符串要转成浮点数才能比较大小：float(part)。',
+      '输出用 "%.1f%%" 控制一位小数和一个百分号。'
+    ],
+    solution: 'disks = ["sda1, 62.5", "sda2, 91.47", "sdb1, 40.0"]\n\nbest_name = ""\nbest_pct = -1.0\nfor item in disks:\n    name, pct = item.split(", ")\n    value = float(pct)\n    if value > best_pct:\n        best_pct = value\n        best_name = name\n\nprint("%s %.1f%%" % (best_name, best_pct))\n'
+  },
+  {
+    id: 'pg3',
+    level: '程序题',
+    title: '写一个监控报告函数',
+    goal: '写函数 build_report(cpu, mem, disk)，返回形如 "CPU:90% MEM:72% DISK:55%" 的字符串；再调用它打印一行结果（cpu=90, mem=72, disk=55）。',
+    starter: 'def build_report(cpu, mem, disk):\n    # 返回一行字符串，格式见题面\n    return ""\n\nprint(build_report(90, 72, 55))\n',
+    expect: ['CPU:90% MEM:72% DISK:55%'],
+    hints: [
+      '函数里用 f-string 拼：f"CPU:{cpu}% MEM:{mem}% DISK:{disk}%"。',
+      'return 放在函数最后，print 放在函数外面。',
+      '注意百分号紧跟在数值后面，中间不要空格。'
+    ],
+    solution: 'def build_report(cpu, mem, disk):\n    return f"CPU:{cpu}% MEM:{mem}% DISK:{disk}%"\n\nprint(build_report(90, 72, 55))\n'
+  },
+  {
+    id: 'pg4',
+    level: '程序题',
+    title: '安全转整数（异常处理）',
+    goal: '写函数 safe_int(s)：能转成整数就返回整数，转不了返回 0。对 ["12", "abc", " 7 ", "3.9"] 逐个调用并输出结果，每行一个。',
+    starter: 'def safe_int(s):\n    # 用 try/except 实现\n    return 0\n\nfor s in ["12", "abc", " 7 ", "3.9"]:\n    print(safe_int(s))\n',
+    expect: ['12', '0', '7', '0'],
+    hints: [
+      'try: return int(s) ，except ValueError: return 0。',
+      'int(" 7 ") 会自动去掉两边空格，能转成功。',
+      'int("3.9") 会报 ValueError，所以结果是 0。'
+    ],
+    solution: 'def safe_int(s):\n    try:\n        return int(s)\n    except ValueError:\n        return 0\n\nfor s in ["12", "abc", " 7 ", "3.9"]:\n    print(safe_int(s))\n'
+  }
+];

@@ -4738,3 +4738,441 @@ body.is-locked { overflow: hidden; }
   font-size: 0.92em;
   color: #1d2b38;
 }
+
+/* ================= 练习台 v4 ================= */
+/* 编辑区：真·IDE 观感（Darcula 配色，等宽字体，清晰行高） */
+.lab {
+  background: #2b2b2b;
+  border: 1px solid #1e1e1e;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -28px rgba(6, 12, 20, 0.75);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+.lab__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #3c3f41;
+  border-bottom: 1px solid #323232;
+  font-family: inherit;
+}
+.lab__dots { display: flex; gap: 6px; margin-right: 4px; }
+.lab__dots i { width: 10px; height: 10px; border-radius: 50%; display: block; }
+.lab__dots i:nth-child(1) { background: #ff5f57; }
+.lab__dots i:nth-child(2) { background: #febc2e; }
+.lab__dots i:nth-child(3) { background: #28c840; }
+.lab__file {
+  font-size: 12px;
+  color: #d6d9dd;
+  letter-spacing: 0.01em;
+}
+.lab__mode {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: #f0c674;
+  border: 1px solid rgba(240, 198, 116, 0.45);
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: rgba(240, 198, 116, 0.08);
+}
+.lab__prog {
+  margin-left: auto;
+  font-size: 11px;
+  color: #8a939c;
+  font-variant-numeric: tabular-nums;
+}
+.lab__body {
+  max-height: 360px;
+  overflow: auto;
+  background: #2b2b2b;
+}
+.lab__body::-webkit-scrollbar { width: 10px; height: 10px; }
+.lab__body::-webkit-scrollbar-thumb { background: #4b4f52; border-radius: 5px; }
+.lab__body::-webkit-scrollbar-track { background: #2b2b2b; }
+
+.lab__lines { margin: 0; padding: 8px 0; list-style: none; }
+.lab-line {
+  display: grid;
+  grid-template-columns: 52px 1fr 22px;
+  grid-template-areas: "no code tick" "no note note";
+  align-items: center;
+  padding: 0 10px 0 0;
+  border-left: 2px solid transparent;
+  transition: background 0.12s var(--ease), border-color 0.12s var(--ease);
+}
+.lab-line__no {
+  grid-area: no;
+  align-self: start;
+  padding: 5px 12px 0 0;
+  text-align: right;
+  font-size: 12px;
+  line-height: 24px;
+  color: #606366;
+  background: #313335;
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid #3a3d3f;
+  height: 100%;
+}
+.lab-line.is-active { background: #323232; border-left-color: #4b6eaf; }
+.lab-line.is-active .lab-line__no { color: #c6ced6; background: #36393b; }
+.lab-line.is-done { background: transparent; }
+.lab-line.is-done .lab-line__no { color: #6f9d6a; }
+
+.lab-line__code {
+  grid-area: code;
+  display: flex;
+  align-items: baseline;
+  min-height: 30px;
+  padding: 3px 0 3px 14px;
+  font-size: 13.5px;
+  line-height: 24px;
+  position: relative;
+}
+.lab-line__indent { white-space: pre; color: #4b4f52; }
+.lab-line__input {
+  flex: 1;
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: #a9b7c6;
+  font: inherit;
+  line-height: 24px;
+  padding: 0;
+  caret-color: #ffffff;
+  letter-spacing: 0.01em;
+}
+.lab-line__input::placeholder { color: #5c6066; }
+.lab-line__done { font: inherit; line-height: 24px; letter-spacing: 0.01em; }
+.lab-line__tick {
+  grid-area: tick;
+  text-align: center;
+  font-size: 12px;
+  color: #6f9d6a;
+}
+.lab-line__note {
+  grid-area: note;
+  margin: 0 0 6px 66px;
+  padding: 2px 0 2px 10px;
+  border-left: 2px solid #4b6eaf;
+  font-family: var(--sans, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #9aa3ab;
+}
+.lab-line__note[hidden] { display: none; }
+
+.lab__bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  background: #313335;
+  border-top: 1px solid #292b2d;
+  font-family: var(--sans, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+.lab__bar .btn {
+  background: #3c3f41;
+  color: #d7dadd;
+  border: 1px solid #4a4d4f;
+  box-shadow: none;
+}
+.lab__bar .btn:hover { background: #45484a; color: #fff; }
+.lab__bar .btn--primary {
+  background: #2f6a9e;
+  border-color: #3a7cb5;
+  color: #fff;
+}
+.lab__bar .btn--primary:hover { background: #3777ae; }
+.lab__bar .btn[disabled] { opacity: 0.45; }
+
+/* 输出窗口：回到深色终端（保留状态行与耗时） */
+.con {
+  margin-top: 14px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #0f151b;
+  border: 1px solid #1d2833;
+  box-shadow: 0 18px 40px -34px rgba(6, 12, 20, 0.9);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+.con__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #121a22;
+  border-bottom: 1px solid #1d2833;
+  font-family: var(--sans, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+.con__dots { display: none; }
+.con__prompt {
+  font-size: 12px;
+  color: #6fa8dc;
+  letter-spacing: 0.08em;
+}
+.con__title { font-size: 12px; color: #c7d3de; }
+.con__tag {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #8fb8f5;
+  border: 1px solid rgba(143, 184, 245, 0.35);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.con__clear {
+  margin-left: auto;
+  font-size: 11.5px;
+  color: #9fb0bf;
+  background: transparent;
+  border: 1px solid #26313b;
+  border-radius: 4px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+.con__clear:hover { color: #dbe6ef; border-color: #354250; }
+.con__body {
+  margin: 0;
+  padding: 12px 14px 14px;
+  min-height: 92px;
+  max-height: 320px;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #d6e2ec;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.con__body::-webkit-scrollbar { width: 10px; }
+.con__body::-webkit-scrollbar-thumb { background: #24303b; border-radius: 5px; }
+.con__status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 14px 7px;
+  background: #121a22;
+  border-top: 1px solid #1d2833;
+  font-family: var(--sans, system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-size: 11.5px;
+  color: #8ea0af;
+}
+.con__state.is-ok { color: #9fb0bf; }
+.con__state.is-good { color: #7fd39b; }
+.con__state.is-bad { color: #f28b82; }
+.con__ms { color: #6c7d8c; font-variant-numeric: tabular-nums; }
+
+/* ================= 程序编辑器组件（.ed） ================= */
+.ed {
+  border-radius: 8px;
+  overflow: hidden;
+  background: #2b2b2b;
+  border: 1px solid #1b1e20;
+  box-shadow: 0 20px 44px -30px rgba(6, 12, 20, 0.8);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace;
+}
+.ed__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 8px 12px;
+  background: #3c3f41;
+  border-bottom: 1px solid #323232;
+}
+.ed__dots { display: flex; gap: 6px; }
+.ed__dots i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.ed__dots i:nth-child(1) { background: #ff5f57; }
+.ed__dots i:nth-child(2) { background: #febc2e; }
+.ed__dots i:nth-child(3) { background: #28c840; }
+.ed__file { font-size: 12.5px; color: #dfe1e5; }
+.ed__lang {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: #9aa5b1;
+  border: 1px solid #4e5457;
+  border-radius: 10px;
+  padding: 1px 8px;
+}
+.ed__run {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12px;
+  font-family: var(--sans, system-ui, sans-serif);
+  background: #2f6a9e;
+  color: #fff;
+  border: 1px solid #3a7cb5;
+  border-radius: 5px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.ed__run:hover { background: #3777ae; }
+
+.ed__body {
+  display: flex;
+  min-height: 200px;
+  max-height: 420px;
+  overflow: hidden;
+  background: #2b2b2b;
+}
+.ed__gutter {
+  flex: 0 0 52px;
+  padding: 10px 0;
+  background: #313335;
+  border-right: 1px solid #3a3d3f;
+  color: #606366;
+  font-size: 12.5px;
+  line-height: 22px;
+  text-align: right;
+  overflow: hidden;
+  user-select: none;
+}
+.ed__gutter span { display: block; padding-right: 10px; }
+.ed__code { position: relative; flex: 1 1 auto; min-width: 0; }
+.ed__hl,
+.ed__ta {
+  margin: 0;
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 13.5px;
+  line-height: 22px;
+  letter-spacing: 0.01em;
+  white-space: pre;
+  tab-size: 4;
+  border: 0;
+}
+.ed__hl {
+  min-height: 100%;
+  color: #a9b7c6;
+  overflow: auto;
+  pointer-events: none;
+}
+.ed__ta {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  resize: none;
+  outline: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  caret-color: #ffd479;
+  -webkit-text-fill-color: transparent;
+}
+.ed__ta::selection { background: #214283; -webkit-text-fill-color: transparent; }
+
+.ed__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 5px 12px;
+  background: #313335;
+  border-top: 1px solid #292b2d;
+  font-family: var(--sans, system-ui, sans-serif);
+  font-size: 11px;
+  color: #9aa3ab;
+}
+.ed__status-ms { margin-left: auto; color: #7f8b96; }
+
+/* Darcula 风 token 颜色 */
+.tok-kw { color: #cc7832; }
+.tok-const { color: #9876aa; }
+.tok-fn { color: #a9b7c6; }
+.tok-pre { color: #9876aa; }
+.tok-str { color: #6a8759; }
+.tok-num { color: #6897bb; }
+.tok-com { color: #808080; font-style: italic; }
+.tok-op { color: #a9b7c6; }
+
+/* 程序题页面 */
+.py-task { margin-top: 18px; }
+.py-task__goal {
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  background: rgba(20, 34, 48, 0.04);
+  border-radius: 0 6px 6px 0;
+  font-size: 14.5px;
+  line-height: 1.9;
+}
+.py-task__expect {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--ink-3);
+}
+.py-task__expect pre {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: #f1f4f8;
+  border-radius: 6px;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  color: #1d2b38;
+  white-space: pre-wrap;
+}
+.py-task__bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.py-task__hint {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-left: 2px solid #d9a441;
+  background: rgba(217, 164, 65, 0.08);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.py-task__ref {
+  margin-top: 12px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.py-task__ref summary {
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  background: #f6f8fb;
+}
+.py-task__ref pre {
+  margin: 0;
+  padding: 12px 14px;
+  background: #2b2b2b;
+  color: #a9b7c6;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.75;
+  overflow: auto;
+}
+.py-progs { display: grid; gap: 8px; margin-top: 12px; }
+.py-prog {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: #fff;
+  text-decoration: none;
+  color: inherit;
+}
+.py-prog:hover { border-color: rgba(20, 34, 48, 0.2); }
+.py-prog__lv {
+  flex: 0 0 auto;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #a4703a;
+  border: 1px solid rgba(164, 112, 58, 0.4);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.py-prog__t { font-family: var(--serif); font-size: 15.5px; }
+.py-prog__d { margin-left: auto; font-size: 11.5px; color: var(--ink-4); }
+
+/* v4 补：输出面板底色（覆盖 v3 的白底） */
+.con__body {
+  background: #0f151b;
+  color: #d6e2ec;
+}
+.con__bar { background: #121a22; border-bottom: 1px solid #1d2833; }
+.con__name { font-size: 12px; color: #c7d3de; }
