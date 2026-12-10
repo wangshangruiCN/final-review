@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o" style="font:12px monospace">running…</pre>
+<script>
+var ROUTES = [
+  '#/', '#/book/embedded', '#/book/control', '#/book/liquid', '#/book/eda', '#/book/python',
+  '#/practice/control/c3/single', '#/practice/embedded/all/mock?i=11',
+  '#/practice/liquid/c4/calc?i=0', '#/practice/eda/all/calc',
+  '#/notes/control/3', '#/notes/eda/1', '#/formulas/liquid', '#/formulas/eda',
+  '#/sim', '#/sim/p1', '#/sim/d01', '#/exam/embedded', '#/design/embedded',
+  '#/lab/python', '#/lab/python/progs', '#/lab/python/pg3', '#/wrong/embedded'
+];
+var out = [], i = 0;
+var box = document.createElement('div');
+box.style.cssText = 'position:absolute;left:-9999px;top:0;width:390px;height:900px';
+document.body.appendChild(box);
+function next() {
+  if (i >= ROUTES.length) { document.getElementById('o').textContent = out.join('\n'); return; }
+  var r = ROUTES[i++];
+  var f = document.createElement('iframe');
+  f.style.cssText = 'width:390px;height:900px;border:0';
+  f.src = 'http://127.0.0.1:4321/?v=91' + (r === '#/' ? '' : r);
+  box.innerHTML = ''; box.appendChild(f);
+  var t = setInterval(function () {
+    var d = null, w = null;
+    try { d = f.contentDocument; w = f.contentWindow; } catch (e) { return; }
+    if (!d || !d.querySelector('.page, .paper, .mcu, .empty, .shelf')) return;
+    clearInterval(t);
+    var sw = d.documentElement.scrollWidth;
+    var bad = sw > 392 ? '  ← 溢出 ' + (sw - 390) + 'px' : '';
+    // 找最宽元素
+    var worst = '-', wn = 0;
+    d.querySelectorAll('.page *').forEach(function (el) {
+      var r2 = el.getBoundingClientRect();
+      if (r2.right > wn) { wn = r2.right; worst = (el.className || el.tagName); }
+    });
+    out.push(r + '  sw=' + sw + '  widest=' + Math.round(wn) + ' (' + String(worst).slice(0, 24) + ')' + bad);
+    f.remove();
+    setTimeout(next, 120);
+  }, 700);
+}
+next();
+</script>

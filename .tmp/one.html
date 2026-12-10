@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<script>
+var routes = ['#/book/embedded','#/practice/embedded/all/mock?i=11','#/practice/liquid/c4/calc?i=0','#/sim/p1','#/exam/embedded','#/notes/eda/1','#/formulas/eda'];
+var out=[], idx=0;
+function go(){
+  if(idx>=routes.length){document.getElementById('o').textContent=out.join('\n');return;}
+  var r=routes[idx++];
+  var f=document.createElement('iframe');
+  f.style.cssText='position:absolute;left:-9999px;width:390px;height:900px;border:0';
+  f.src='http://127.0.0.1:4321/?t='+Date.now()+(r==='#/'?'':r);
+  document.body.appendChild(f);
+  setTimeout(function(){
+    var d=f.contentDocument;
+    var sw=d.documentElement.scrollWidth;
+    var w='-',wn=0;
+    d.querySelectorAll('.page *').forEach(function(el){var b=el.getBoundingClientRect();if(b.right>wn){wn=b.right;w=el.className||el.tagName;}});
+    out.push(r+' sw='+sw+' widest='+Math.round(wn)+' '+(String(w).slice(0,20)));
+    f.remove(); go();
+  }, 900);
+}
+go();
+</script>

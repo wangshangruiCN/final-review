@@ -25,6 +25,7 @@
 
   (window.LIQUID_EXAM || []).forEach(place);
   (window.LIQUID_DRILL || []).forEach(place);
+  (window.LIQUID_CH4 || []).forEach(place);
 
   chapters.forEach(function (ch) {
     ch.questions.sort(function (a, b) {
@@ -37,6 +38,8 @@
   var srcParts = [];
   if (exams) srcParts.push('2025.10.20 半期考试卷（' + exams + ' 题）');
   if (drills) srcParts.push('按课件自编的练习（' + drills + ' 题）');
+  var ch4 = (window.LIQUID_CH4 || []).length;
+  if (ch4) srcParts.push('教材第 4 章章末（' + ch4 + ' 题）');
   var srcText = srcParts.join(' 与 ') || '课件与大纲';
 
   var book = {

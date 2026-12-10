@@ -677,13 +677,13 @@
   function mockEntry(book) {
     var d = exData();
     if (book.id !== 'embedded' || !d) return '';
-    var n = (d.written || []).length;
+    var n = ((window.EMBED_PAPER || d.written) || []).length;
     return (
       '<a class="entry" href="#/practice/' + esc(book.id) + '/all/mock">' +
-        '<span class="entry__num">模拟</span>' +
+        '<span class="entry__num">试卷</span>' +
         '<span class="entry__body">' +
-          '<span class="entry__title">模拟笔试卷 · ' + n + ' 题</span>' +
-          '<span class="entry__meta">自编 · 点进去直接逐题作答，答完看解析</span>' +
+          '<span class="entry__title">期中客观卷 · ' + n + ' 题</span>' +
+          '<span class="entry__meta">学习通原卷 · 单选 9 / 填空 8 / 简答 2 · 答完看解析</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>'
@@ -783,10 +783,15 @@
 
     var mockEntryHTML =
       '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/mock">' +
-        '<span class="entry__num">模拟</span>' +
+        '<span class="entry__num">试卷</span>' +
         '<span class="entry__body">' +
-          '<span class="entry__title">模拟笔试卷 · ' + (d.written || []).length + ' 题</span>' +
-          '<span class="entry__meta">按大纲六个构件出（单选 7 / 填空 4 / 判断 4 / 简答 3）· 点进去直接逐题作答</span>' +
+          '<span class="entry__title">期中客观卷 · ' + ((window.EMBED_PAPER || d.written) || []).length + ' 题</span>' +
+          '<span class="entry__meta">' + (function () {
+            var list = window.EMBED_PAPER || [];
+            var c = { single: 0, fill: 0, judge: 0, short: 0 };
+            list.forEach(function (w) { if (c[w.type] != null) c[w.type] += 1; });
+            return '学习通原卷 · 单选 ' + c.single + ' / 填空 ' + c.fill + ' / 简答 ' + c.short + ' · 逐题作答';
+          })() + '</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>' +
@@ -806,7 +811,7 @@
         { label: book.title, href: '#/book/' + book.id },
         { label: '真題与模拟' }
       ],
-      meta: (d.realDesign || []).length + ' 真题 + ' + (d.written || []).length + ' 模拟笔试',
+      meta: (d.realDesign || []).length + ' 真题 + ' + ((window.EMBED_PAPER || d.written) || []).length + ' 客观卷',
       html:
         '<section class="page">' +
           '<header class="doc-head">' +
@@ -817,7 +822,7 @@
           '</header>' +
           '<h2 class="exsec__t">真题 · 学习通原卷</h2>' +
           '<div class="chapter">' + real + '</div>' +
-          '<h2 class="exsec__t">模拟（自编）</h2>' +
+          '<h2 class="exsec__t">期中客观卷（学习通原卷）</h2>' +
           '<div class="chapter">' + mockEntryHTML + '</div>' +
         '</section>'
     };
@@ -1238,7 +1243,7 @@
       // 模拟笔试卷：题库里有的直接用，没进题库的（后来补的判断/填空）在这里现拼
       var bankBy = {};
       allQuestions(book).forEach(function (q) { bankBy[q.id] = q; });
-      list = ((exData() || {}).written || []).map(function (w) {
+      list = ((window.EMBED_PAPER || (exData() || {}).written) || []).map(function (w) {
         var q = {
           id: w.id,
           type: w.type === 'single' ? 'single' : w.type === 'judge' ? 'judge' : w.type === 'fill' ? 'fill' : 'short',
@@ -1254,12 +1259,12 @@
           analysis: w.why || '',
           points: w.points || [],
           blanks: w.blanks || [],
-          source: 'self',
-          from: '模拟 · 笔试（自编）'
+          source: 'exam',
+          from: '期中测试 · 客观卷'
         };
         return q;
       });
-      crumb = '模拟笔试卷';
+      crumb = '期中客观卷';
       type = null;
     }
 
