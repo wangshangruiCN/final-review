@@ -29,12 +29,12 @@ window.EMBED_EXAM = {
 
   /* 六个构件 */
   modules: [
-    { key: 'gpio', name: 'GPIO', sim: 'p1', desc: '引脚方向/初态、低电平点亮、读键消抖', design: ['p1'], written: ['w1', 'w2'], text: ['t101', 't102', 't103', 't104', 't105'] },
-    { key: 'uart', name: 'UART', sim: 'p2', desc: 'emuart_init、uart_send1 / uart_send_string、printf 走 UART_3', design: ['p2'], written: ['w3'], text: ['t201', 't202', 't203', 't204', 't205'] },
-    { key: 'systick', name: 'SysTick', sim: 'p3', desc: 'systick_init、SysTick_Handler、SecAdd1、中断里只置标志', design: ['p3'], written: ['w4'], text: ['t303'] },
-    { key: 'pwm', name: 'PWM', sim: 'p4', desc: 'pwm_init / pwm_update、占空比与亮度', design: ['p4'], written: ['w5'], text: ['t301', 't302'] },
-    { key: 'flash', name: 'FLASH', sim: 'p6', desc: '扇区擦除、写、读回校验、掉电保存', design: ['p6'], written: ['w6'] },
-    { key: 'adc', name: 'ADC', sim: 'p5', desc: 'adc_init / adc_read / adc_ave / adc_mcu_temp', design: ['p5', 'p7'], written: ['w7', 'w8'] }
+    { key: 'gpio', name: 'GPIO', sim: 'p1', desc: '引脚方向/初态、低电平点亮、读键消抖', design: ['p1'], written: ['w1','w2','w9','w13'], text: ['t101', 't102', 't103', 't104', 't105'] },
+    { key: 'uart', name: 'UART', sim: 'p2', desc: 'emuart_init、uart_send1 / uart_send_string、printf 走 UART_3', design: ['p2'], written: ['w3','w12','w16'], text: ['t201', 't202', 't203', 't204', 't205'] },
+    { key: 'systick', name: 'SysTick', sim: 'p3', desc: 'systick_init、SysTick_Handler、SecAdd1、中断里只置标志', design: ['p3'], written: ['w4','w10','w18'], text: ['t303'] },
+    { key: 'pwm', name: 'PWM', sim: 'p4', desc: 'pwm_init / pwm_update、占空比与亮度', design: ['p4'], written: ['w5','w14'], text: ['t301', 't302'] },
+    { key: 'flash', name: 'FLASH', sim: 'p6', desc: '扇区擦除、写、读回校验、掉电保存', design: ['p6'], written: ['w6','w11','w17'] },
+    { key: 'adc', name: 'ADC', sim: 'p5', desc: 'adc_init / adc_read / adc_ave / adc_mcu_temp', design: ['p5', 'p7'], written: ['w7','w8','w15'] }
   ],
 
   /* 模拟笔试题（自编）：type single 有 options/answer；type short 有 points */
@@ -104,6 +104,69 @@ window.EMBED_EXAM = {
         '再查参考电压与采样时间、是否在中断里采、以及电源/地线干扰。',
         '程序上可加中值滤波或限幅：明显越界的值丢弃。'
       ]
+    }
+    ,
+    {
+      id: 'w9', mod: 'gpio', type: 'judge',
+      q: 'gpio_init(引脚, 方向, 初态) 里，第二个参数决定引脚是输入还是输出。',
+      answer: 'T',
+      why: '第二个参数是方向（GPIO_OUTPUT / GPIO_INPUT），第三个才是初态（LIGHT_ON / LIGHT_OFF）。'
+    },
+    {
+      id: 'w10', mod: 'systick', type: 'judge',
+      q: 'SysTick 中断服务函数里可以直接 printf 打印时间，方便调试。',
+      answer: 'F',
+      why: '中断要短。printf 走串口、耗时且不可重入，应该只在中断里置标志，主循环再打印。'
+    },
+    {
+      id: 'w11', mod: 'flash', type: 'judge',
+      q: 'Flash 写之前必须先擦除，而且擦除的最小单位是扇区（整片擦），不能只擦一个字节。',
+      answer: 'T',
+      why: 'NOR Flash 写入只能 1→0；要把 0 变 1 只能按扇区擦除，所以流程是“读出—擦除—重写”。'
+    },
+    {
+      id: 'w12', mod: 'uart', type: 'judge',
+      q: 'uart_send1(UART_User, 48) 发出去的是一个字符 "48"。',
+      answer: 'F',
+      why: 'uart_send1 发一个字节，48 是 ASCII 码，对应字符 "0"；要发字符串用 uart_send_string。'
+    },
+    {
+      id: 'w13', mod: 'gpio', type: 'fill',
+      q: '板上三色灯是低电平点亮，user.h 里 LIGHT_ON 的值是 ______。',
+      blanks: ['0'],
+      why: '低电平点亮 → LIGHT_ON=0、LIGHT_OFF=1。'
+    },
+    {
+      id: 'w14', mod: 'pwm', type: 'fill',
+      q: 'pwm_init 只负责设引脚、频率和初占空比，运行中改亮度要用 ______ 函数。',
+      blanks: ['pwm_update'],
+      why: 'pwm_update(pin, 占空比) 改占空比；重复 pwm_init 会重启通道。'
+    },
+    {
+      id: 'w15', mod: 'adc', type: 'fill',
+      q: '采集内部温度传感器，adc_init 的通道宏是 ______。',
+      blanks: ['ADC_CHANNEL_TEMPSENSOR'],
+      why: '外部热敏电阻是 ADC_CHANNEL_15（PTB0，差分 AD_DIFF）；内部温度是 ADC_CHANNEL_TEMPSENSOR（单端 AD_SINGLE）。'
+    },
+    {
+      id: 'w16', mod: 'uart', type: 'fill',
+      q: '115200 波特率、8N1 下，发 1 个字节大约需要 ______ µs（保留一位小数）。',
+      blanks: ['86.8（约 87）'],
+      why: '1 位约 8.68 µs，一帧 10 位（1 起始 + 8 数据 + 1 停止）≈ 86.8 µs。'
+    },
+    {
+      id: 'w17', mod: 'flash', type: 'single',
+      q: '上电后从 Flash 读“开机次数”，首次上电读到的值是 0xFF，程序应该怎么处理？',
+      options: ['直接当 255 用', '当成 0 处理，再写 1', '判定芯片损坏并报错', '把 0xFF 减 1 得到 254'],
+      answer: 1,
+      why: '擦除后整片是 0xFF，表示“还没写过”，要按 0 处理再写入新的计数。'
+    },
+    {
+      id: 'w18', mod: 'systick', type: 'single',
+      q: '要 500 ms 采一次样，下面哪种做法最稳？',
+      options: ['主循环里 Delay_ms(500) 再采', 'systick_init(10)，中断里累加计数、到 500 置标志，主循环看标志采集', '定时器中断里直接采 ADC 并 printf', '用 while 死等 500 ms'],
+      answer: 1,
+      why: '中断只计数置标志，采集放主循环：既不阻塞，也不会在中断里做耗时操作。'
     }
   ]
 };

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=10#/practice/embedded/all/mock?i=9" style="width:1200px;height:900px;border:0"></iframe>
+<script>
+var f=document.getElementById('f');
+setTimeout(function(){
+  var d=f.contentDocument;
+  var paper=d.querySelector('.paper');
+  document.getElementById('o').textContent='paper='+!!paper+' textlen='+(paper?paper.textContent.length:0)
+    +' head='+JSON.stringify(d.querySelector('.view')?d.querySelector('.view').textContent.slice(0,80):'');
+},2500);
+</script>

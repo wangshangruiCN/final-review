@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/practice/embedded/all/mock?i=9" style="width:1200px;height:800px;border:0"></iframe>
+<script>
+var f=document.getElementById('f');
+f.onload=function(){
+  f.contentWindow.addEventListener('error',function(e){
+    document.getElementById('o').textContent='ERR '+e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno;
+  });
+};
+</script>

@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1360px;height:900px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/?v=16#/practice/embedded/all/mock?i=12"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-main]'))return;
+  if(!done){done=true; d.querySelector('[data-main]').click();}
+},400);
+</script>

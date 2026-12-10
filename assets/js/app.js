@@ -715,17 +715,47 @@
               '<span class="wq__key">' + 'ABCD'[i] + '</span><span>' + rich(o) + '</span></li>';
           }).join('') +
         '</ol>';
+    } else if (w.type === 'judge') {
+      var okJ = w.answer === 'T' || w.answer === 1 || w.answer === '对';
+      body =
+        '<ol class="wq__opts">' +
+          ['对', '错'].map(function (o, i) {
+            var isRight = (i === 0) === okJ;
+            return '<li class="wq__opt' + (isRight ? ' is-right' : '') + '">' +
+              '<span class="wq__key">' + (i === 0 ? '√' : '×') + '</span><span>' + o + '</span></li>';
+          }).join('') +
+        '</ol>';
+    } else if (w.type === 'fill') {
+      body =
+        '<ol class="wq__points wq__points--blank">' +
+          (w.blanks || []).map(function (t, i) {
+            return '<li><b>空' + (i + 1) + '</b> ' + rich(t) + '</li>';
+          }).join('') +
+        '</ol>';
     }
-    var ans = w.type === 'single'
-      ? '<p class="wq__line"><b>答案</b> ' + 'ABCD'[w.answer] + '</p>' +
-        '<p class="wq__why">' + rich(w.why || '') + '</p>'
-      : '<ol class="wq__points">' + (w.points || []).map(function (t) {
-          return '<li>' + rich(t) + '</li>';
-        }).join('') + '</ol>';
+
+    var ans;
+    if (w.type === 'single') {
+      ans = '<p class="wq__line"><b>答案</b> ' + 'ABCD'[w.answer] + '</p>' +
+            '<p class="wq__why">' + rich(w.why || '') + '</p>';
+    } else if (w.type === 'judge') {
+      var ok = (w.answer === 'T' || w.answer === 1 || w.answer === '对');
+      ans = '<p class="wq__line"><b>答案</b> ' + (ok ? '对' : '错') + '</p>' +
+            '<p class="wq__why">' + rich(w.why || '') + '</p>';
+    } else if (w.type === 'fill') {
+      ans = '<p class="wq__line"><b>答案</b> ' + (w.blanks || []).join(' ； ') + '</p>' +
+            (w.why ? '<p class="wq__why">' + rich(w.why) + '</p>' : '');
+    } else {
+      ans = '<ol class="wq__points">' + (w.points || []).map(function (t) {
+        return '<li>' + rich(t) + '</li>';
+      }).join('') + '</ol>';
+    }
+
+    var tname = { single: '单选', judge: '判断', fill: '填空', short: '简答' }[w.type] || '简答';
     return (
       '<details class="wq" id="wq-' + esc(w.id) + '">' +
         '<summary class="wq__head">' +
-          '<span class="wq__type">' + (w.type === 'single' ? '单选' : '简答') + '</span>' +
+          '<span class="wq__type">' + tname + '</span>' +
           '<span class="wq__q">' + rich(w.q) + '</span>' +
         '</summary>' +
         '<div class="wq__body">' + body + ans + '</div>' +
@@ -756,7 +786,7 @@
         '<span class="entry__num">模拟</span>' +
         '<span class="entry__body">' +
           '<span class="entry__title">模拟笔试卷 · ' + (d.written || []).length + ' 题</span>' +
-          '<span class="entry__meta">按大纲六个构件出（单选 5 + 简答 3）· 点进去直接逐题作答</span>' +
+          '<span class="entry__meta">按大纲六个构件出（单选 7 / 填空 4 / 判断 4 / 简答 3）· 点进去直接逐题作答</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>' +
@@ -1204,9 +1234,30 @@
     }
 
     if (type === 'mock') {
-      var mockIds = {};
-      ((exData() || {}).written || []).forEach(function (w) { mockIds[w.id] = 1; });
-      list = allQuestions(book).filter(function (q) { return mockIds[q.id]; });
+      // 模拟笔试卷：题库里有的直接用，没进题库的（后来补的判断/填空）在这里现拼
+      var bankBy = {};
+      allQuestions(book).forEach(function (q) { bankBy[q.id] = q; });
+      list = ((exData() || {}).written || []).map(function (w) {
+        var q = {
+          id: w.id,
+          type: w.type === 'single' ? 'single' : w.type === 'judge' ? 'judge' : w.type === 'fill' ? 'fill' : 'short',
+          stem: w.q,
+          options: w.type === 'judge'
+            ? [{ key: 'T', text: '对' }, { key: 'F', text: '错' }]
+            : (w.options || []).map(function (t, i) {
+              return { key: 'ABCD'[i], text: t };
+            }),
+          answer: w.type === 'single' ? ['ABCD'[w.answer]]
+            : w.type === 'judge' ? [w.answer]
+              : (w.blanks || []),
+          analysis: w.why || '',
+          points: w.points || [],
+          blanks: w.blanks || [],
+          source: 'self',
+          from: '模拟 · 笔试（自编）'
+        };
+        return q;
+      });
       crumb = '模拟笔试卷';
       type = null;
     }
@@ -1243,6 +1294,16 @@
   }
 
   function mountPractice(book, list, key) {
+    var wrap = document.getElementById('paperWrap');
+    if (!wrap) return;
+    try { return mountPracticeInner(book, list, key); }
+    catch (e) {
+      wrap.innerHTML = '<pre style="color:#b4342c;padding:20px;white-space:pre-wrap">渲染出错：' +
+        (e && e.stack ? e.stack : e) + '</pre>';
+    }
+  }
+
+  function mountPracticeInner(book, list, key) {
     var wrap = document.getElementById('paperWrap');
     if (!wrap) return;
 
