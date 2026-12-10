@@ -238,9 +238,13 @@
 
   // 先把公式段切出来再分别处理：文本段转义、公式段交给 KaTeX，
   // 这样 LaTeX 里的 & < > 不会被 HTML 转义破坏。
+  function inlineCode(t) {
+    return t.replace(/`([^`]+)`/g, '<code class="icode">$1</code>');
+  }
+
   function rich(v) {
     var s = String(v == null ? '' : v);
-    if (s.indexOf('$') < 0 && s.indexOf('\\(') < 0 && s.indexOf('\\[') < 0) return esc(s);
+    if (s.indexOf('$') < 0 && s.indexOf('\\(') < 0 && s.indexOf('\\[') < 0) return inlineCode(esc(s));
     return s
       .split(MATH_RE)
       .map(function (part) {
@@ -250,7 +254,7 @@
         if (part.slice(0, 2) === '\\(') return mathHTML(part.slice(2, -2), false);
         if (part.charAt(0) === '$' && part.slice(-1) === '$') return mathHTML(part.slice(1, -1), false);
         if (LATEX_CMD_RE.test(part)) return mathHTML(part.trim(), part.trim().length > 48);
-        return esc(part);
+        return inlineCode(esc(part));
       })
       .join('');
   }
@@ -1661,12 +1665,19 @@
       if (c.no === chapter.no + 1) next = c;
     });
 
+    var must = (note.must || [])
+      .map(function (m) {
+        return '<li>' + rich(m) + '</li>';
+      })
+      .join('');
+
     var emptyNote =
       '<p class="topic__empty">这一章的知识点还没整理：等教案与大纲的要点录入后，这里会按「要点 / 必会计算 / 知识关系」展开。</p>';
 
     var bodyHTML =
-      (points || calc || links || note.figure
+      (points || calc || links || note.figure || must
         ? section('本章要点', points ? '<ul class="topic__list">' + points + '</ul>' : '') +
+          section('必会（考前扫这些）', must ? '<ul class="calc-list">' + must + '</ul>' : '') +
           section('必背公式', formulasHTML(book, chapter.no)) +
           section('必会计算', calc ? '<ul class="calc-list">' + calc + '</ul>' : '') +
           section('重点图', figureBlockHTML(note.figure)) +
