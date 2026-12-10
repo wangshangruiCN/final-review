@@ -373,6 +373,25 @@
   }
 
   /* ---------- 科目书页 ---------- */
+  function labView(bookId, exId) {
+    var book = getBook(bookId);
+    if (!book) return shelfView();
+    if (!window.pyLab || !book.lab) return bookView(book.id);
+    return {
+      title: '代码练习台 · ' + book.title,
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '代码练习台' }
+      ],
+      meta: '跟着打',
+      html: window.pyLab.view(book, exId),
+      mount: function () {
+        window.pyLab.mount(book, exId);
+      }
+    };
+  }
+
   function bookView(bookId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
@@ -428,8 +447,10 @@
         '<header class="book-head">' +
         '<p class="eyebrow">' + esc(book.code || '') + (book.term ? ' · ' + esc(book.term) : '') + '</p>' +
         '<h1 class="display">' + esc(book.title) + '</h1>' +
-        '<p class="lede">共 ' + total + ' 道题，分 ' + (book.chapters || []).length + ' 个章节。' +
-        '作答后展开答案与解析。</p>' +
+        (total
+          ? '<p class="lede">共 ' + total + ' 道题，分 ' + (book.chapters || []).length + ' 个章节。' +
+            '作答后展开答案与解析。</p>'
+          : '<p class="lede">' + esc(book.desc || '先跟练，再自由写。') + '</p>') +
         (book.sample
           ? '<p class="notice">当前题库是按教学大纲和教案排的样题，只用来说明版式与公式，还没有和资料里的原题逐条核对。资料到手后逐章替换。</p>'
           : '') +
@@ -437,6 +458,18 @@
         (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
         '</header>' +
         '<div class="entries">' +
+        (book.lab
+          ? '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '">' +
+            '<span class="entry__num">练习</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">代码练习台</span>' +
+            '<span class="entry__meta">跟着打 · 打对一行自动出注解 · 浏览器里直接运行</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>' +
+            '</div>'
+          : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
         '<span class="entry__num">整套</span>' +
@@ -1687,6 +1720,12 @@
       re: /^#\/practice\/([^/?#]+)\/([^/?#]+)(?:\/([a-z]+))?(?:\?[^#]*)?$/,
       fn: function (m) {
         return practiceView(decodeURIComponent(m[1]), decodeURIComponent(m[2]), m[3]);
+      }
+    },
+    {
+      re: /^#\/lab\/([^/?#]+)(?:\/([^/?#]+))?$/,
+      fn: function (m) {
+        return labView(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
       }
     },
     {

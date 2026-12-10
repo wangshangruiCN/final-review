@@ -1,0 +1,472 @@
+/* 代码练习台：逐行「跟着打」+ 打对一行自动出注解 + 提示 + 浏览器内运行（Skulpt）
+   设计原则：不引入编辑器框架、不做实时语法分析，输入即校验，页面永远不卡。 */
+(function () {
+  'use strict';
+
+  var SKULPT = 'assets/vendor/skulpt/skulpt.min.js';
+  var STDLIB = 'assets/vendor/skulpt/skulpt-stdlib.js';
+  var state = null; // 当前练习的运行时状态
+
+  /* ---------- 小工具 ---------- */
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // 宽松比较：忽略首尾空白、行内多余空格、全角/半角引号差异
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[\u2018\u2019\u201c\u201d]/g, function (c) {
+        return /[\u2018\u2019]/.test(c) ? "'" : '"';
+      })
+      .replace(/\s+/g, '')
+      .replace(/["']/g, '"');
+  }
+
+  var KEYWORDS = /^(def|class|return|if|elif|else|for|while|in|not|and|or|is|None|True|False|import|from|as|with|try|except|finally|raise|pass|break|continue|lambda|global|nonlocal|assert|del|yield)$/;
+  var BUILTINS = /^(print|len|range|input|int|float|str|list|dict|set|tuple|sum|max|min|abs|round|sorted|enumerate|zip|open|type|isinstance)$/;
+
+  // 极简 Python 高亮：够用即可，绝不做完整词法分析
+  function hl(code) {
+    var out = '';
+    var i = 0;
+    var n = code.length;
+    while (i < n) {
+      var ch = code.charAt(i);
+      if (ch === '#') {
+        out += '<span class="py-cm">' + esc(code.slice(i)) + '</span>';
+        break;
+      }
+      if (ch === '"' || ch === "'") {
+        var q = ch;
+        var j = i + 1;
+        while (j < n && code.charAt(j) !== q) {
+          if (code.charAt(j) === '\\') j += 2;
+          else j += 1;
+        }
+        out += '<span class="py-str">' + esc(code.slice(i, Math.min(j + 1, n))) + '</span>';
+        i = j + 1;
+        continue;
+      }
+      if (/[0-9]/.test(ch) && !/[A-Za-z_]/.test(code.charAt(i - 1) || '')) {
+        var k = i;
+        while (k < n && /[0-9._]/.test(code.charAt(k))) k += 1;
+        out += '<span class="py-num">' + esc(code.slice(i, k)) + '</span>';
+        i = k;
+        continue;
+      }
+      if (/[A-Za-z_]/.test(ch)) {
+        var w = i;
+        while (w < n && /[A-Za-z0-9_]/.test(code.charAt(w))) w += 1;
+        var word = code.slice(i, w);
+        if (KEYWORDS.test(word)) out += '<span class="py-kw">' + esc(word) + '</span>';
+        else if (BUILTINS.test(word)) out += '<span class="py-bi">' + esc(word) + '</span>';
+        else out += esc(word);
+        i = w;
+        continue;
+      }
+      out += esc(ch);
+      i += 1;
+    }
+    return out;
+  }
+
+  function indentOf(code) {
+    var m = /^(\s*)/.exec(code);
+    return m ? m[1] : '';
+  }
+
+  /* ---------- Skulpt：用到才加载 ---------- */
+
+  var skulptState = 0; // 0 未加载 1 加载中 2 就绪 3 失败
+  var skulptWaiters = [];
+
+  function ensureSkulpt(cb) {
+    if (skulptState === 2) return cb(null);
+    if (skulptState === 3) return cb('运行引擎加载失败');
+    skulptWaiters.push(cb);
+    if (skulptState === 1) return;
+    skulptState = 1;
+
+    var s = document.createElement('script');
+    s.src = SKULPT;
+    s.onload = function () {
+      var st = document.createElement('script');
+      st.src = STDLIB;
+      st.onload = function () {
+        skulptState = 2;
+        flush(null);
+      };
+      st.onerror = function () {
+        skulptState = 3;
+        flush('标准库加载失败');
+      };
+      document.head.appendChild(st);
+    };
+    s.onerror = function () {
+      skulptState = 3;
+      flush('引擎加载失败');
+    };
+    document.head.appendChild(s);
+  }
+
+  function flush(err) {
+    var list = skulptWaiters;
+    skulptWaiters = [];
+    list.forEach(function (fn) {
+      fn(err);
+    });
+  }
+
+  function runPython(code, done) {
+    ensureSkulpt(function (err) {
+      if (err) return done(err, '');
+      var out = '';
+      try {
+        if (!window.Sk) return done('引擎未就绪', '');
+        window.Sk.configure({
+          output: function (text) {
+            out += text;
+          },
+          inputfun: function () {
+            return window.prompt('程序在等待输入：') || '';
+          },
+          inputfunTakesPrompt: true,
+          __future__: window.Sk.python3
+        });
+        var t0 = performance.now();
+        window.Sk.importMainWithBody('<stdin>', false, code, true);
+        var ms = Math.round(performance.now() - t0);
+        done(null, out, ms);
+      } catch (e) {
+        var msg = '';
+        try {
+          msg = String((e && (e.toString ? e.toString() : e)) || '运行出错');
+          if (window.Sk && window.Sk.uncaughtError) msg = window.Sk.uncaughtError(e);
+        } catch (ignored) {
+          msg = '运行出错';
+        }
+        done(msg, out);
+      }
+    });
+  }
+
+  /* ---------- 视图 ---------- */
+
+  function exerciseById(id) {
+    var list = (window.PY_LAB && window.PY_LAB.exercises) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return list[0] || null;
+  }
+
+  function lineHTML(ex, ln, i, done, active) {
+    var ind = indentOf(ln.code);
+    var body = ln.code.slice(ind.length);
+    return (
+      '<li class="lab-line' + (done ? ' is-done' : '') + (active ? ' is-active' : '') + '" data-i="' + i + '">' +
+      '<span class="lab-line__no">' + (i + 1) + '</span>' +
+      '<span class="lab-line__code">' +
+      (ind ? '<span class="lab-line__indent">' + esc(ind) + '</span>' : '') +
+      (done
+        ? '<code class="lab-line__done">' + hl(body) + '</code>'
+        : '<input class="lab-line__input" data-i="' + i + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="' +
+          esc(body) + '" value="">') +
+      '</span>' +
+      '<span class="lab-line__tick" aria-hidden="true">' + (done ? '✓' : '') + '</span>' +
+      '<p class="lab-line__note"' + (done ? '' : ' hidden') + '>' + esc(ln.note || '') + '</p>' +
+      '</li>'
+    );
+  }
+
+  function view(book, exId) {
+    var ex = exerciseById(exId);
+    if (!ex) return '<section class="page"><p>练习还没准备好。</p></section>';
+    var list = (window.PY_LAB && window.PY_LAB.exercises) || [];
+
+    var picker = list
+      .map(function (e) {
+        return '<a class="lab-pick' + (e.id === ex.id ? ' is-on' : '') + '" href="#/lab/' + esc(book.id) + '/' + esc(e.id) + '">' +
+          '<span class="lab-pick__lv">' + esc(e.level) + '</span>' +
+          '<span class="lab-pick__t">' + esc(e.title) + '</span>' +
+          '</a>';
+      })
+      .join('');
+
+    var lines = ex.lines
+      .map(function (ln, i) {
+        return lineHTML(ex, ln, i, false, i === 0);
+      })
+      .join('');
+
+    return (
+      '<section class="page lab-page">' +
+      '<header class="head">' +
+      '<p class="eyebrow">代码练习台 · Python</p>' +
+      '<h1 class="display">' + esc(ex.title) + '</h1>' +
+      '<p class="lede">' + esc(ex.goal) + '</p>' +
+      '<p class="lede lab-tip">规则：照着打，打对一行就自动出注解；卡住点「提示」，最多三次；实在不行点「看这行」。</p>' +
+      '</header>' +
+
+      '<div class="lab-picker" role="list">' + picker + '</div>' +
+
+      '<div class="lab" data-lab="' + esc(ex.id) + '">' +
+      '<ol class="lab__lines">' + lines + '</ol>' +
+      '<div class="lab__hint" hidden><span class="lab__hint-label">提示</span><span class="lab__hint-body"></span></div>' +
+      '<div class="lab__bar">' +
+      '<button class="btn" type="button" data-lab-hint>提示 <em class="lab__hint-count"></em></button>' +
+      '<button class="btn" type="button" data-lab-fill>看这行</button>' +
+      '<button class="btn btn--primary" type="button" data-lab-run>运行</button>' +
+      '<button class="btn btn--quiet" type="button" data-lab-reset>重来</button>' +
+      '</div>' +
+      '</div>' +
+
+      '<section class="lab-console">' +
+      '<div class="con">' +
+      '<div class="con__bar">' +
+      '<span class="con__dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      '<span class="con__name">输出窗口</span>' +
+      '<span class="con__tag">stdout</span>' +
+      '<button class="con__clear" type="button" data-con-clear>清空</button>' +
+      '</div>' +
+      '<pre class="con__body" data-con>还没有运行。点上面的「运行」看结果。</pre>' +
+      '<div class="con__status"><span data-con-state>就绪</span>' +
+      '<span class="con__ms" data-con-ms></span></div>' +
+      '</div>' +
+      '</section>' +
+
+      '</section>'
+    );
+  }
+
+  /* ---------- 交互 ---------- */
+
+  function mount(book, exId) {
+    var ex = exerciseById(exId);
+    var root = document.querySelector('.lab[data-lab]');
+    if (!ex || !root) return;
+
+    state = {
+      ex: ex,
+      done: ex.lines.map(function () {
+        return false;
+      }),
+      hintAt: 0,
+      t0: Date.now()
+    };
+
+    var linesEl = root.querySelector('.lab__lines');
+
+    function refreshActive() {
+      var inputs = linesEl.querySelectorAll('.lab-line__input');
+      Array.prototype.forEach.call(linesEl.querySelectorAll('.lab-line'), function (li) {
+        li.classList.remove('is-active');
+      });
+      var first = null;
+      Array.prototype.forEach.call(inputs, function (inp) {
+        var i = +inp.getAttribute('data-i');
+        if (!state.done[i] && !first) first = inp;
+      });
+      if (first) {
+        first.closest('.lab-line').classList.add('is-active');
+        try {
+          first.focus();
+        } catch (e) {
+          /* 移动端可能不给聚焦 */
+        }
+      }
+    }
+
+    function completeLine(i) {
+      var li = linesEl.querySelector('.lab-line[data-i="' + i + '"]');
+      if (!li) return;
+      state.done[i] = true;
+      li.classList.add('is-done');
+      li.classList.remove('is-active');
+      var ind = indentOf(ex.lines[i].code);
+      var body = ex.lines[i].code.slice(ind.length);
+      var slot = li.querySelector('.lab-line__code');
+      var input = li.querySelector('.lab-line__input');
+      if (input && slot) {
+        slot.innerHTML =
+          (ind ? '<span class="lab-line__indent">' + esc(ind) + '</span>' : '') +
+          '<code class="lab-line__done">' + hl(body) + '</code>';
+      }
+      li.querySelector('.lab-line__tick').textContent = '✓';
+      var note = li.querySelector('.lab-line__note');
+      if (note) note.hidden = false;
+      li.classList.add('is-flash');
+      setTimeout(function () {
+        li.classList.remove('is-flash');
+      }, 420);
+      refreshActive();
+    }
+
+    function checkInput(inp) {
+      var i = +inp.getAttribute('data-i');
+      var ind = indentOf(ex.lines[i].code);
+      var target = ex.lines[i].code.slice(ind.length);
+      if (norm(inp.value) === norm(target)) completeLine(i);
+    }
+
+    linesEl.addEventListener('input', function (e) {
+      var inp = e.target;
+      if (!inp || !inp.classList.contains('lab-line__input')) return;
+      checkInput(inp);
+    });
+
+    linesEl.addEventListener('keydown', function (e) {
+      var inp = e.target;
+      if (!inp || !inp.classList.contains('lab-line__input')) return;
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        var s = inp.selectionStart;
+        inp.value = inp.value.slice(0, s) + '    ' + inp.value.slice(inp.selectionEnd);
+        inp.selectionStart = inp.selectionEnd = s + 4;
+        checkInput(inp);
+        return;
+      }
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        var i = +inp.getAttribute('data-i');
+        if (state.done[i]) {
+          var next = linesEl.querySelector('.lab-line__input');
+          if (next) next.focus();
+        }
+      }
+    });
+
+    // 允许直接粘贴整行
+    linesEl.addEventListener('paste', function (e) {
+      var inp = e.target;
+      if (!inp || !inp.classList.contains('lab-line__input')) return;
+      var text = (e.clipboardData || window.clipboardData).getData('text') || '';
+      var firstLine = text.split(/\r?\n/)[0];
+      if (!firstLine) return;
+      e.preventDefault();
+      var i = +inp.getAttribute('data-i');
+      var ind = indentOf(ex.lines[i].code);
+      var target = ex.lines[i].code.slice(ind.length);
+      var trimmed = firstLine.replace(/^\s+/, '');
+      inp.value = target.slice(0, Math.min(target.length, trimmed.length));
+      checkInput(inp);
+    });
+
+    var hintBtn = root.querySelector('[data-lab-hint]');
+    var hintBox = root.querySelector('.lab__hint');
+    var hintBody = root.querySelector('.lab__hint-body');
+    var hintCount = root.querySelector('.lab__hint-count');
+
+    function currentIndex() {
+      for (var i = 0; i < state.done.length; i++) if (!state.done[i]) return i;
+      return state.done.length - 1;
+    }
+
+    if (hintBtn) {
+      hintBtn.addEventListener('click', function () {
+        var hints = ex.hints || [];
+        if (!hints.length) return;
+        var at = Math.min(state.hintAt, hints.length - 1);
+        hintBox.hidden = false;
+        hintBody.textContent = hints[at] || '';
+        state.hintAt = Math.min(state.hintAt + 1, hints.length);
+        hintCount.textContent = '(' + at + '/' + (hints.length - 1) + ')';
+      });
+    }
+
+    var fillBtn = root.querySelector('[data-lab-fill]');
+    if (fillBtn) {
+      fillBtn.addEventListener('click', function () {
+        var i = currentIndex();
+        var li = linesEl.querySelector('.lab-line[data-i="' + i + '"]');
+        var inp = li && li.querySelector('.lab-line__input');
+        if (!inp) return;
+        var ind = indentOf(ex.lines[i].code);
+        inp.value = ex.lines[i].code.slice(ind.length);
+        checkInput(inp);
+        inp.blur();
+      });
+    }
+
+    var conBody = document.querySelector('[data-con]');
+    var conState = document.querySelector('[data-con-state]');
+    var conMs = document.querySelector('[data-con-ms]');
+    var conClear = document.querySelector('[data-con-clear]');
+    var runBtn = root.querySelector('[data-lab-run]');
+
+    function setConState(text, tone) {
+      if (conState) {
+        conState.textContent = text;
+        conState.className = 'con__state' + (tone ? ' is-' + tone : '');
+      }
+    }
+
+    function showOutput(text, err, ms) {
+      if (conMs) conMs.textContent = ms ? ms + ' ms' : '';
+      if (conBody) conBody.textContent = err ? '运行出错：' + err : (text || '（没有输出）');
+      if (err) {
+        setConState('运行出错', 'bad');
+        return;
+      }
+      var want = ex.expect || [];
+      var got = (text || '').replace(/\r/g, '').split('\n');
+      if (got.length && got[got.length - 1] === '') got.pop();
+      if (!want.length) {
+        setConState('运行完成', 'ok');
+        return;
+      }
+      var ok = got.length === want.length && got.every(function (l, i) {
+        return l.trim() === String(want[i]).trim();
+      });
+      setConState(ok ? '输出与预期一致 ✓' : '输出和预期不一致', ok ? 'good' : 'bad');
+    }
+
+    if (conClear) {
+      conClear.addEventListener('click', function () {
+        if (conBody) conBody.textContent = '还没有运行。点上面的「运行」看结果。';
+        if (conMs) conMs.textContent = '';
+        setConState('就绪', '');
+      });
+    }
+
+    if (runBtn) {
+      runBtn.addEventListener('click', function () {
+        var code = ex.lines
+          .map(function (ln, i) {
+            return ln.code;
+          })
+          .join('\n');
+        if (conBody) conBody.textContent = '正在运行…';
+        if (conMs) conMs.textContent = '';
+        setConState('运行中', '');
+        runPython(code, function (err, out, ms) {
+          showOutput(out, err, ms);
+        });
+      });
+    }
+
+    var resetBtn = root.querySelector('[data-lab-reset]');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        location.hash = '#/lab/' + book.id + '/' + ex.id;
+        navigateHard();
+      });
+    }
+
+    refreshActive();
+  }
+
+  function navigateHard() {
+    // 让路由重新渲染（复用 app.js 的 hashchange 监听）
+    var h = location.hash;
+    location.hash = '#/';
+    setTimeout(function () {
+      location.hash = h;
+    }, 0);
+  }
+
+  window.pyLab = { view: view, mount: mount };
+})();
