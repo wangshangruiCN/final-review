@@ -33,7 +33,7 @@ window.EMBED_EXAM = {
     { key: 'uart', name: 'UART', sim: 'p2', desc: 'emuart_init、uart_send1 / uart_send_string、printf 走 UART_3', design: ['p2'], written: ['w3'], text: ['t201', 't202', 't203', 't204', 't205'] },
     { key: 'systick', name: 'SysTick', sim: 'p3', desc: 'systick_init、SysTick_Handler、SecAdd1、中断里只置标志', design: ['p3'], written: ['w4'], text: ['t303'] },
     { key: 'pwm', name: 'PWM', sim: 'p4', desc: 'pwm_init / pwm_update、占空比与亮度', design: ['p4'], written: ['w5'], text: ['t301', 't302'] },
-    { key: 'flash', name: 'FLASH', sim: '', desc: '扇区擦除、写、读回校验、掉电保存', design: ['p6'], written: ['w6'] },
+    { key: 'flash', name: 'FLASH', sim: 'p6', desc: '扇区擦除、写、读回校验、掉电保存', design: ['p6'], written: ['w6'] },
     { key: 'adc', name: 'ADC', sim: 'p5', desc: 'adc_init / adc_read / adc_ave / adc_mcu_temp', design: ['p5', 'p7'], written: ['w7', 'w8'] }
   ],
 

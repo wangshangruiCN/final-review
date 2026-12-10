@@ -670,8 +670,8 @@
       '<a class="entry" href="#/design/' + esc(book.id) + '">' +
         '<span class="entry__num">模块</span>' +
         '<span class="entry__body">' +
-          '<span class="entry__title">按模块练 · 六个构件</span>' +
-          '<span class="entry__meta">GPIO / UART / SysTick / PWM / FLASH / ADC，单独练再结合考</span>' +
+          '<span class="entry__title">按构件练 · 六个构件</span>' +
+          '<span class="entry__meta">每个构件：上机仿真 / 设计题 / 模拟题，练完再结合考</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>'
@@ -819,9 +819,6 @@
       (mod.design || []).forEach(function (qid, i) {
         acts += '<a class="btn btn--sm' + (i === 0 ? ' btn--primary' : '') + '" href="' + projHref(book, qid) + '">设计题 ' + esc(qid) + ' →</a>';
       });
-      if ((mod.text || []).length) {
-        acts += '<a class="btn btn--sm" href="#/textbook/' + esc(book.id) + '">教材问答 ' + mod.text.length + '</a>';
-      }
       (mod.written || []).forEach(function (wid) {
         var w = ((window.EMBED_EXAM || {}).written || []).filter(function (x) { return x.id === wid; })[0] || {};
         var t = w.type === 'single' ? 'single' : 'short';
@@ -837,19 +834,19 @@
       );
     }).join('');
     return {
-      title: '按模块练 · ' + book.title,
+      title: '按构件练 · ' + book.title,
       trail: [
         { label: '书架', href: '#/' },
         { label: book.title, href: '#/book/' + book.id },
-        { label: '按模块练' }
+        { label: '按构件练' }
       ],
       meta: (d.modules || []).length + ' 个构件',
       html:
         '<section class="page">' +
           '<header class="doc-head">' +
             '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 工程设计的考点</div>' +
-            '<h1 class="doc-head__title">按模块练</h1>' +
-            '<p class="doc-head__lede">老师划的范围就是这六个构件：先每个模块单独练（仿真 + 设计题 + 模拟笔试题），再回到「真題」页做两道 50 分的结合题。</p>' +
+            '<h1 class="doc-head__title">按构件练</h1>' +
+            '<p class="doc-head__lede">六个构件一页到底：每个构件给「上机仿真 / 设计题 / 模拟题」三个入口，练完再回到「真題」页做两道 50 分的结合题。</p>' +
           '</header>' +
           '<div class="dsg-grid">' + cards + '</div>' +
           '<h2 class="exsec__t">结合考</h2>' +
@@ -966,7 +963,6 @@
         (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
         (mockEntry(book) ? '<div class="chapter">' + mockEntry(book) + '</div>' : '') +
         (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '') +
-        (simIndexEntry(book) ? '<div class="chapter">' + simIndexEntry(book) + '</div>' : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
         '<span class="entry__num">整套</span>' +
