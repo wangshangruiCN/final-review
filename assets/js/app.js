@@ -647,6 +647,22 @@
     );
   }
 
+  function mockEntry(book) {
+    var d = exData();
+    if (book.id !== 'embedded' || !d) return '';
+    var n = (d.written || []).length;
+    return (
+      '<a class="entry" href="#/practice/' + esc(book.id) + '/all/mock">' +
+        '<span class="entry__num">模拟</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">模拟笔试卷 · ' + n + ' 题</span>' +
+          '<span class="entry__meta">自编 · 点进去直接逐题作答，答完看解析</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
   function designEntry(book) {
     var d = exData();
     if (book.id !== 'embedded' || !d) return '';
@@ -708,33 +724,23 @@
       );
     }).join('');
 
-    var byMod = {};
-    (d.mockDesign || []).forEach(function (m) { (byMod[m.mod] = byMod[m.mod] || []).push(m); });
-    var mock = (d.modules || []).map(function (mod) {
-      var items = byMod[mod.key] || [];
-      if (!items.length) return '';
-      return (
-        '<div class="exmod">' +
-          '<div class="exmod__name">' + esc(mod.name) + '</div>' +
-          items.map(function (m) {
-            return '<a class="entry entry--sm" href="' + projHref(book, m.id) + '">' +
-              '<span class="entry__num">模拟</span>' +
-              '<span class="entry__body"><span class="entry__title">' + esc(m.title) + '</span>' +
-              '<span class="entry__meta">模拟·自编 · 可上机仿真</span></span>' +
-              '<span class="entry__arrow" aria-hidden="true">→</span></a>';
-          }).join('') +
-        '</div>'
-      );
-    }).join('');
-
-    var written = (d.written || []).map(function (w) {
-      var t = w.type === 'single' ? 'single' : 'short';
-      return '<a class="entry entry--sm" href="' + typeHref(book, w.id, t) + '">' +
-        '<span class="entry__num">' + (w.type === 'single' ? '单选' : '简答') + '</span>' +
-        '<span class="entry__body"><span class="entry__title">' + rich(w.q) + '</span>' +
-        '<span class="entry__meta">模拟·自编 · 点进去作答，答完看解析</span></span>' +
-        '<span class="entry__arrow" aria-hidden="true">→</span></a>';
-    }).join('');
+    var mockEntryHTML =
+      '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/mock">' +
+        '<span class="entry__num">模拟</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">模拟笔试卷 · ' + (d.written || []).length + ' 题</span>' +
+          '<span class="entry__meta">按大纲六个构件出（单选 5 + 简答 3）· 点进去直接逐题作答</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>' +
+      '<a class="entry" href="#/design/' + esc(book.id) + '">' +
+        '<span class="entry__num">模拟</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">模拟工程设计 · ' + (d.mockDesign || []).length + ' 题</span>' +
+          '<span class="entry__meta">按六个构件分开练，每道都能上机仿真</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>';
 
     return {
       title: '真題与模拟 · ' + book.title,
@@ -754,10 +760,8 @@
           '</header>' +
           '<h2 class="exsec__t">真题 · 学习通原卷</h2>' +
           '<div class="chapter">' + real + '</div>' +
-          '<h2 class="exsec__t">模拟 · 笔试（自编，按大纲六个构件出）</h2>' +
-          '<div class="wqs">' + written + '</div>' +
-          '<h2 class="exsec__t">模拟 · 工程设计（自编，可上机仿真）</h2>' +
-          mock +
+          '<h2 class="exsec__t">模拟（自编）</h2>' +
+          '<div class="chapter">' + mockEntryHTML + '</div>' +
         '</section>'
     };
   }
@@ -960,8 +964,8 @@
             '</div>'
           : '') +
         (exEntry(book) ? '<div class="chapter">' + exEntry(book) + '</div>' : '') +
+        (mockEntry(book) ? '<div class="chapter">' + mockEntry(book) + '</div>' : '') +
         (designEntry(book) ? '<div class="chapter">' + designEntry(book) + '</div>' : '') +
-        (textbookEntry(book) ? '<div class="chapter">' + textbookEntry(book) + '</div>' : '') +
         (simIndexEntry(book) ? '<div class="chapter">' + simIndexEntry(book) + '</div>' : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
@@ -981,7 +985,7 @@
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' : '') +
-            (selfN ? '<a class="entry" href="#/practice/' + esc(book.id) + '/drill">' +
+            (selfN && book.id !== 'embedded' ? '<a class="entry" href="#/practice/' + esc(book.id) + '/drill">' +
             '<span class="entry__num">自编</span>' +
             '<span class="entry__body">' +
             '<span class="entry__title">自编练习</span>' +
@@ -991,7 +995,7 @@
             '</a>' : '')
           : '') +
         '</div>' +
-        (keyCount
+        (keyCount && book.id !== 'embedded'
           ? '<div class="chapter">' +
             '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/' + (calcCount ? 'calc' : (designOnly ? 'project' : 'design')) + '">' +
             '<span class="entry__num">重点</span>' +
@@ -1169,6 +1173,14 @@
       if (!ch) return bookView(book.id);
       list = chapterQuestions(ch);
       crumb = ch.title;
+    }
+
+    if (type === 'mock') {
+      var mockIds = {};
+      ((exData() || {}).written || []).forEach(function (w) { mockIds[w.id] = 1; });
+      list = allQuestions(book).filter(function (q) { return mockIds[q.id]; });
+      crumb = '模拟笔试卷';
+      type = null;
     }
 
     if (type && TYPE_SHORT[type]) {
