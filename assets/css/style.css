@@ -5528,3 +5528,10 @@ html.mcu-fs, html.mcu-fs body { overflow: hidden; }
 
 .uart__tab { position: relative; z-index: 1; color: #2a4a67; opacity: 1; }
 .uart__tab.is-on { background: #24405c; border-color: #24405c; color: #fff; font-weight: 600; }
+
+.uart__fixed {
+  display: inline-block; min-width: 52px; text-align: center;
+  font: 11.5px "Microsoft YaHei", var(--sans); color: #12365c;
+  background: #eef2f6; border: 1px solid #c2ccd6; border-radius: 2px;
+  padding: 2px 6px;
+}

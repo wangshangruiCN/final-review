@@ -142,11 +142,7 @@
       '<div class="uart__pane' + (i === 0 ? ' is-on' : '') + '" data-pane="' + i + '">' +
         '<div class="uart__row">' +
           '<label class="uart__lab">串口</label>' +
-          '<select class="uart__sel" data-port>' +
-            (i === 0
-              ? '<option>COM3</option><option>COM4</option>'
-              : '<option>COM5</option><option>COM6</option>') +
-          '</select>' +
+          '<span class="uart__fixed" data-port>' + (i === 0 ? 'COM3' : 'COM4') + '</span>' +
           '<label class="uart__lab">波特率</label>' +
           '<select class="uart__sel" data-baud><option>9600</option><option selected>115200</option></select>' +
           '<button class="uart__open" type="button" data-open>打开串口</button>' +
@@ -409,7 +405,7 @@
         p.open.textContent = p.isOpen ? '关闭串口' : '打开串口';
         p.open.classList.toggle('is-on', p.isOpen);
         p.rx.textContent += p.isOpen
-          ? '[' + p.port.value + '] 已打开，' + p.baud.value + ' 8N1\n'
+          ? '[' + p.port.textContent + '] 已打开，' + p.baud.value + ' 8N1\n'
           : '串口已关闭\n';
         p.rx.scrollTop = p.rx.scrollHeight;
       });
