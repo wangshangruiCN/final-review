@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1300px;height:1250px;border:0}</style>
+<pre id="o" style="position:fixed;left:0;top:0;background:#fff;z-index:9;margin:0;padding:4px;font:12px monospace">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p2"></iframe>
+<script>
+var f=document.getElementById('f'), o=document.getElementById('o');
+var log=[];
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d) return;
+  var btn=d.querySelector('[data-sim-run]');
+  if(!btn) return;
+  clearInterval(t);
+  btn.click();
+  var n=0;
+  var t2=setInterval(function(){
+    n++;
+    var st=d.querySelector('[data-sim-status]');
+    var led=d.querySelector('[data-led="red"]');
+    var w=d.defaultView; var host=d.querySelector('[data-sim-host]');
+    log.push(n+': st='+d.querySelector('[data-sim-status]').textContent.slice(0,60)+' | termLen='+d.querySelector('[data-sim-term]').textContent.length);
+    o.textContent = log.join('   ');
+    if(n>9) clearInterval(t2);
+  }, 350);
+}, 500);
+</script>

@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p1" style="width:1200px;height:900px;border:0"></iframe>
+<script>
+var errs=[];
+var f=document.getElementById('f');
+f.onload=function(){
+  var w=f.contentWindow;
+  w.addEventListener('error', function(e){ errs.push('ERR '+e.message+' @'+e.filename+':'+e.lineno); });
+  setTimeout(function(){
+    var d=f.contentDocument;
+    var host=d.querySelector('[data-sim-host]');
+    var sim=d.querySelector('.sim');
+    document.getElementById('o').textContent=[
+      'McuSim='+!!w.McuSim,
+      'create='+(w.McuSim&&typeof w.McuSim.create),
+      'UI='+(w.McuSimUI&&typeof w.McuSimUI.mount),
+      'embedSim='+JSON.stringify(Object.keys(w.EMBED_SIM||{})),
+      'host='+!!host,
+      'hostHTML='+(host?host.innerHTML.length:0),
+      'sim='+!!sim,
+      'errs='+errs.join(' | ')
+    ].join('\n');
+  }, 1200);
+};
+</script>

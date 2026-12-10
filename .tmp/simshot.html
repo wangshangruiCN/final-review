@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1360px;height:1000px;border:0;display:block}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/p5"></iframe>
+<script>
+var f=document.getElementById('f');
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d) return;
+  var r=d.querySelector('.sim-board__trange');
+  var btn=d.querySelector('[data-sim-run]');
+  if(!r||!btn) return;
+  clearInterval(t);
+  r.value=62; r.dispatchEvent(new Event('input',{bubbles:true}));
+  setTimeout(function(){ btn.click(); }, 200);
+}, 400);
+</script>

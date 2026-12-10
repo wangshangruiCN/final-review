@@ -420,6 +420,76 @@
     };
   }
 
+
+
+  function simIndexView() {
+    var book = getBook('embedded');
+    var all = window.EMBED_SIM || {};
+    var ids = Object.keys(all);
+    if (!ids.length) return shelfView();
+    currentBookId = book.id;
+
+    var rows = ids.map(function (id, i) {
+      var cfg = all[id];
+      return (
+        '<a class="entry" href="#/sim/' + esc(id) + '">' +
+          '<span class="entry__num">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
+          '<span class="entry__body">' +
+            '<span class="entry__title">' + esc(cfg.title) + '</span>' +
+            '<span class="entry__meta">' + esc(String(cfg.subtitle || '').replace(/<[^>]+>/g, '')) + '</span>' +
+          '</span>' +
+          '<span class="entry__arrow" aria-hidden="true">→</span>' +
+        '</a>'
+      );
+    }).join('');
+
+    return {
+      title: '仿真实验 · 微控制器嵌入式系统',
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '仿真实验' }
+      ],
+      meta: ids.length + ' 个实验',
+      html:
+        '<section class="page">' +
+          '<header class="doc-head">' +
+            '<div class="doc-head__eyebrow">' + esc(book.code + ' · ' + book.term) + '</div>' +
+            '<h1 class="doc-head__title">仿真实验</h1>' +
+            '<p class="doc-head__lede">左边编辑器、右边板子和串口：改代码、点运行，灯和终端立刻有反应。' +
+            '和考试一样只调构件函数，不碰寄存器。</p>' +
+          '</header>' +
+          '<div class="entries">' + rows + '</div>' +
+        '</section>'
+    };
+  }
+
+  function simView(qid) {
+    var book = getBook('embedded');
+    var cfg = (window.EMBED_SIM || {})[qid];
+    if (!book || !cfg || !window.McuSimUI) return shelfView();
+    currentBookId = book.id;
+    var q = null;
+    allQuestions(book).forEach(function (x) { if (x.id === qid) q = x; });
+
+    return {
+      title: '仿真 · ' + (cfg.title || '嵌入式'),
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '仿真实验' }
+      ],
+      meta: '仿真 · AHL-MCU6',
+      html: '<section class="page page--sim"><div data-sim-host></div></section>',
+      mount: function () {
+        var host = document.querySelector('[data-sim-host]');
+        if (!host) return;
+        window.McuSimUI.mount(host, cfg);
+        if (q) document.title = cfg.title + ' · 仿真';
+      }
+    };
+  }
+
   function secRows(book, ch) {
     return '<div class="secrows">' + ch.sections.map(function (sec) {
       var bits = [];
@@ -509,6 +579,22 @@
     };
   }
 
+  function simIndexEntry(book) {
+    if (book.id !== 'embedded' || !window.EMBED_SIM) return '';
+    var n = Object.keys(window.EMBED_SIM).length;
+    if (!n) return '';
+    return (
+      '<a class="entry entry--key" href="#/sim">' +
+        '<span class="entry__num">仿真</span>' +
+        '<span class="entry__body">' +
+          '<span class="entry__title">仿真实验</span>' +
+          '<span class="entry__meta">' + n + ' 个实验 · 编辑器 + 开发板 + 串口，改完就能跑</span>' +
+        '</span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
   function bookView(bookId) {
     var book = getBook(bookId) || BOOKS[0];
     if (!book) return shelfView();
@@ -520,7 +606,9 @@
     var designCount = allQuestions(book).filter(function (q) {
       return q.type === 'design';
     }).length;
-    var keyCount = calcCount + designCount;
+    var projectCount = allQuestions(book).filter(function (q) { return q.type === 'project'; }).length;
+    var designOnly = projectCount > 0;
+    var keyCount = calcCount + designCount + projectCount;
     var hasSplits = allQuestions(book).some(function (q) {
       return q.source === 'exam' || q.source === 'self';
     });
@@ -535,7 +623,7 @@
 
     var rows = (book.chapters || []).filter(function (ch) {
       return (ch.questions || []).length > 0;
-    }).map(function (ch, i) {
+    }).map(function (ch) {
       var href = '#/practice/' + book.id + '/' + ch.id;
       var n = (ch.questions || []).length;
       var pid = 'acc-' + book.id + '-' + ch.id;
@@ -543,7 +631,7 @@
         '<div class="acc">' +
         '<button class="entry acc__head" type="button" data-acc="' + pid + '"' +
         ' aria-expanded="false" aria-controls="' + pid + '">' +
-        '<span class="entry__num">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
+        '<span class="entry__num">' + ('0' + (ch.no || 0)).slice(-2) + '</span>' +
         '<span class="entry__body">' +
         '<span class="entry__title">' + esc(ch.title) + '</span>' +
         '<span class="entry__meta">' + n + ' 题 · 点开选题型</span>' +
@@ -602,6 +690,7 @@
             '</a>' +
             '</div>'
           : '') +
+        (simIndexEntry(book) ? '<div class="chapter">' + simIndexEntry(book) + '</div>' : '') +
         '<div class="chapter">' +
         '<a class="entry" href="#/practice/' + esc(book.id) + '/all">' +
         '<span class="entry__num">整套</span>' +
@@ -632,25 +721,12 @@
         '</div>' +
         (keyCount
           ? '<div class="chapter">' +
-            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/' + (calcCount ? 'calc' : 'design') + '">' +
+            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/' + (calcCount ? 'calc' : (designOnly ? 'project' : 'design')) + '">' +
             '<span class="entry__num">重点</span>' +
             '<span class="entry__body">' +
-            '<span class="entry__title">' + (calcCount ? '计算分析题' : '分析题') + '</span>' +
-            '<span class="entry__meta">' + keyCount + ' 题 · 分步解答，考试里分值最高的一块</span>' +
-            '</span>' +
-            '<span class="entry__arrow" aria-hidden="true">→</span>' +
-            '</a>' +
-            '</div>'
-          : '') +
-        (allQuestions(book).filter(function (q) { return q.type === 'project'; }).length
-          ? '<div class="chapter">' +
-            '<a class="entry entry--key" href="#/practice/' + esc(book.id) + '/all/project">' +
-            '<span class="entry__num">工程</span>' +
-            '<span class="entry__body">' +
-            '<span class="entry__title">工程题 · 补全工程</span>' +
-            '<span class="entry__meta">' +
-              allQuestions(book).filter(function (q) { return q.type === 'project'; }).length +
-              ' 道 · 在真实工程里照着步骤补代码，编译下载验证</span>' +
+            '<span class="entry__title">' + (calcCount ? '计算分析题' : (designOnly ? '工程设计题' : '分析题')) + '</span>' +
+            '<span class="entry__meta">' + keyCount + (designOnly ? ' 道' : ' 题') + ' · ' +
+              (designOnly ? '给场景写代码/补工程，带分步讲解与验收' : '分步解答，考试里分值最高的一块') + '</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +
@@ -1136,6 +1212,23 @@
     paint(true);
   }
 
+
+  // 工程题/设计题：有仿真配置就给一个入口
+  function simCTA(q) {
+    var cfg = (window.EMBED_SIM || {})[q.id];
+    if (!cfg || (q.type !== 'project' && q.type !== 'design')) return '';
+    return (
+      '<a class="sim-cta" href="#/sim/' + esc(q.id) + '">' +
+        '<span class="sim-cta__icon" aria-hidden="true">▶</span>' +
+        '<span class="sim-cta__body">' +
+          '<span class="sim-cta__title">在仿真里试一次：' + esc(cfg.title) + '</span>' +
+          '<span class="sim-cta__meta">板子 + 串口 + 编译器都在一个页面里，改完点运行就能看效果</span>' +
+        '</span>' +
+        '<span class="sim-cta__arrow" aria-hidden="true">→</span>' +
+      '</a>'
+    );
+  }
+
   function paperHTML(q, ans, i, total, book) {
     var sample = book && book.sample;
     var pct = Math.round(((i + 1) / total) * 100);
@@ -1153,6 +1246,7 @@
         '<h2 class="q__stem">' + rich(q.stem) + '</h2>' +
         figureHTML(q) +
         (q.given ? '<p class="q__given">' + rich(q.given) + '</p>' : '') +
+        simCTA(q) +
         calcHTML(q, ans);
       mainLabel = !ans.shown
         ? q.type === 'fill'
@@ -1874,6 +1968,18 @@
       re: /^#?\/?$/,
       fn: function () {
         return shelfView();
+      }
+    },
+    {
+      re: /^#\/sim$/,
+      fn: function () {
+        return simIndexView();
+      }
+    },
+    {
+      re: /^#\/sim\/([^/?#]+)$/,
+      fn: function (m) {
+        return simView(decodeURIComponent(m[1]));
       }
     },
     {
