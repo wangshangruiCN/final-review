@@ -182,10 +182,10 @@
     );
   }
 
-  function view(book, exId) {
+  function view(book, exId, chArg) {
     var pg = programById(exId);
     if (pg) return programPage(book, pg);
-    if (exId === 'progs') return progsIndex(book);
+    if (exId === 'progs') return progsIndex(book, chArg);
     if (!exId) return labIndex(book);
 
     var ex = exerciseById(exId);
@@ -259,7 +259,7 @@
 
   /* ---------- 交互 ---------- */
 
-  function mount(book, exId) {
+  function mount(book, exId, chArg) {
     var pg = programById(exId);
     if (pg) return programMount(book, pg);
 
@@ -487,8 +487,18 @@
   }
 
   /* ---------- 练习台首页（跟练 + 程序题） ---------- */
-  function progsIndex(book) {
-    var progs = (window.PY_LAB && window.PY_LAB.programs) || [];
+  // 兼容 expect / starter 写成字符串或数组两种数据形态
+  function toLines(v) {
+    if (Array.isArray(v)) return v;
+    if (v == null) return [];
+    return String(v).split('\n');
+  }
+
+  function progsIndex(book, chArg) {
+    var chNo = +chArg || 0;
+    var all = (window.PY_LAB && window.PY_LAB.programs) || [];
+    var progs = chNo ? all.filter(function (p) { return +p.ch === chNo; }) : all;
+    var isFinal = chNo === 4;
     var rows = progs.map(function (p) {
       return '<a class="entry" href="#/lab/' + esc(book.id) + '/' + esc(p.id) + '">' +
         '<span class="entry__num">程序</span>' +
@@ -503,11 +513,11 @@
     return (
       '<section class="page lab-page">' +
       '<header class="head">' +
-      '<p class="eyebrow">程序设计题 · Python</p>' +
-      '<h1 class="display">程序设计题</h1>' +
+      '<p class="eyebrow">' + (chNo ? '第 ' + chNo + ' 章 · ' + (isFinal ? '综合题' : '程序设计题') : '程序设计题') + ' · Python</p>' +
+      '<h1 class="display">' + (chNo ? (isFinal ? '综合题' : '第 ' + chNo + ' 章 · 程序设计题') : '程序设计题') + '</h1>' +
       '<p class="lede">给要求和期望输出，<b>你自己写</b>；点「运行」后浏览器里直接执行，并和期望输出逐字比对。卡住可以点「提示」，实在不行再看「参考实现」。</p>' +
       '</header>' +
-      '<div class="group"><p class="group__label">共 ' + progs.length + ' 题</p>' +
+      '<div class="group"><p class="group__label">共 ' + progs.length + ' 题' + (chNo ? ' · 本章' : '') + '</p>' +
       '<div class="entries">' + (rows || '<p class="topic__empty">还没有程序题。</p>') + '</div></div>' +
       '</section>'
     );
@@ -569,7 +579,7 @@
       })
       .join('');
 
-    var expect = (pg.expect || []).join('\n');
+    var expect = toLines(pg.expect).join('\n');
 
     return (
       '<section class="page lab-page">' +
@@ -637,7 +647,7 @@
         return false;
       }
       conBody.textContent = out || '（没有输出）';
-      var want = (pg.expect || []).join('\n').trim();
+      var want = toLines(pg.expect).join('\n').trim();
       var got = String(out || '').trim();
       var ok = got === want;
       setState(ok ? '输出与预期一致 ✓' : '输出和预期不一致，再对一下', ok ? 'good' : 'bad');

@@ -141,7 +141,7 @@
   var TYPE_KEY = { calc: true, design: true };
 
   /* 章节下面的题型入口：只列实际存在的题型 */
-  function typeChips(baseHref, list) {
+  function typeChips(baseHref, list, extra) {
     var counts = {};
     list.forEach(function (q) {
       counts[q.type] = (counts[q.type] || 0) + 1;
@@ -155,7 +155,20 @@
         ' <span>' + counts[t] + '</span></a>'
       );
     }).join('');
+    if (extra) html += extra;
     return html ? '<div class="chips">' + html + '</div>' : '';
+  }
+
+  function progChipHTML(book, ch) {
+    if (!book.lab || !window.PY_LAB) return '';
+    var no = +ch.no;
+    var n = (window.PY_LAB.programs || []).filter(function (p) {
+      return +p.ch === no;
+    }).length;
+    if (!n) return '';
+    var label = no === 4 ? '综合题' : '程序设计';
+    return '<a class="chip-link chip-link--key" href="#/lab/' + esc(book.id) + '/progs/' + no + '">' +
+      label + ' <span>' + n + '</span></a>';
   }
 
   /* ---------- 工具 ---------- */
@@ -377,7 +390,7 @@
   }
 
   /* ---------- 科目书页 ---------- */
-  function labView(bookId, exId) {
+  function labView(bookId, exId, chArg) {
     var book = getBook(bookId);
     if (!book) return shelfView();
     if (!window.pyLab || !book.lab) return bookView(book.id);
@@ -389,9 +402,9 @@
         { label: '代码练习台' }
       ],
       meta: exId === 'progs' ? '程序设计题' : (/^pg/.test(exId || '') ? '程序题' : '跟着打'),
-      html: window.pyLab.view(book, exId),
+      html: window.pyLab.view(book, exId, chArg),
       mount: function () {
-        window.pyLab.mount(book, exId);
+        window.pyLab.mount(book, exId, chArg);
       }
     };
   }
@@ -438,7 +451,7 @@
         '<span class="entry__arrow acc__sign" aria-hidden="true">+</span>' +
         '</button>' +
         '<div class="acc__panel" id="' + pid + '" hidden>' +
-        typeChips(href, ch.questions || []) +
+        typeChips(href, ch.questions || [], progChipHTML(book, ch)) +
         '</div>' +
         '</div>'
       );
@@ -1746,9 +1759,9 @@
       }
     },
     {
-      re: /^#\/lab\/([^/?#]+)(?:\/([^/?#]+))?$/,
+      re: /^#\/lab\/([^/?#]+)(?:\/([^/?#]+))?(?:\/(\d+))?$/,
       fn: function (m) {
-        return labView(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '');
+        return labView(decodeURIComponent(m[1]), m[2] ? decodeURIComponent(m[2]) : '', m[3]);
       }
     },
     {

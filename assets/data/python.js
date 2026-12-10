@@ -187,6 +187,7 @@ window.PY_LAB = {
 window.PY_LAB.programs = [
   {
     id: 'pg1',
+    ch: 2,
     level: '程序题',
     title: '统计日志里各级别的条数',
     goal: '给定日志列表 lines，统计 INFO / WARNING / ERROR 各出现多少次，按 "INFO:3 WARNING:1 ERROR:2" 的格式输出（级别顺序固定）。',
@@ -201,6 +202,7 @@ window.PY_LAB.programs = [
   },
   {
     id: 'pg2',
+    ch: 3,
     level: '程序题',
     title: '找出占用率最高的磁盘分区',
     goal: '给定分区使用率列表 disks（每组是 "分区名, 百分比" 的字符串），找出百分比最高的分区，输出 "sda2 91.5%"（百分比保留一位小数）。',
@@ -215,6 +217,7 @@ window.PY_LAB.programs = [
   },
   {
     id: 'pg3',
+    ch: 3,
     level: '程序题',
     title: '写一个监控报告函数',
     goal: '写函数 build_report(cpu, mem, disk)，返回形如 "CPU:90% MEM:72% DISK:55%" 的字符串；再调用它打印一行结果（cpu=90, mem=72, disk=55）。',
@@ -229,6 +232,7 @@ window.PY_LAB.programs = [
   },
   {
     id: 'pg4',
+    ch: 3,
     level: '程序题',
     title: '安全转整数（异常处理）',
     goal: '写函数 safe_int(s)：能转成整数就返回整数，转不了返回 0。对 ["12", "abc", " 7 ", "3.9"] 逐个调用并输出结果，每行一个。',
