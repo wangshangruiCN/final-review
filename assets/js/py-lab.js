@@ -214,6 +214,11 @@
       '<div class="lab-picker" role="list">' + picker + '</div>' +
 
       '<div class="lab" data-lab="' + esc(ex.id) + '">' +
+      '<div class="lab__head">' +
+      '<span class="lab__file">main.py</span>' +
+      '<span class="lab__mode">跟着打</span>' +
+      '<span class="lab__prog" data-lab-prog>0 / ' + ex.lines.length + '</span>' +
+      '</div>' +
       '<ol class="lab__lines">' + lines + '</ol>' +
       '<div class="lab__hint" hidden><span class="lab__hint-label">提示</span><span class="lab__hint-body"></span></div>' +
       '<div class="lab__bar">' +
@@ -227,8 +232,8 @@
       '<section class="lab-console">' +
       '<div class="con">' +
       '<div class="con__bar">' +
-      '<span class="con__dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
-      '<span class="con__name">输出窗口</span>' +
+      '<span class="con__prompt" aria-hidden="true">&gt;_</span>' +
+      '<span class="con__name">输出</span>' +
       '<span class="con__tag">stdout</span>' +
       '<button class="con__clear" type="button" data-con-clear>清空</button>' +
       '</div>' +
@@ -296,6 +301,7 @@
           '<code class="lab-line__done">' + hl(body) + '</code>';
       }
       li.querySelector('.lab-line__tick').textContent = '✓';
+      updateProg();
       var note = li.querySelector('.lab-line__note');
       if (note) note.hidden = false;
       li.classList.add('is-flash');
@@ -303,6 +309,14 @@
         li.classList.remove('is-flash');
       }, 420);
       refreshActive();
+    }
+
+    function updateProg() {
+      var el = document.querySelector('[data-lab-prog]');
+      if (!el) return;
+      var done = state.done.filter(Boolean).length;
+      el.textContent = done + ' / ' + state.done.length;
+      el.className = 'lab__prog' + (done === state.done.length ? ' is-done' : '');
     }
 
     function checkInput(inp) {

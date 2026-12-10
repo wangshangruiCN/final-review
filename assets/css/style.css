@@ -4381,3 +4381,161 @@ body.is-locked { overflow: hidden; }
 .con__body { min-height: 88px; padding: 12px 16px 14px; }
 .con__status { background: #101821; border-top: 1px solid rgba(255, 255, 255, 0.09); }
 @media (max-width: 720px) { .con__body { min-height: 72px; } }
+
+/* ============ 练习台：浅色「编辑器 + 输出窗口」 ============ */
+
+/* 练习区：像编辑器 */
+.lab {
+  border: 1px solid rgba(20, 34, 48, 0.1);
+  border-radius: 12px;
+  background: #fff;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -34px rgba(20, 34, 48, 0.45);
+}
+.lab__head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #f6f9fc;
+  border-bottom: 1px solid rgba(20, 34, 48, 0.08);
+}
+.lab__file {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.lab__mode {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  background: rgba(47, 106, 158, 0.08);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.lab__prog {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--ink-4);
+  font-variant-numeric: tabular-nums;
+}
+.lab__prog.is-done { color: #237a4d; }
+
+.lab__lines { margin: 0; padding: 6px 0; }
+.lab-line {
+  grid-template-columns: 40px minmax(0, 1fr) 18px;
+  padding: 3px 14px 3px 0;
+  border-top: 0;
+  min-height: 30px;
+}
+.lab-line__no {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: #a8b6c4;
+  border-right: 1px solid rgba(20, 34, 48, 0.07);
+  padding-right: 10px;
+  text-align: right;
+}
+.lab-line.is-active { background: #f4f9fd; }
+.lab-line.is-active .lab-line__no { color: var(--accent); }
+.lab-line.is-done { background: transparent; }
+.lab-line.is-done .lab-line__no { color: #b9c6d2; }
+.lab-line__code { font-size: 13.5px; line-height: 1.9; }
+.lab-line__input {
+  border-bottom: 0;
+  font-size: 13.5px;
+  line-height: 1.9;
+  caret-color: var(--accent);
+  background: transparent;
+}
+.lab-line__input::placeholder { color: #c2cedb; font-style: normal; }
+.lab-line__input:focus { border-bottom: 0; }
+.lab-line__note {
+  border-left: 2px solid rgba(47, 106, 158, 0.28);
+  color: var(--ink-3);
+  font-family: var(--sans);
+}
+
+/* 输出窗口：浅色终端，不再用编辑器那套外壳 */
+.con {
+  border: 1px solid rgba(20, 34, 48, 0.1);
+  border-radius: 12px;
+  background: #fbfcfe;
+  overflow: hidden;
+  box-shadow: 0 18px 40px -34px rgba(20, 34, 48, 0.4);
+}
+.con__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 14px;
+  background: #f2f6fa;
+  border-bottom: 1px solid rgba(20, 34, 48, 0.08);
+}
+.con__dots { display: none; }
+.con__prompt {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.02em;
+}
+.con__name { font-size: 12.5px; color: var(--ink); }
+.con__tag {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--ink-4);
+  border: 1px solid rgba(20, 34, 48, 0.12);
+  border-radius: 999px;
+  padding: 1px 7px;
+}
+.con__clear {
+  margin-left: auto;
+  border: 1px solid rgba(20, 34, 48, 0.12);
+  background: #fff;
+  color: var(--ink-3);
+  font: inherit;
+  font-size: 11.5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.con__clear:hover { border-color: rgba(20, 34, 48, 0.24); color: var(--ink); }
+.con__body {
+  margin: 0;
+  padding: 12px 16px 14px;
+  min-height: 92px;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1.85;
+  color: #1d2b38;
+  background: transparent;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.con__status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 10px;
+  border-top: 1px solid rgba(20, 34, 48, 0.07);
+  background: #fff;
+}
+.con__state { font-size: 12px; color: var(--ink-3); }
+.con__state.is-good { color: #237a4d; }
+.con__state.is-bad { color: #b3261e; }
+.con__ms {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--ink-4);
+}
+
+@media (max-width: 720px) {
+  .lab-line { padding-right: 10px; }
+  .lab-line__code { font-size: 12.8px; }
+  .lab-line__input { font-size: 12.8px; }
+  .con__body { font-size: 12.4px; min-height: 76px; }
+}
