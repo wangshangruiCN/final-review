@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<script>
+var routes = [
+  '#/', '#/book/control', '#/book/liquid', '#/book/eda', '#/book/python', '#/book/embedded',
+  '#/practice/control/all', '#/practice/liquid/all', '#/practice/eda/all', '#/practice/python/all',
+  '#/practice/control/ch3', '#/practice/liquid/c2', '#/practice/eda/ch2',
+  '#/practice/control/all/calc', '#/practice/liquid/all/calc', '#/practice/eda/all/calc',
+  '#/notes/control/3', '#/notes/liquid/2', '#/notes/eda/1', '#/notes/python/1',
+  '#/formulas/liquid', '#/formulas/eda', '#/wrong/control', '#/wrong/embedded',
+  '#/sim', '#/sim/p1', '#/sim/p7', '#/exam/embedded', '#/design/embedded',
+  '#/lab/python', '#/lab/python/progs', '#/lab/python/pg1', '#/section/python/1.5'
+];
+var f = document.createElement('iframe');
+f.style.cssText='width:1200px;height:900px;position:absolute;left:-9999px';
+document.body.appendChild(f);
+var i = 0, rows = [];
+function next(){
+  if (i >= routes.length) {
+    document.getElementById('o').textContent = rows.join('\n');
+    return;
+  }
+  var r = routes[i++];
+  f.src = 'http://127.0.0.1:4321/?v=' + Date.now() + r;
+  setTimeout(function(){
+    var d=null,w=null;
+    try { d=f.contentDocument; w=f.contentWindow; } catch(e){}
+    if (!d) { rows.push(r + ' :: IFRAME-BLOCKED'); return next(); }
+    var de=d.documentElement;
+    var widest=0, tag='';
+    d.querySelectorAll('.page *').forEach(function(el){
+      var b=el.getBoundingClientRect();
+      if (b.right>widest){widest=b.right; tag=el.className||el.tagName;}
+    });
+    rows.push(r + ' :: scrollW=' + de.scrollWidth + ' widest=' + Math.round(widest) + ' (' + String(tag).slice(0,40) + ') len=' + (d.body.innerText||'').length);
+    next();
+  }, 900);
+}
+next();
+</script>

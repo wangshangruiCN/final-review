@@ -4,6 +4,8 @@
 window.PYTHON_BOOK = {
   
   textbook: 'Python自动化运维快速入门（第2版）',id: 'python',
+  source: '《Python自动化运维快速入门（第2版）》第 1、2 章 + 学习通资料（课件、作业、期中测试）',
+  exam: '开卷：范围是教材第 1、2 章。选择题、填空题、判断题、简答题都会考，另有编程题（读代码、写小段程序、查语法）。',
   title: 'Python程序设计',
   code: 'B0905xxx',
   term: '2026 秋',
@@ -11,7 +13,7 @@ window.PYTHON_BOOK = {
   lab: true,
   chapters: [],
   notes: [],
-  notice: '开卷考试，老师划的范围是教材第 1、2 章；第 3、4 章标了「拓展」，时间紧可以先跳过。先把「代码知识」读熟，再做第 1、2 章的程序设计题。'
+  notice: '先把「代码知识」读熟，再做第 1、2 章的程序设计题；第 3、4 章标了「拓展」，时间紧可以先跳过。'
 };
 
 window.SUBJECTS = window.SUBJECTS || [];

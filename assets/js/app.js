@@ -987,12 +987,13 @@
           ? '<p class="lede">共 ' + total + ' 道题，分 ' + (book.chapters || []).length + ' 个章节。' +
             '作答后展开答案与解析。</p>'
           : '<p class="lede">' + esc(book.desc || '先跟练，再自由写。') + '</p>') +
+        (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
         (book.sample
           ? '<p class="notice">当前题库是按教学大纲和教案排的样题，只用来说明版式与公式，还没有和资料里的原题逐条核对。资料到手后逐章替换。</p>'
           : '') +
         (book.noticeText ? '<p class="notice">' + esc(book.noticeText) + '</p>' : '') +
-        (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
         (book.notice ? '<p class="notice">' + rich(book.notice) + '</p>' : '') +
+        (book.exam ? '<p class="examline"><span>考试</span>' + esc(book.exam) + '</p>' : '') +
         '</header>' +
         '<div class="entries">' +
         (book.lab
