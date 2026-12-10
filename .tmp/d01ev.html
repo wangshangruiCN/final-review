@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/d01" style="width:1200px;height:800px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(!done){done=true;
+    setTimeout(function(){
+      d.querySelector('[data-run]').click();
+      setTimeout(function(){
+        var h=d.querySelector('[data-sim-host]'), sim=h.__sim;
+        var evs=(sim?sim.events:[]).filter(function(e){return e.k==='out';});
+        var ps=h.__panes;
+        document.getElementById('o').textContent='p0open='+(ps?ps[0].isOpen:'-')+' p1open='+(ps?ps[1].isOpen:'-')
+        +' rx0='+(ps?ps[0].rx.textContent.length:'-')+' rx1='+(ps?ps[1].rx.textContent.length:'-')
+        +' btn1='+(ps?ps[1].open.textContent:'-')+' activeTab='+(d.querySelector('.uart__tab.is-on')||{}).textContent+' events='+(sim?sim.events.length:0)+' outs='+evs.length+' ports='+JSON.stringify(evs.slice(0,3))+' out='+JSON.stringify((sim?sim.out:'').slice(0,40));
+      },4000);
+    },500);
+  }
+},500);
+</script>

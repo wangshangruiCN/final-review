@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/d01" style="width:1400px;height:900px;border:0"></iframe>
+<script>
+var t=setInterval(function(){
+ var f=document.getElementById('f'),d=null,w=null;
+ try{d=f.contentDocument;w=f.contentWindow;}catch(e){return;}
+ if(!d||!d.querySelector('.mcu'))return;
+ clearInterval(t);
+ var btn=d.querySelector('[data-run]');
+ btn && btn.click();
+ setTimeout(function(){
+   var st=d.querySelector('[data-status]');
+   var ob=d.querySelector('[data-outbody]');
+   document.getElementById('o').textContent=[
+     'btn='+!!btn,
+     'cfg='+JSON.stringify(Object.keys(w.EMBED_SIM||{})),
+     'status='+(st?st.textContent.slice(0,40):'-'),
+     'out='+((ob&&ob.textContent.slice(-160))||'-')
+   ].join('\n');
+ },1500);
+},400);
+</script>

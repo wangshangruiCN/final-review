@@ -377,11 +377,21 @@
       outTag.textContent = '0 error';
       outTag.className = 'is-ok';
 
-      if (!panes[0].isOpen) {
-        panes[0].isOpen = true;
-        panes[0].open.textContent = '关闭串口';
-        panes[0].open.classList.add('is-on');
-      }
+      // 谁有输出就自动打开谁；只有 Debug 口有输出时顺手切到串口2
+      var hasU = sim.events.some(function (e) { return e.k === 'out' && e.port !== 3; });
+      var hasD = sim.events.some(function (e) { return e.k === 'out' && e.port === 3; });
+      [0, 1].forEach(function (i) {
+        var need = i === 0 ? hasU : hasD;
+        if (!need || panes[i].isOpen) return;
+        panes[i].isOpen = true;
+        panes[i].open.textContent = '关闭串口';
+        panes[i].open.classList.add('is-on');
+        panes[i].send.disabled = false;
+        panes[i].tx.disabled = false;
+        panes[i].rx.textContent += '[' + panes[i].port.textContent + '] 已打开，' +
+          panes[i].baud.value + ' 8N1\n';
+      });
+      if (hasD && !hasU) switchTab(1);
 
       var last = sim.events.length ? sim.events[sim.events.length - 1].t : 0;
       play(sim.events.slice(), Math.max(last, 1));
@@ -539,6 +549,14 @@
     });
 
     host.__panes = panes;
+
+    function switchTab(k) {
+      panes.forEach(function (q, i) {
+        if (q.el) q.el.hidden = i !== k;
+        var b = host.querySelector('[data-tab="' + i + '"]');
+        if (b) b.classList.toggle('is-on', i === k);
+      });
+    }
 
     var tabBtns = host.querySelectorAll('[data-tab]');
     Array.prototype.forEach.call(tabBtns, function (b) {

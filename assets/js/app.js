@@ -609,6 +609,13 @@
     return '#/practice/' + book.id + '/all/project?i=' + (idx < 0 ? 0 : idx);
   }
 
+  function typeHref(book, id, type) {
+    var list = allQuestions(book).filter(function (q) { return q.type === type; });
+    var idx = -1;
+    list.forEach(function (q, i) { if (q.id === id) idx = i; });
+    return '#/practice/' + book.id + '/all/' + type + '?i=' + (idx < 0 ? 0 : idx);
+  }
+
   function exEntry(book) {
     var d = exData();
     if (book.id !== 'embedded' || !d) return '';
@@ -720,7 +727,14 @@
       );
     }).join('');
 
-    var written = (d.written || []).map(writtenCard).join('');
+    var written = (d.written || []).map(function (w) {
+      var t = w.type === 'single' ? 'single' : 'short';
+      return '<a class="entry entry--sm" href="' + typeHref(book, w.id, t) + '">' +
+        '<span class="entry__num">' + (w.type === 'single' ? '单选' : '简答') + '</span>' +
+        '<span class="entry__body"><span class="entry__title">' + rich(w.q) + '</span>' +
+        '<span class="entry__meta">模拟·自编 · 点进去作答，答完看解析</span></span>' +
+        '<span class="entry__arrow" aria-hidden="true">→</span></a>';
+    }).join('');
 
     return {
       title: '真題与模拟 · ' + book.title,
@@ -805,7 +819,9 @@
         acts += '<a class="btn btn--sm" href="#/textbook/' + esc(book.id) + '">教材问答 ' + mod.text.length + '</a>';
       }
       (mod.written || []).forEach(function (wid) {
-        acts += '<a class="btn btn--sm" href="#/exam/' + esc(book.id) + '#wq-' + esc(wid) + '">模拟题 ' + esc(wid) + '</a>';
+        var w = ((window.EMBED_EXAM || {}).written || []).filter(function (x) { return x.id === wid; })[0] || {};
+        var t = w.type === 'single' ? 'single' : 'short';
+        acts += '<a class="btn btn--sm" href="' + typeHref(book, wid, t) + '">模拟题 ' + esc(wid) + ' →</a>';
       });
       return (
         '<article class="dsg">' +

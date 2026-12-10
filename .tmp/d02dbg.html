@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8">
+<pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/#/sim/d02" style="width:1400px;height:900px;border:0"></iframe>
+<script>
+var f=document.getElementById('f'),done=false;
+var t=setInterval(function(){
+  var d=null; try{d=f.contentDocument;}catch(e){return;}
+  if(!d||!d.querySelector('[data-run]'))return;
+  if(!done){done=true;
+    var r=d.querySelector('.brd__range'); if(r){r.value=34; r.dispatchEvent(new Event('input',{bubbles:true}));}
+    d.querySelector('[data-run]').click();
+    setTimeout(function(){
+      var h=d.querySelector('[data-sim-host]'), sim=h.__sim, ps=h.__panes;
+      var outs=(sim?sim.events:[]).filter(function(e){return e.k==='out';});
+      document.getElementById('o').textContent='err='+(sim&&sim.error?sim.error:'-')+' outs='+outs.length
+        +' rx1='+(ps?ps[1].rx.textContent.length:'-')
+        +' first='+JSON.stringify((outs[0]||{}).text||'')+' outbody='+((d.querySelector('[data-outbody]')||{}).textContent||'').slice(-90);
+    },4000);
+  }
+},500);
+</script>
