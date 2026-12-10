@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8">
+<style>body{margin:0}iframe{width:1400px;height:1600px;border:0}</style>
+<iframe id="f" src="http://127.0.0.1:4321/#/book/embedded"></iframe>
+<script>
+var t=setInterval(function(){
+  var d=null; try{d=document.getElementById('f').contentDocument;}catch(e){return;}
+  if(!d) return;
+  var heads=d.querySelectorAll('.acc__head');
+  if(heads.length<7) return;
+  clearInterval(t); heads[6].click();
+},400);
+</script>

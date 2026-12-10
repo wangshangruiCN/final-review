@@ -1,7 +1,7 @@
 /* 微控制器嵌入式系统 · 题库与知识点
    来源：课程大纲/教案、11 份课件（CH01–CH07）、期中测试1 上机题与作答、期中测试客观卷
    约束：代码只引用本地 AHL-GEC-IDE 4.63 里真实存在的函数原型；
-        ADC/定时器/PWM 在 L431 工程目录中没有 .h，只写调用关系与要点，不编原型。 */
+        驱动原型以 AHL-MCU6 资源包为准：基础构件含 adc/gpio/uart/flash，CH07 含 systick/pwm/incapture/outcmp/timer。 */
 (function () {
   var ch = function (no, id, title, sub, points, must) {
     return { id: id, no: no, title: title, sub: sub || '', points: points || [], must: must || [] };
@@ -70,7 +70,7 @@
         '片内温度换算：T=55+100×(AD−AD_CAL1)/(AD_CAL2−AD_CAL1)，AD_CAL1/AD_CAL2 为出厂校准值。',
         'Flash 构件原型（本地 flash.h）：flash_init、flash_erase(sect)、flash_write(sect,offset,N,buf)、flash_read_logic(dest,sect,offset,N)。',
         'Flash 写前必须先擦除整扇区；只在扇区内做偏移读写，掉电后数据仍在，可存参数与标定值。',
-        'ADC/PWM 在本地 L431 工程目录里没有 .h（只有 gpio/uart/flash），代码题只写调用关系与参数含义，不写寄存器。'
+        '驱动原型以 AHL-MCU6 资源包为准（基础构件 adc/gpio/uart/flash，CH07 systick/pwm/incapture/outcmp/timer），代码题只写构件调用，不写寄存器。'
       ],
       ['能由 AD 值算出温度并说明校准值的作用', '能写出 Flash 保存参数的顺序：初始化→擦扇区→写→读回校验']
     ),
@@ -331,8 +331,8 @@
     { name: 'flash_erase', sig: 'uint_8 flash_erase(uint_16 sect)', note: '擦除一个扇区，写之前必须先擦', src: 'flash.h' },
     { name: 'flash_write', sig: 'uint_8 flash_write(uint_16 sect, uint_16 offset, uint_16 N, uint_8 *buf)', note: '按扇区+偏移写 N 字节', src: 'flash.h' },
     { name: 'flash_read_logic', sig: 'void flash_read_logic(uint_8 *dest, uint_16 sect, uint_16 offset, uint_16 N)', note: '按逻辑地址读回', src: 'flash.h' },
-    { name: 'systick_init', sig: 'void systick_init(int int_ms)', note: 'SysTick 中断间隔，单位 ms（课件：1–349ms）', src: '课件 CH07-1（L431 工程目录无 systick.h）' },
-    { name: 'adc_init / adc_read / adc_mcu_temp', sig: 'adc_init(通道, 单端) / adc_read(通道) / adc_mcu_temp(AD值)', note: '按课件第 6 章与上机题作答；本地 L431 工程目录无 adc.h，函数名以课件为准', src: '期中测试1 作答 + 教材第 6 章' },
+    { name: 'systick_init', sig: 'void systick_init(int int_ms)', note: 'SysTick 中断间隔，单位 ms（课件：1–349ms）', src: 'CH07-20231215/Systick-…/03_MCU/MCU_drivers/systick.h' },
+    { name: 'adc_init / adc_read / adc_mcu_temp', sig: 'adc_init(通道, 单端) / adc_read(通道) / adc_mcu_temp(AD值)', note: '通道号见 user.h（AD_MCU_TEMP=17、AD_TEMP=15）；单端用 AD_SINGLE、差分用 AD_DIFF', src: 'STM32L431基础构件/adc.h + 教材第 6 章' },
     { name: 'incapture_init / cap_enable_int', sig: 'incapture_init(通道, 时钟频率, 重载值, 触发沿) / cap_enable_int(通道)', note: '输入捕捉：测外部信号周期/频率', src: '课件 CH07-3' },
     { name: 'outcmp_init', sig: 'outcmp_init(通道, 时钟频率, 重载值, 相位, 模式)', note: '输出比较：产生波形', src: '课件 CH07-3' }
   ];
