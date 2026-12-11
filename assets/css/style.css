@@ -5919,3 +5919,4 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .kptab td b { font: 500 13.5px/1.5 var(--font-serif); }
 .kptab th:first-child, .kptab td:first-child { width: 30%; }
 .kptab td, .kptab th { padding: 9px 14px; }
+.law__box { align-items: flex-start; }
