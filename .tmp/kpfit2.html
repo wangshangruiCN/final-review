@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=170#/keypoints/eda/d?i=2" style="width:390px;height:1200px;border:0"></iframe>
+<script>
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument,out=[];
+  out.push('inner='+d.defaultView.innerWidth+' scrollW='+d.documentElement.scrollWidth);
+  var max=0,tag='';
+  d.querySelectorAll('body *').forEach(function(e){var r=e.getBoundingClientRect(); if(r.right>max){max=r.right;tag=(e.className||'')+'|'+e.tagName;}});
+  out.push('widest='+Math.round(max)+' '+tag);
+  out.push('steps='+d.querySelectorAll('.kps__steps li').length+' tables='+d.querySelectorAll('.kptab').length+' minis='+d.querySelectorAll('.kp-mini').length);
+  out.push('chips='+d.querySelectorAll('.kps__qs .kp__q').length+' target='+(d.querySelector('.kps__qs .kp__q')||{}).target);
+  out.push('foot='+[].map.call(d.querySelectorAll('.kps__foot a'),function(a){return a.textContent.trim()}).join(' / '));
+  document.getElementById('o').textContent=out.join('\n');
+},2200);
+</script>

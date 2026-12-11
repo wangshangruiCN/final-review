@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><pre id="o">…</pre>
+<iframe id="f" src="http://127.0.0.1:4321/?v=142#/keypoints/eda" style="width:1200px;height:1800px;border:0"></iframe>
+<script>
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument,out=[];
+  var card=d.querySelectorAll('.kp')[2];
+  var kw=card.querySelector('.kw'); if(!kw){out.push('no kw');document.getElementById('o').textContent=out.join('\n');return;}
+  // F = A + BC → m3,m4,m5,m6,m7
+  [3,4,5,6,7].forEach(function(m){
+    var r=(m>>2)&1, bc=((m>>1)&1)*2+(m&1), c=(bc===0?0:bc===1?1:bc===3?2:3);
+    var cell=kw.querySelector('[data-kr="'+r+'"][data-kc="'+c+'"]');
+    cell.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+  });
+  kw.querySelector('[data-kw-check]').click();
+  out.push('res='+kw.querySelector('[data-kw-res]').textContent);
+  setTimeout(function(){
+    out.push('head='+d.querySelectorAll('.kp')[2].querySelector('.kw .km__head span').textContent);
+    document.getElementById('o').textContent=out.join('\n');
+  },2300);
+},1800);
+</script>

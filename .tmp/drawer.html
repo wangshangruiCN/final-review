@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8">
+<iframe id="f" src="http://127.0.0.1:4321/?v=143#/keypoints/eda" style="width:1100px;height:1400px;border:0"></iframe>
+<script>
+setTimeout(function(){
+  var d=document.getElementById('f').contentDocument;
+  var ds=d.querySelectorAll('details.kpd');
+  ds[0].open=false; ds[1].open=true;
+  d.defaultView.scrollTo(0, d.querySelectorAll('details.kpd')[1].offsetTop-80);
+},1500);
+</script>

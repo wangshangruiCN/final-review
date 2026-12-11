@@ -137,7 +137,7 @@
       return '' +
         '<div class="km">' +
           '<div class="km__head"><b>卡诺图小游戏</b>' +
-            '<span>第 ' + (idx + 1) + ' / ' + KM_ROUNDS.length + ' 题 · 拖动框，把相邻的 1 圈成一组</span></div>' +
+            '<span>第 ' + (idx + 1) + ' / ' + KM_ROUNDS.length + ' 题 · 拖框圈 1，圈越大项越短</span></div>' +
           '<div class="km__body">' + svg() + '</div>' +
           '<p class="km__legend">格内 mᵢ 是最小项编号，深色 = 1；拖框圈住相邻的 1，圈越大消掉的变量越多。</p>' +
           '<div class="km__bar">' +
@@ -311,78 +311,293 @@
     });
   }
 
-  function miniOf(kp) {
-    if (kp.mini === 'kmap') { var k = kmapWidget(); return { html: k.html, bind: k.bind, wrap: '.km' }; }
-    if (kp.mini === 'fb') return { html: fbWidget(), bind: bindFb, wrap: '.fb' };
-    if (kp.mini === 'nbase') return { html: nbaseWidget(), bind: bindNb, wrap: '.nb' };
-    return null;
+  /* 小互动 0：按表达式填卡诺图 */
+  var FILL_ROUNDS = [
+    { expr: 'F = A + BC', ones: [3, 4, 5, 6, 7], why: 'A=1 的整行（m4~m7）再并上 BC=11 那一列（m3、m7），所以是 5 个格。' },
+    { expr: 'F = A ⊕ B', ones: [1, 2, 4, 7], why: 'A 与 B 不相等的四格：m1(A0B0C1)、m2(A0B1C0)、m4(A1B0C0)、m7(A1B1C1)。' },
+    { expr: "F = A′C′", ones: [0, 2], why: 'A=0 且 C=0：BC=00 的 m0、BC=10 的 m2。' }
+  ];
+
+  function fillWidget() {
+    var idx = 0, picked = {}, msg = '', ok = false;
+
+    function svg() {
+      var G = KM_GEOM, W = G.pad * 2 + G.left + 4 * G.cw, H = G.pad * 2 + G.head + 2 * G.ch;
+      function xy(r, c) { return { x: G.pad + G.left + c * G.cw, y: G.pad + G.head + r * G.ch }; }
+      var out = '<svg class="km__svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="按表达式填卡诺图">';
+      out += '<path d="M' + G.pad + ' ' + (G.pad + G.head) + ' L' + (G.pad + G.left) + ' ' + G.pad +
+             '" stroke="currentColor" stroke-opacity=".38" fill="none"/>';
+      out += '<text class="kmt kmt--ax" x="' + (G.pad + 4) + '" y="' + (G.pad + G.head + 12) + '">A</text>';
+      out += '<text class="kmt kmt--ax" x="' + (G.pad + G.left - 6) + '" y="' + (G.pad + 13) + '" text-anchor="end">BC</text>';
+      KM_COLS.forEach(function (v, c) {
+        out += '<text class="kmt kmt--head" x="' + (G.pad + G.left + c * G.cw + G.cw / 2) + '" y="' + (G.pad + 22) +
+               '" text-anchor="middle">' + v + '</text>';
+      });
+      ['0', '1'].forEach(function (v, r) {
+        out += '<text class="kmt kmt--head" x="' + (G.pad + G.left / 2) + '" y="' + (G.pad + G.head + r * G.ch + G.ch / 2 + 5) +
+               '" text-anchor="middle">' + v + '</text>';
+      });
+      for (var r = 0; r < 2; r++) for (var c = 0; c < 4; c++) {
+        var m = kmM(r, c), p = xy(r, c), on = !!picked[m];
+        out += '<g class="kmc" data-kr="' + r + '" data-kc="' + c + '">' +
+          '<rect class="kmc__bg' + (on ? ' is-on' : '') + '" x="' + p.x + '" y="' + p.y + '" width="' + G.cw + '" height="' + G.ch + '"/>' +
+          '<text class="kmt kmt--m" x="' + (p.x + 6) + '" y="' + (p.y + 14) + '">m' + m + '</text>' +
+          (on ? '<text class="kmt kmt--v" x="' + (p.x + G.cw - 10) + '" y="' + (p.y + G.ch / 2 + 7) + '" text-anchor="end">1</text>' : '') +
+          '</g>';
+      }
+      out += '<rect x="' + (G.pad + G.left) + '" y="' + (G.pad + G.head) + '" width="' + (4 * G.cw) + '" height="' + (2 * G.ch) +
+             '" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="1.2"/></svg>';
+      return out;
+    }
+
+    function head() {
+      var R = FILL_ROUNDS[idx];
+      return '<div class="km__head"><b>按表达式填 1</b><span>第 ' + (idx + 1) + ' / ' + FILL_ROUNDS.length +
+        ' 题 · 点亮使表达式成立的格</span></div>';
+    }
+    function frame() {
+      return '<div class="kw">' + head() +
+        '<p class="kw__expr">' + esc(FILL_ROUNDS[idx].expr) + '</p>' +
+        '<div class="kw__body">' + svg() + '</div>' +
+        '<p class="km__legend">格内 mᵢ 是最小项编号；点一下 = 填 1，再点取消。</p>' +
+        '<div class="km__bar"><button class="btn btn--tiny" data-kw-check type="button">检查</button>' +
+        '<button class="btn btn--tiny btn--ghost" data-kw-clear type="button">清空</button>' +
+        '<span class="km__res' + (ok ? ' is-ok' : (msg ? ' is-bad' : '')) + '" data-kw-res>' + msg + '</span></div></div>';
+    }
+
+    function paint(box) {
+      var body = box.querySelector('.kw__body');
+      if (body) body.innerHTML = svg();
+      var hd = box.querySelector('.km__head');
+      if (hd) hd.innerHTML = head().replace(/^<div class="km__head">|<\/div>$/g, '');
+      var res = box.querySelector('[data-kw-res]');
+      if (res) { res.textContent = msg; res.className = 'km__res' + (ok ? ' is-ok' : (msg ? ' is-bad' : '')); }
+    }
+
+    function check() {
+      var R = FILL_ROUNDS[idx];
+      var got = Object.keys(picked).filter(function (k) { return picked[k]; }).map(Number).sort(function (a, b) { return a - b; });
+      var want = R.ones.slice().sort(function (a, b) { return a - b; });
+      if (got.join() === want.join()) { ok = true; msg = '对了：' + R.expr + ' —— ' + R.why; return true; }
+      var miss = want.filter(function (m) { return got.indexOf(m) < 0; });
+      if (got.length > want.length || miss.length === 0) msg = '多点了：再看表达式，只填使 F=1 的格。';
+      else msg = '还差 ' + miss.length + ' 个格（检查一下 A、B、C 取 0 的那些组合）。';
+      return false;
+    }
+
+    function bind(host) {
+      var box = host;
+      box.addEventListener('click', function (e) {
+        var c = e.target.closest('[data-kr]');
+        if (c) {
+          var m = kmM(+c.getAttribute('data-kr'), +c.getAttribute('data-kc'));
+          picked[m] = !picked[m]; ok = false; msg = ''; paint(box); return;
+        }
+        if (e.target.closest('[data-kw-clear]')) { picked = {}; msg = ''; ok = false; paint(box); return; }
+        if (e.target.closest('[data-kw-check]')) {
+          if (check()) {
+            paint(box);
+            setTimeout(function () {
+              idx = (idx + 1) % FILL_ROUNDS.length;
+              picked = {}; msg = ''; ok = false;
+              box.innerHTML = frame(); bind(box);
+            }, 1900);
+          } else paint(box);
+        }
+      });
+    }
+    return { html: frame(), bind: bind };
   }
 
-  function card(book, kp) {
-    var ms = matchQuestions(book, kp.tags || []);
-    var links = ms.map(function (m) {
-      return '<a class="kp__q" href="#/practice/eda/c' + m.ch + '?i=' + m.i + '">' + esc(m.q.id) +
-        ' · ' + esc(({ single: '单选', multi: '多选', judge: '判断', fill: '填空', short: '简答', calc: '计算' })[m.q.type] || '题') + '</a>';
-    }).join('');
-    var tips = (kp.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
-    var mini = miniOf(kp);
+  function minisOf(kp) {
+    var out = [];
+    (kp.minis || (kp.mini ? [kp.mini] : [])).forEach(function (m) {
+      if (m === 'fill') { var f = fillWidget(); out.push({ html: f.html, bind: f.bind }); }
+      if (m === 'kmap') { var k = kmapWidget(); out.push({ html: k.html, bind: k.bind }); }
+      if (m === 'fb') out.push({ html: fbWidget(), bind: bindFb });
+      if (m === 'nbase') out.push({ html: nbaseWidget(), bind: bindNb });
+    });
+    return out;
+  }
+
+  function videosFor(book, kp) {
+    var out = [], seen = {};
+    if (kp.vids && kp.vids.length) {
+      kp.vids.forEach(function (v) {
+        var full = { b: v.b, p: v.p, t: v.t, up: '蜂考 · 数电/模电系统课', d: '' };
+        (kp.chs || []).forEach(function (c) {
+          ((book.videos || {})[c] || []).forEach(function (x) {
+            if (x.b === v.b && x.p === v.p) full = x;
+          });
+        });
+        out.push(full);
+      });
+      return out.slice(0, 2);
+    }
+    (kp.chs || []).forEach(function (c) {
+      ((book.videos || {})[c] || []).forEach(function (v) {
+        var key = v.b + '#' + v.p;
+        if (seen[key]) return;
+        seen[key] = 1; out.push(v);
+      });
+    });
+    return out.slice(0, 2);
+  }
+
+  /* 负反馈四格表（老师板书那张） */
+  function fbTable() {
     return '' +
-      '<article class="kp" data-part="' + kp.part + '">' +
-        '<header class="kp__h"><span class="kp__no">' + kp.no + '</span><h3 class="kp__t">' + esc(kp.title) + '</h3>' +
-          '<button class="kp__more" type="button" data-kp-more="' + kp.id + '">细节</button></header>' +
-        '<p class="kp__g">' + esc(kp.gist) + '</p>' +
-        (mini ? '<div class="kp-mini">' + mini.html + '</div>' : '') +
-        '<ul class="kp__tips" hidden>' + tips + '</ul>' +
-        (links ? '<div class="kp__qs"><span>练手</span>' + links + '</div>'
-               : '<div class="kp__qs is-empty"><span>练手</span><i>题库里这题少，先记要点</i></div>') +
-      '</article>';
+      '<table class="kptab"><thead><tr><th></th><th>串联电压</th><th>串联电流</th><th>并联电压</th><th>并联电流</th></tr></thead>' +
+      '<tbody><tr><th>r<sub>i</sub></th><td class="up">增高</td><td class="up">增高</td><td class="down">减低</td><td class="down">减低</td></tr>' +
+      '<tr><th>r<sub>o</sub></th><td class="down">减低</td><td class="up">增高</td><td class="down">减低</td><td class="up">增高</td></tr></tbody></table>';
   }
 
-  function view(book) {
-    var ks = KEY.filter(function (k) { return k.id !== 'skip'; });
-    var d = ks.filter(function (k) { return k.part === 'd'; });
-    var a = ks.filter(function (k) { return k.part === 'a'; });
-    var body = '' +
-      '<div class="doc-head">' +
-        '<div class="doc-head__eyebrow">电子技术基础（I）· 老师划的</div>' +
+  /* 卡诺图四步法：表格式，不用画图 */
+  function kmapSteps() {
+    var rows = [
+      ['① 列最小项', '3 个变量 A B C → 8 个最小项 m0…m7，按 ABC 从 000 到 111 编号', 'm0=000、m3=011、m7=111'],
+      ['② 填格', '列用 BC 的格雷码 00/01/11/10（注意不是 00/01/10/11），行用 A=0/1', 'F=A+BC：A=1 整行填 1，BC=11 那列再填 1'],
+      ['③ 圈组', '相邻的 2、4、8 个 1 圈成一块；可跨左右/上下边界，四角也能圈；圈越大，项越短', 'F 的 5 个 1 → 圈「A=1 整行」+「BC=11 那列」'],
+      ['④ 读项', '圈内不变的变量留下，变过的丢掉；整行只剩 A，成对只剩一个变量', '整行 A=1 → A；竖列 BC=11 → BC；合起来 F=A+BC']
+    ];
+    return '<table class="kptab kptab--steps"><thead><tr><th>步骤</th><th>怎么做</th><th>拿 F = A + BC 走一遍</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td><td class="kptab__eg">' + esc(r[2]) + '</td></tr>';
+      }).join('') + '</tbody></table>' +
+      '<p class="kptab__note">记不住就记三句：格雷码填格、圈 2ⁿ 个 1、变的丢掉。</p>';
+  }
+
+  /* 基本 RS 真值表 */
+  function rsTable() {
+    return '<table class="kptab"><thead><tr><th>S̄</th><th>R̄</th><th>Q</th><th>Q̄</th><th>说明</th></tr></thead><tbody>' +
+      '<tr><td>0</td><td>0</td><td>1</td><td>1</td><td class="down">不允许：两门都想置 1</td></tr>' +
+      '<tr><td>0</td><td>1</td><td>1</td><td>0</td><td>置 1</td></tr>' +
+      '<tr><td>1</td><td>0</td><td>0</td><td>1</td><td>置 0</td></tr>' +
+      '<tr><td>1</td><td>1</td><td>保持</td><td>保持</td><td>记忆上一状态</td></tr></tbody></table>';
+  }
+
+  function extraOf(kp) {
+    if (kp.id === 'd3') return kmapSteps();
+    if (kp.id === 'd6') return rsTable();
+    if (kp.id === 'a7') return fbTable();
+    return '';
+  }
+
+  function chipsHTML(book, kp) {
+    var ms = matchQuestions(book, kp.tags || []);
+    if (!ms.length) return '<p class="kps__none">题库里没对上这题，先把要点记住。</p>';
+    var LAB = { single: '单选', multi: '多选', judge: '判断', fill: '填空', short: '简答', calc: '计算' };
+    return ms.map(function (m) {
+      return '<a class="kp__q" target="_blank" rel="noopener" href="#/practice/eda/c' + m.ch + '?i=' + m.i + '">' +
+        esc(m.q.id) + ' · ' + esc(LAB[m.q.type] || '题') + '</a>';
+    }).join('');
+  }
+
+  function videosHTML(book, kp) {
+    var vids = videosFor(book, kp).map(function (v) {
+      return '<a class="kp__v" target="_blank" rel="noopener" href="https://www.bilibili.com/video/' + v.b + '?p=' + (v.p || 1) + '">' +
+        'B站 · ' + esc(v.t) + ' <i>' + esc(v.up || '') + ' · ' + esc(v.d || '') + '</i></a>';
+    });
+    if (kp.id === 'd3') {
+      vids.push('<a class="kp__v" target="_blank" rel="noopener" href="https://search.bilibili.com/all?keyword=' +
+        encodeURIComponent('卡诺图 化简 数电') + '">B站搜「卡诺图 化简」</a>');
+    }
+    if (!vids.length) return '';
+    return '<div class="kps__vids"><span>视频</span>' + vids.join('') + '</div>';
+  }
+
+  function listOf(part) {
+    return KEY.filter(function (k) { return k.part === part; });
+  }
+
+  function hotChips(part) {
+    var list = listOf(part);
+    var picks = part === 'd' ? ['d1', 'd3', 'd8'] : ['a1', 'a4', 'a7'];
+    return picks.map(function (id) {
+      var i = -1;
+      list.forEach(function (k, n) { if (k.id === id) i = n; });
+      if (i < 0) return '';
+      return '<a class="chip-link" href="#/keypoints/eda/' + part + '?i=' + i + '">' +
+        esc(list[i].title) + '</a>';
+    }).join('');
+  }
+
+  function indexView(book) {
+    function card(part, title, desc) {
+      var list = listOf(part);
+      return '<a class="kpi" href="#/keypoints/eda/' + part + '?i=0">' +
+        '<span class="kpi__top"><b>' + title + '</b><i>' + list.length + ' 条</i></span>' +
+        '<span class="kpi__desc">' + desc + '</span>' +
+        '<span class="kpi__go" aria-hidden="true">→</span>' +
+        '</a>';
+    }
+    return {
+      title: '复习要点 · ' + book.title,
+      trail: [{ label: '书架', href: '#/' }, { label: book.title, href: '#/book/eda' }, { label: '复习要点' }],
+      meta: KEY.length + ' 条',
+      html: '<section class="page page--kp">' +
+        '<header class="doc-head"><div class="doc-head__eyebrow">电子技术基础（I）· 老师划的</div>' +
         '<h1 class="doc-head__title">复习要点</h1>' +
-        '<p class="doc-head__lede">就 20 条：数字电路 9 条、模拟电路 11 条。每条三行内看完，右边直接点题去练。</p>' +
-      '</div>' +
-      '<section class="kp-sec"><h2 class="kp-sec__t"><i>一</i>数字电路 · 9 条</h2>' +
-        d.map(function (k) { return card(book, k); }).join('') + '</section>' +
-      '<section class="kp-sec"><h2 class="kp-sec__t"><i>二</i>模拟电路 · 11 条</h2>' +
-        a.map(function (k) { return card(book, k); }).join('') + '</section>';
+        '<p class="doc-head__lede">20 条，两块：数字 9 条、模拟 11 条。点进去一条一条过，像翻简答题。</p></header>' +
+        '<div class="kpi-grid">' +
+        card('d', '数字电路', '数制、写表达式、卡诺图、138/161、触发器、与非门实现或') +
+        card('a', '模拟电路', '运放、共射、桥式整流、稳压管、偏置与失真、四种负反馈') +
+        '</div></section>'
+    };
+  }
+
+  function singleView(book, part, idx) {
+    var list = listOf(part);
+    var i = Math.max(0, Math.min(list.length - 1, idx || 0));
+    var kp = list[i];
+    var prev = i > 0 ? '#/keypoints/eda/' + part + '?i=' + (i - 1) : '';
+    var next = i < list.length - 1 ? '#/keypoints/eda/' + part + '?i=' + (i + 1) : '';
+    var tips = (kp.tips || []).map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('');
+    var ex = extraOf(kp);
+    var minis = minisOf(kp).map(function (m) { return '<div class="kp-mini">' + m.html + '</div>'; }).join('');
 
     return {
-      title: '复习要点 · ' + (book ? book.title : '电子技术基础（I）'),
-      trail: [{ label: '书架', href: '#/' }, { label: '电子技术基础（I）', href: '#/book/eda' }, { label: '复习要点' }],
-      html: '<section class="page page--kp" data-kp-host>' + body + '</section>',
-      meta: KEY.length + ' 条要点',
+      title: kp.title + ' · 复习要点',
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/eda' },
+        { label: '复习要点', href: '#/keypoints/eda' },
+        { label: (part === 'd' ? '数字' : '模拟') + ' ' + (i + 1) + '/' + list.length }
+      ],
+      meta: (i + 1) + ' / ' + list.length,
+      html: '<section class="page page--kp">' +
+        '<header class="kps__head">' +
+          '<p class="eyebrow">' + (part === 'd' ? '数字电路' : '模拟电路') + ' · 第 ' + kp.no + ' 条 · ' + (i + 1) + ' / ' + list.length + '</p>' +
+          '<h1 class="display">' + esc(kp.title) + '</h1>' +
+          '<p class="lede">' + esc(kp.gist) + '</p>' +
+        '</header>' +
+        '<div class="kps__body" data-kp="' + esc(kp.id) + '">' +
+          (tips ? '<ol class="kps__steps">' + tips + '</ol>' : '') +
+          (ex ? '<div class="kps__table">' + ex + '</div>' : '') +
+          (minis ? '<div class="kp-minis kp-minis--' + Math.min(2, minisOf(kp).length) + '">' + minis + '</div>' : '') +
+          videosHTML(book, kp) +
+          '<div class="kps__qs"><span>马上练这几道</span>' + chipsHTML(book, kp) + '</div>' +
+          '<p class="kps__back-note">练手题在新标签打开，回来还在这一条。</p>' +
+        '</div>' +
+        '<div class="kps__foot">' +
+          (prev ? '<a class="btn btn--ghost" href="' + prev + '">← 上一条</a>' : '<span></span>') +
+          '<a class="btn" href="#/keypoints/eda">回目录</a>' +
+          (next ? '<a class="btn btn--ghost" href="' + next + '">下一条 →</a>' : '<span></span>') +
+        '</div>' +
+        '</section>',
       mount: function () {
-        var host = document.querySelector('[data-kp-host]');
-        if (host) mountInner(host);
+        var host = document.querySelector('.kps__body[data-kp]');
+        if (!host) return;
+        var boxes = host.querySelectorAll('.kp-mini');
+        var ms = minisOf(kp);
+        for (var n = 0; n < ms.length && n < boxes.length; n++) ms[n].bind(boxes[n]);
       }
     };
   }
 
-  function mountInner(host) {
-    KEY.forEach(function (kp) {
-      var m = miniOf(kp);
-      if (!m) return;
-      var box = host.querySelector('[data-kp-more="' + kp.id + '"]');
-      var card = box && box.closest('.kp');
-      var mini = card && card.querySelector('.kp-mini');
-      if (mini) m.bind(mini);
-    });
-    host.addEventListener('click', function (e) {
-      var b = e.target.closest('[data-kp-more]');
-      if (!b) return;
-      var card = b.closest('.kp');
-      var ul = card.querySelector('.kp__tips');
-      var on = ul.hasAttribute('hidden');
-      if (on) ul.removeAttribute('hidden'); else ul.setAttribute('hidden', '');
-      b.textContent = on ? '收起' : '细节';
-    });
+  function view(book, part, idx) {
+    if (!part) return indexView(book);
+    return singleView(book, part, idx);
   }
 
   window.EDAKeypoints = { view: view };

@@ -5775,3 +5775,96 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible {
 .kmg { fill: rgba(47,109,176,.10); stroke: #2f6db0; stroke-width: 2; cursor: pointer; }
 .kmg--pre { fill: rgba(47,109,176,.06); stroke-dasharray: 5 4; pointer-events: none; }
 .km__legend { margin: 8px 0 0; font: 400 11.5px/1.6 var(--font-sans); color: var(--ink-4); }
+
+/* 复习要点：抽屉 / 图 / 视频 / 表格 */
+.kpd {
+  border: 1px solid var(--line); border-radius: 16px;
+  background: rgba(255,255,255,.55); margin: 18px 0; overflow: hidden;
+}
+.kpd__s {
+  display: flex; align-items: center; gap: 10px; padding: 15px 18px;
+  cursor: pointer; list-style: none;
+}
+.kpd__s::-webkit-details-marker { display: none; }
+.kpd__no {
+  width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  font: 600 11px var(--font-sans); color: #fff; background: #24405c; flex: none;
+}
+.kpd__s b { font: 700 14.5px var(--font-sans); color: var(--ink-1); letter-spacing: .04em; }
+.kpd__n { font: 400 11.5px var(--font-sans); color: var(--ink-4); margin-left: 8px; }
+.kpd__chev { margin-left: auto; color: var(--ink-4); font-size: 13px; transition: transform .18s var(--ease); }
+.kpd[open] .kpd__chev { transform: rotate(180deg); }
+.kpd__b { padding: 0 14px 14px; }
+
+.kp__fig { margin: 10px 0 0; padding: 8px 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; }
+.kfig { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+.kfig text { font: 500 11px var(--font-mono); fill: var(--ink-3); }
+.kfig rect { fill: #fff; stroke: rgba(36,64,92,.45); stroke-width: 1.2; }
+.kfig__w { fill: none; stroke: var(--ink-3); stroke-width: 1.4; }
+.kfig__w--fb { stroke-dasharray: 4 3; }
+.kfig__w--accent { stroke: #2f6db0; stroke-width: 2; }
+
+.kptab { width: 100%; border-collapse: collapse; margin: 10px 0 0; font: 400 12.5px var(--font-sans); }
+.kptab th, .kptab td { border: 1px solid var(--line); padding: 7px 6px; text-align: center; }
+.kptab thead th { background: rgba(36,64,92,.05); color: var(--ink-2); font-weight: 600; }
+.kptab tbody th { color: var(--ink-2); font-weight: 600; }
+.kptab td.up { color: #b4472f; font-weight: 600; }
+.kptab td.down { color: #2f7a5a; font-weight: 600; }
+
+.kp__vids { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.kp__vids > span { font: 500 11px var(--font-sans); color: var(--ink-4); letter-spacing: .08em; }
+.kp__v {
+  font: 500 11.5px/1.4 var(--font-sans); color: var(--ink-2); text-decoration: none;
+  border: 1px solid var(--line); background: #fff; padding: 6px 9px; border-radius: 999px;
+}
+.kp__v:hover { border-color: var(--ink-3); color: var(--ink-1); }
+.kp__v i { font-style: normal; color: var(--ink-4); font-size: 10.5px; }
+
+.kw .kw__expr { font: 700 15px var(--font-mono); color: var(--ink-1); margin: 2px 0 8px; }
+.kp-minis { display: grid; gap: 10px; grid-template-columns: 1fr; margin-top: 10px; }
+@media (min-width: 760px) { .kp-minis--2 { grid-template-columns: 1fr 1fr; } }
+.kp-minis .kp-mini { margin-top: 0; }
+.km__head { flex-wrap: wrap; }
+.km__head span { flex: 1 1 auto; min-width: 120px; }
+.kfig__box { fill: #fff; stroke: currentColor; stroke-opacity: .35; }
+.kfig__sm { font-size: 11px; opacity: .8; }
+.kfig-tab { border-collapse: collapse; margin: 4px auto 2px; font: 400 12px/1.7 var(--font-sans); }
+.kfig-tab th, .kfig-tab td { padding: 3px 12px; border-bottom: 1px solid var(--line); text-align: center; }
+.kfig-tab th { font-weight: 600; color: var(--ink-2); }
+.kfig-bad { color: #b5372e; }
+
+/* 复习要点：目录 + 单条（像简答题一屏一条） */
+.kps__card .kps__hot { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.kps__head { margin: 0 0 18px; }
+.kps__head .lede { margin-top: 10px; }
+.kps__steps { margin: 0 0 16px; padding-left: 0; list-style: none; counter-reset: kps; }
+.kps__steps li { position: relative; padding: 0 0 0 30px; margin: 0 0 10px; font: 400 14px/1.85 var(--font-serif);
+  color: var(--ink-2); counter-increment: kps; }
+.kps__steps li::before { content: counter(kps); position: absolute; left: 0; top: 2px; width: 20px; height: 20px;
+  border-radius: 50%; border: 1px solid var(--line-2); font: 500 11px/19px var(--font-sans); text-align: center; color: var(--ink-4); }
+.kps__table { margin: 0 0 16px; overflow-x: auto; }
+.kptab--steps th, .kptab--steps td { font-size: 12.5px; text-align: left; vertical-align: top; }
+.kptab--steps th:first-child { white-space: nowrap; color: var(--ink-2); }
+.kptab__eg { color: var(--ink-3); }
+.kptab__note { margin: 8px 0 0; font: 400 12px/1.7 var(--font-sans); color: var(--ink-4); }
+.kps__vids { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; }
+.kps__vids > span { font: 500 11px/1 var(--font-sans); letter-spacing: .12em; color: var(--ink-4); margin-right: 2px; }
+.kps__qs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 4px; }
+.kps__qs > span { font: 500 11px/1 var(--font-sans); letter-spacing: .12em; color: var(--ink-4); margin-right: 2px; }
+.kps__none { margin: 6px 0 0; font: 400 12px/1.7 var(--font-sans); color: var(--ink-4); }
+.kps__back-note { margin: 8px 0 0; font: 400 11.5px/1.6 var(--font-sans); color: var(--ink-4); }
+.kps__foot { display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  margin: 26px 0 8px; padding-top: 18px; border-top: 1px solid var(--line); }
+.kps__foot .btn { min-width: 96px; justify-content: center; }
+.kpi-grid { display: grid; gap: 14px; }
+.kpi { position: relative; display: block; padding: 22px 26px 20px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: var(--r-lg, 14px); box-shadow: var(--shadow-card, 0 1px 2px rgba(20,32,46,.04));
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease; }
+.kpi:hover { transform: translateY(-2px); border-color: rgba(47,109,176,.35); box-shadow: 0 10px 26px -18px rgba(20,40,70,.35); }
+.kpi__top { display: flex; align-items: baseline; gap: 12px; }
+.kpi__top b { font: 600 21px/1.2 var(--font-serif); color: var(--ink); }
+.kpi__top i { font: 400 12px/1 var(--font-sans); color: var(--ink-4); font-style: normal; }
+.kpi__desc { display: block; margin-top: 8px; font: 400 13px/1.8 var(--font-sans); color: var(--ink-3); }
+.kpi__hot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.kpi__go { position: absolute; right: 22px; top: 24px; color: var(--ink-4); }
+@media (min-width: 760px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }

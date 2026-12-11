@@ -1050,7 +1050,7 @@
             '<span class="entry__num">要点</span>' +
             '<span class="entry__body">' +
             '<span class="entry__title">复习要点 · 老师划的 20 条</span>' +
-            '<span class="entry__meta">数字 9 条 + 模拟 11 条，每条 3 行看完，右边直接点题练</span>' +
+            '<span class="entry__meta">数字 9 条 + 模拟 11 条，点进去一条一条看，像翻简答题</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">\u2192</span>' +
             '</a></div>'
@@ -1222,10 +1222,11 @@
   }
 
   /* ---------- 纸面刷题 ---------- */
-  function keypointsView(bookId) {
+  function keypointsView(bookId, part) {
     var book = getBook(bookId) || getBook('eda');
     if (!window.EDAKeypoints) return bookView(book.id);
-    return window.EDAKeypoints.view(book);
+    var m = /[?&]i=(\d+)/.exec(location.hash);
+    return window.EDAKeypoints.view(book, part || '', m ? parseInt(m[1], 10) : 0);
   }
 
   function practiceView(bookId, scope, type) {
@@ -2419,8 +2420,8 @@
       fn: function (m) { return sectionView(decodeURIComponent(m[1]), decodeURIComponent(m[2])); }
     },
     {
-      re: /^#\/keypoints\/([^/?#]+)$/,
-      fn: function (m) { return keypointsView(decodeURIComponent(m[1])); }
+      re: /^#\/keypoints\/([^/?#]+)(?:\/([a-z]))?(?:\?[^#]*)?$/,
+      fn: function (m) { return keypointsView(decodeURIComponent(m[1]), m[2] || ''); }
     },
     {
       re: /^#\/practice\/([^/?#]+)\/([^/?#]+)(?:\/([a-z]+))?(?:\?[^#]*)?$/,
