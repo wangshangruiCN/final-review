@@ -1050,7 +1050,7 @@
             '<span class="entry__num">要点</span>' +
             '<span class="entry__body">' +
             '<span class="entry__title">复习要点 · 老师划的 20 条</span>' +
-            '<span class="entry__meta">数字 9 条 + 模拟 11 条，点进去一条一条看，像翻简答题</span>' +
+            '<span class="entry__meta">数字 9 + 逻辑代数 7 + 模拟 11，点进去一条一条看，像翻简答题</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">\u2192</span>' +
             '</a></div>'

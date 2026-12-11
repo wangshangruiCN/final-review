@@ -409,6 +409,62 @@
     return { html: frame(), bind: bind };
   }
 
+
+  /* 逻辑代数三件套：长杠拆短杠 / 吸收 / 删冗余 */
+  function morganWidget() {
+    return '' +
+      '<div class="law law--morgan" data-law="morgan">' +
+      '<p class="law__title">摩根：长杠变短杠</p>' +
+      '<div class="law__pair">' +
+        '<div class="law__box law__box--from"><b>A·B</b><i>一个长杠管住全部</i></div>' +
+        '<div class="law__mid">→</div>' +
+        '<div class="law__box law__box--to"><b>Ā + B̄</b><i>杠断开，与变或</i></div>' +
+      '</div>' +
+      '<p class="law__tip">点按钮：左边暗下去、右边亮起来，再看一眼口诀「长杠变短杠，括号去光光」。</p>' +
+      '<div class="law__acts"><button class="btn btn--sm" type="button" data-law-go>拆长杠</button>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-law-reset>重来</button></div>' +
+      '</div>';
+  }
+
+  function absorbWidget() {
+    return '' +
+      '<div class="law" data-law="absorb">' +
+      '<p class="law__title">吸收：A + AB = A</p>' +
+      '<div class="law__stage law__stage--wide">' +
+        '<span class="law__term">A</span><span class="law__op">+</span>' +
+        '<span class="law__term law__term--kill">A<span class="law__b">B</span></span>' +
+        '<span class="law__op">=</span><span class="law__term law__term--win">A</span>' +
+      '</div>' +
+      '<p class="law__tip">AB 已经包含在 A 里了，点一下把它划掉</p>' +
+      '<div class="law__acts"><button class="btn btn--sm" type="button" data-law-go>划掉 AB</button>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-law-reset>重来</button></div>' +
+      '</div>';
+  }
+
+  function redundWidget() {
+    return '' +
+      '<div class="law" data-law="redund">' +
+      '<p class="law__title">冗余项：删掉 BC 式子不变</p>' +
+      '<div class="law__stage law__stage--wide">' +
+        '<span class="law__term">AB</span><span class="law__op">+</span>' +
+        '<span class="law__term">ĀC</span><span class="law__op">+</span>' +
+        '<span class="law__term law__term--kill">BC</span>' +
+        '<span class="law__op">=</span><span class="law__term">AB</span><span class="law__op">+</span><span class="law__term">ĀC</span>' +
+      '</div>' +
+      '<p class="law__tip">AB 和 ĀC 已经把 BC 的所有情况都盖住了</p>' +
+      '<div class="law__acts"><button class="btn btn--sm" type="button" data-law-go>删冗余项</button>' +
+      '<button class="btn btn--sm btn--ghost" type="button" data-law-reset>重来</button></div>' +
+      '</div>';
+  }
+
+  function bindLaw(host) {
+    var box = host;
+    var go = box.querySelector('[data-law-go]');
+    var rs = box.querySelector('[data-law-reset]');
+    if (go) go.addEventListener('click', function () { box.classList.add('is-on'); go.disabled = true; });
+    if (rs) rs.addEventListener('click', function () { box.classList.remove('is-on'); if (go) go.disabled = false; });
+  }
+
   function minisOf(kp) {
     var out = [];
     (kp.minis || (kp.mini ? [kp.mini] : [])).forEach(function (m) {
@@ -416,6 +472,9 @@
       if (m === 'kmap') { var k = kmapWidget(); out.push({ html: k.html, bind: k.bind }); }
       if (m === 'fb') out.push({ html: fbWidget(), bind: bindFb });
       if (m === 'nbase') out.push({ html: nbaseWidget(), bind: bindNb });
+      if (m === 'morgan') out.push({ html: morganWidget(), bind: bindLaw });
+      if (m === 'absorb') out.push({ html: absorbWidget(), bind: bindLaw });
+      if (m === 'redund') out.push({ html: redundWidget(), bind: bindLaw });
     });
     return out;
   }
@@ -476,7 +535,25 @@
       '<tr><td>1</td><td>1</td><td>保持</td><td>保持</td><td>记忆上一状态</td></tr></tbody></table>';
   }
 
+  function basicLaws() {
+    var rows = [
+      ['0 · A = 0', '与 0 相乘，一定是 0'],
+      ['1 · A = A', '与 1 相乘，还是自己'],
+      ['A · A = A', '自己与自己：乘还是加，都不变'],
+      ['A · Ā = 0', '自己与自己的反，一定为 0'],
+      ['0 + A = A', '或 0，还是自己'],
+      ['1 + A = 1', '或 1，一定是 1'],
+      ['A + A = A', '加自己，还是自己'],
+      ['A + Ā = 1', '自己或自己的反，一定是 1'],
+      ['Ā̄ = A', '取反两次回到自己']
+    ];
+    return '<table class="kptab"><thead><tr><th>式子</th><th>怎么记</th></tr></thead><tbody>' +
+      rows.map(function (r) { return '<tr><td><b>' + esc(r[0]) + '</b></td><td>' + esc(r[1]) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+
   function extraOf(kp) {
+    if (kp.id === 'l1') return basicLaws();
     if (kp.id === 'd3') return kmapSteps();
     if (kp.id === 'd6') return rsTable();
     if (kp.id === 'a7') return fbTable();
@@ -504,6 +581,10 @@
     }
     if (!vids.length) return '';
     return '<div class="kps__vids"><span>视频</span>' + vids.join('') + '</div>';
+  }
+
+  function partLabel(part) {
+    return part === 'd' ? '数字电路' : part === 'l' ? '逻辑代数' : '模拟电路';
   }
 
   function listOf(part) {
@@ -538,9 +619,10 @@
       html: '<section class="page page--kp">' +
         '<header class="doc-head"><div class="doc-head__eyebrow">电子技术基础（I）· 老师划的</div>' +
         '<h1 class="doc-head__title">复习要点</h1>' +
-        '<p class="doc-head__lede">20 条，两块：数字 9 条、模拟 11 条。点进去一条一条过，像翻简答题。</p></header>' +
+        '<p class="doc-head__lede">27 条，三块：数字 9 条、逻辑代数 7 条、模拟 11 条。点进去一条一条过，像翻简答题。</p></header>' +
         '<div class="kpi-grid">' +
         card('d', '数字电路', '数制、写表达式、卡诺图、138/161、触发器、与非门实现或') +
+        card('l', '逻辑代数', '教材 7.5：基本法则、交换结合分配、吸收、消去、冗余项、摩根') +
         card('a', '模拟电路', '运放、共射、桥式整流、稳压管、偏置与失真、四种负反馈') +
         '</div></section>'
     };
@@ -562,12 +644,12 @@
         { label: '书架', href: '#/' },
         { label: book.title, href: '#/book/eda' },
         { label: '复习要点', href: '#/keypoints/eda' },
-        { label: (part === 'd' ? '数字' : '模拟') + ' ' + (i + 1) + '/' + list.length }
+        { label: partLabel(part) + ' ' + (i + 1) + '/' + list.length }
       ],
       meta: (i + 1) + ' / ' + list.length,
       html: '<section class="page page--kp">' +
         '<header class="kps__head">' +
-          '<p class="eyebrow">' + (part === 'd' ? '数字电路' : '模拟电路') + ' · 第 ' + kp.no + ' 条 · ' + (i + 1) + ' / ' + list.length + '</p>' +
+          '<p class="eyebrow">' + partLabel(part) + ' · 第 ' + kp.no + ' 条 · ' + (i + 1) + ' / ' + list.length + '</p>' +
           '<h1 class="display">' + esc(kp.title) + '</h1>' +
           '<p class="lede">' + esc(kp.gist) + '</p>' +
         '</header>' +
