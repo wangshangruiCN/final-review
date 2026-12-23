@@ -1,4 +1,4 @@
-/* 电子技术「复习要点」：20 条老师划的重点
+/* 电子技术「复习要点」：30 条（数字 9 + 逻辑代数 7 + 模拟 14）
    - 每条：标题 + 一句 gist + 可展开的要点 + 直接去题库练（按 tags 匹配）
    - 三个小互动：数制分组(4 位一组) / 卡诺图找 1 / 负反馈 ri ro 四象限 */
 (function () {
@@ -619,7 +619,7 @@
       html: '<section class="page page--kp">' +
         '<header class="doc-head"><div class="doc-head__eyebrow">电子技术基础（I）· 老师划的</div>' +
         '<h1 class="doc-head__title">复习要点</h1>' +
-        '<p class="doc-head__lede">27 条，三块：数字 9 条、逻辑代数 7 条、模拟 11 条。点进去一条一条过，像翻简答题。</p></header>' +
+        '<p class="doc-head__lede">数字 ' + listOf('d').length + ' 条 · 逻辑代数 ' + listOf('l').length + ' 条 · 模拟 ' + listOf('a').length + ' 条</p></header>' +
         '<div class="kpi-grid">' +
         card('d', '数字电路', '数制、写表达式、卡诺图、138/161、触发器、与非门实现或') +
         card('l', '逻辑代数', '教材 7.5：基本法则、交换结合分配、吸收、消去、冗余项、摩根') +
@@ -658,8 +658,7 @@
           (ex ? '<div class="kps__table">' + ex + '</div>' : '') +
           (minis ? '<div class="kp-minis kp-minis--' + Math.min(2, minisOf(kp).length) + '">' + minis + '</div>' : '') +
           videosHTML(book, kp) +
-          '<div class="kps__qs"><span>马上练这几道</span>' + chipsHTML(book, kp) + '</div>' +
-          '<p class="kps__back-note">练手题在新标签打开，回来还在这一条。</p>' +
+          '<div class="kps__qs"><span>相关题</span>' + chipsHTML(book, kp) + '</div>' +
         '</div>' +
         '<div class="kps__foot">' +
           (prev ? '<a class="btn btn--ghost" href="' + prev + '">← 上一条</a>' : '<span></span>') +

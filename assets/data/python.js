@@ -9,11 +9,11 @@ window.PYTHON_BOOK = {
   title: 'Python程序设计',
   code: 'B0905xxx',
   term: '2026 秋',
-  desc: '开卷考试 · 重点是读代码、写小段程序、查语法。先跟练，再自由写。',
+  desc: '开卷 · 读代码、写小段程序、查语法。',
   lab: true,
   chapters: [],
   notes: [],
-  notice: '先把「代码知识」读熟，再做第 1、2 章的程序设计题；第 3、4 章标了「拓展」，时间紧可以先跳过。'
+  notice: '第 3、4 章为拓展。'
 };
 
 window.SUBJECTS = window.SUBJECTS || [];

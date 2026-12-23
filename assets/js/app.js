@@ -214,7 +214,7 @@
         el.style.fontSize = Math.floor(ratio * 100) + '%';
       } else {
         el.classList.add('is-scroll');
-        el.setAttribute('title', '公式较宽，可左右滑动查看');
+        el.setAttribute('title', '可左右滑动');
       }
     });
   }
@@ -313,6 +313,22 @@
     return out;
   }
 
+  /* ---------- 学习通作业（单独归类） ---------- */
+  function xtUnits(bookId) {
+    var d = (window.XT_HOMEWORK || {})[bookId];
+    return (d && d.units) || [];
+  }
+
+  function xtFlat(bookId) {
+    var out = [];
+    xtUnits(bookId).forEach(function (u) {
+      (u.questions || []).forEach(function (q) {
+        out.push(withChapter(q, u.name));
+      });
+    });
+    return out;
+  }
+
   function findChapter(book, id) {
     var hit = null;
     (book.chapters || []).forEach(function (ch) {
@@ -389,12 +405,11 @@
         '<div>' +
         '<p class="eyebrow">' + esc(term ? term + ' · 期末复习' : '期末复习') + '</p>' +
         '<h1 class="display">书架</h1>' +
-        '<p class="lede">选一本书，按科目进入复习。</p>' +
         '</div>' +
         '<div class="shelf">' +
         '<div class="shelf__row">' + books + '</div>' +
         '<div class="shelf__rail" aria-hidden="true"></div>' +
-        '<p class="shelf__foot">共 ' + BOOKS.length + ' 门科目 · 点击书脊进入</p>' +
+        '<p class="shelf__foot">共 ' + BOOKS.length + ' 门科目</p>' +
         '</div>' +
         '</section>'
     };
@@ -457,8 +472,7 @@
           '<header class="doc-head">' +
             '<div class="doc-head__eyebrow">' + esc(book.code || '') + (book.term ? ' · ' + esc(book.term) : '') + '</div>' +
             '<h1 class="doc-head__title">仿真实验</h1>' +
-            '<p class="doc-head__lede">左边编辑器、右边板子和串口：改代码、点运行，灯和终端立刻有反应。' +
-            '和考试一样只调构件函数，不碰寄存器。</p>' +
+            '<p class="doc-head__lede">改代码、点运行，看板子和串口。</p>' +
           '</header>' +
           '<div class="entries">' + rows + '</div>' +
         '</section>'
@@ -534,7 +548,7 @@
       return '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '/' + esc(g.id) + '">' +
         '<span class="entry__num">程序</span>' +
         '<span class="entry__body"><span class="entry__title">' + esc(g.title) + '</span>' +
-        '<span class="entry__meta">自己写 · 运行后自动判对错</span></span>' +
+            '<span class="entry__meta">自己写 · 自动判对错</span></span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span></a>';
     }).join('');
 
@@ -574,7 +588,7 @@
         (qRows ? '<div class="group"><p class="group__label">这一节的题</p><div class="entries">' + qRows + '</div></div>' : '') +
         (progRows ? '<div class="group"><p class="group__label">程序设计题</p><div class="entries">' + progRows + '</div></div>' : '') +
         (!drillRows && !qRows && !progRows
-          ? '<p class="topic__empty">这一节还没有录内容：先在书上过一遍，或用上一页的入口按章刷题。</p>'
+            ? '<p class="topic__empty">这一节暂无内容。</p>'
           : '') +
         '</section>'
     };
@@ -589,7 +603,7 @@
         '<span class="entry__num">仿真</span>' +
         '<span class="entry__body">' +
           '<span class="entry__title">仿真实验</span>' +
-          '<span class="entry__meta">' + n + ' 个实验 · 编辑器 + 开发板 + 串口，改完就能跑</span>' +
+            '<span class="entry__meta">' + n + ' 个实验</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>'
@@ -698,7 +712,7 @@
         '<span class="entry__num">模块</span>' +
         '<span class="entry__body">' +
           '<span class="entry__title">按构件练 · 六个构件</span>' +
-          '<span class="entry__meta">每个构件：上机仿真 / 设计题 / 模拟题，练完再结合考</span>' +
+          '<span class="entry__meta">上机 · 设计 · 模拟</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>'
@@ -799,7 +813,7 @@
         '<span class="entry__num">模拟</span>' +
         '<span class="entry__body">' +
           '<span class="entry__title">模拟工程设计 · ' + (d.mockDesign || []).length + ' 题</span>' +
-          '<span class="entry__meta">按六个构件分开练，每道都能上机仿真</span>' +
+          '<span class="entry__meta">六个构件</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
       '</a>';
@@ -863,7 +877,7 @@
           '<header class="doc-head">' +
             '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 教材原文</div>' +
             '<h1 class="doc-head__title">教材实验问答</h1>' +
-            '<p class="doc-head__lede">' + esc((meta && meta.source) || '') + '：这三节实验的思考题与实验要求，上机/笔试都可能考。</p>' +
+            '<p class="doc-head__lede">' + esc((meta && meta.source) || '') + '</p>' +
             '<p class="doc-head__note">' + esc((meta && meta.note) || '') + '</p>' +
           '</header>' +
           '<div class="wqs">' + cards + '</div>' +
@@ -908,7 +922,6 @@
           '<header class="doc-head">' +
             '<div class="doc-head__eyebrow">' + esc(book.code || '') + ' · 工程设计的考点</div>' +
             '<h1 class="doc-head__title">按构件练</h1>' +
-            '<p class="doc-head__lede">六个构件一页到底：每个构件给「上机仿真 / 设计题 / 模拟题」三个入口，练完再回到「真題」页做两道 50 分的结合题。</p>' +
           '</header>' +
           '<div class="dsg-grid">' + cards + '</div>' +
           '<h2 class="exsec__t">结合考</h2>' +
@@ -989,19 +1002,27 @@
         '<header class="book-head">' +
         '<p class="eyebrow">' + esc(book.code || '') + (book.term ? ' · ' + esc(book.term) : '') + '</p>' +
         '<h1 class="display">' + esc(book.title) + '</h1>' +
-        (total
-          ? '<p class="lede">共 ' + total + ' 道题，分 ' + (book.chapters || []).length + ' 个章节。' +
-            '作答后展开答案与解析。</p>'
-          : '<p class="lede">' + esc(book.desc || '先跟练，再自由写。') + '</p>') +
-        (book.source ? '<p class="source">题目来自 ' + esc(book.source) + '；答案与步骤按教材整理。</p>' : '') +
+        (book.desc ? '<p class="lede">' + esc(book.desc) + '</p>' : '') +
+        (book.source ? '<p class="source">' + esc(book.source) + '</p>' : '') +
         (book.sample
-          ? '<p class="notice">当前题库是按教学大纲和教案排的样题，只用来说明版式与公式，还没有和资料里的原题逐条核对。资料到手后逐章替换。</p>'
+          ? '<p class="notice">样题，尚未与资料核对。</p>'
           : '') +
         (book.noticeText ? '<p class="notice">' + esc(book.noticeText) + '</p>' : '') +
         (book.notice ? '<p class="notice">' + rich(book.notice) + '</p>' : '') +
         (book.exam ? '<p class="examline"><span>考试</span>' + esc(book.exam) + '</p>' : '') +
         '</header>' +
         '<div class="entries">' +
+        (xtUnits(book.id).length
+          ? '<div class="chapter">' +
+            '<a class="entry entry--key" href="#/xt/' + esc(book.id) + '">' +
+            '<span class="entry__num">作业</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">学习通 · 作业</span>' +
+            '<span class="entry__meta">' + xtUnits(book.id).length + ' 份 · ' + xtFlat(book.id).length + ' 题</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a></div>'
+          : '') +
         (book.lab
           ? '<div class="chapter">' +
             '<a class="entry entry--key" href="#/lab/' + esc(book.id) + '/progs">' +
@@ -1049,8 +1070,10 @@
             '<a class="entry entry--key" href="#/keypoints/eda">' +
             '<span class="entry__num">要点</span>' +
             '<span class="entry__body">' +
-            '<span class="entry__title">复习要点 · 老师划的 20 条</span>' +
-            '<span class="entry__meta">数字 9 + 逻辑代数 7 + 模拟 11，点进去一条一条看，像翻简答题</span>' +
+            '<span class="entry__title">复习要点 · ' + (window.EDA_KEYPOINTS || []).length + ' 条</span>' +
+            '<span class="entry__meta">数字 ' + (window.EDA_KEYPOINTS || []).filter(function (k) { return k.part === 'd'; }).length +
+              ' · 逻辑代数 ' + (window.EDA_KEYPOINTS || []).filter(function (k) { return k.part === 'l'; }).length +
+              ' · 模拟 ' + (window.EDA_KEYPOINTS || []).filter(function (k) { return k.part === 'a'; }).length + '</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">\u2192</span>' +
             '</a></div>'
@@ -1060,7 +1083,7 @@
         '<span class="entry__num">整套</span>' +
         '<span class="entry__body">' +
         '<span class="entry__title">整套刷题</span>' +
-        '<span class="entry__meta">按顺序过一遍全部 ' + total + ' 题</span>' +
+        '<span class="entry__meta">' + total + ' 题</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
         '</a>' +
@@ -1077,7 +1100,7 @@
             '<span class="entry__num">自编</span>' +
             '<span class="entry__body">' +
             '<span class="entry__title">自编练习</span>' +
-            '<span class="entry__meta">' + selfN + ' 题 · 按课件补的，不是原卷</span>' +
+            '<span class="entry__meta">' + selfN + ' 题 · 自编，非原卷</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' : '')
@@ -1090,7 +1113,7 @@
             '<span class="entry__body">' +
             '<span class="entry__title">' + (calcCount ? '计算分析题' : (designOnly ? '工程设计题' : '分析题')) + '</span>' +
             '<span class="entry__meta">' + keyCount + (designOnly ? ' 道' : ' 题') + ' · ' +
-              (designOnly ? '给场景写代码/补工程，带分步讲解与验收' : '分步解答，考试里分值最高的一块') + '</span>' +
+              (designOnly ? '按场景补代码' : '分步解答') + '</span>' +
             '</span>' +
             '<span class="entry__arrow" aria-hidden="true">→</span>' +
             '</a>' +
@@ -1103,7 +1126,7 @@
         '<span class="entry__title">必背公式</span>' +
         '<span class="entry__meta">' + (formulaSet(book).reduce(function (n, g) {
           return n + g.items.length;
-        }, 0) || '—') + ' 条 · 公式、符号、单位、易错一起看</span>' +
+        }, 0) || '—') + ' 条</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
         '</a>' : '') +
@@ -1112,7 +1135,7 @@
         '<span class="entry__body">' +
         '<span class="entry__title">错题本</span>' +
         '<span class="entry__meta">' +
-        (wrongN ? '已收 ' + wrongN + ' 题 · 答错的自动进来，答对了可以移除' : '还没有错题 · 刷题时答错的会自动收进来') +
+        (wrongN ? '已收 ' + wrongN + ' 题' : '暂无错题') +
         '</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
@@ -1134,7 +1157,7 @@
               '<span class="entry__num">' + ('0' + c.no).slice(-2) + '</span>' +
               '<span class="entry__body">' +
               '<span class="entry__title">' + esc(c.title) + '</span>' +
-              '<span class="entry__meta">' + (bits.length ? bits.join(' · ') : '还没整理，点进去看章节题') + '</span>' +
+              '<span class="entry__meta">' + (bits.length ? bits.join(' · ') : '暂无') + '</span>' +
               '</span>' +
               '<span class="entry__arrow" aria-hidden="true">→</span>' +
               '</a>'
@@ -1153,7 +1176,7 @@
     currentBookId = book.id;
 
     var ids = wrongIds(book.id);
-    var list = allQuestions(book).filter(function (q) {
+    var list = allQuestions(book).concat(xtFlat(book.id)).filter(function (q) {
       return ids.indexOf(q.id) >= 0;
     });
 
@@ -1168,7 +1191,26 @@
           '<span class="entry__num">' + (i < 9 ? '0' : '') + (i + 1) + '</span>' +
           '<span class="entry__body">' +
           '<span class="entry__title">' + esc(ch.title) + '</span>' +
-          '<span class="entry__meta">' + mine.length + ' 题待过关</span>' +
+          '<span class="entry__meta">' + mine.length + ' 题</span>' +
+          '</span>' +
+          '<span class="entry__arrow" aria-hidden="true">→</span>' +
+          '</a>'
+        );
+      })
+      .join('');
+
+    var xtRows = xtUnits(book.id)
+      .map(function (u) {
+        var mine = (u.questions || []).filter(function (q) {
+          return ids.indexOf(q.id) >= 0;
+        });
+        if (!mine.length) return '';
+        return (
+          '<a class="entry" href="#/practice/' + esc(book.id) + '/wrong?i=0">' +
+          '<span class="entry__num">学习通</span>' +
+          '<span class="entry__body">' +
+          '<span class="entry__title">' + esc(u.name) + '</span>' +
+          '<span class="entry__meta">' + mine.length + ' 题</span>' +
           '</span>' +
           '<span class="entry__arrow" aria-hidden="true">→</span>' +
           '</a>'
@@ -1181,7 +1223,7 @@
     if (!list.length) {
       body =
         '<div class="empty"><p class="empty__title">错题本是空的</p>' +
-        '<p class="empty__text">刷题时答错的题会自动收进来；也可以在做完的题下面点「加入错题本」手动收藏。</p>' +
+        '<p class="empty__text">答错自动收进这里，也可手动加入。</p>' +
         '<a class="btn btn--primary" href="#/practice/' + esc(book.id) + '/all">去刷题</a></div>';
     } else {
       body =
@@ -1191,13 +1233,14 @@
         '<span class="entry__num">全部</span>' +
         '<span class="entry__body">' +
         '<span class="entry__title">错题重做</span>' +
-        '<span class="entry__meta">' + list.length + ' 题 · 按收进来的顺序过一遍</span>' +
+        '<span class="entry__meta">' + list.length + ' 题</span>' +
         '</span>' +
         '<span class="entry__arrow" aria-hidden="true">→</span>' +
         '</a>' +
         '</div>' +
         '<p class="group-label">按章节</p>' +
         rows +
+        (xtRows ? '<p class="group-label">学习通 · 作业</p>' + xtRows : '') +
         '</div>';
     }
 
@@ -1214,7 +1257,6 @@
         '<header class="book-head">' +
         '<p class="eyebrow">' + esc(book.title) + (book.term ? ' · ' + esc(book.term) : '') + '</p>' +
         '<h1 class="display">错题本</h1>' +
-        '<p class="lede">答错的题自动收进来，重做时答对也不会自动删——确认掌握了自己点「移出错题本」。</p>' +
         '</header>' +
         body +
         '</section>'
@@ -1222,6 +1264,102 @@
   }
 
   /* ---------- 纸面刷题 ---------- */
+  function xtView(bookId) {
+    var book = getBook(bookId) || BOOKS[0];
+    if (!book) return shelfView();
+    var data = (window.XT_HOMEWORK || {})[book.id] || {};
+    var units = xtUnits(book.id);
+    if (!units.length) return bookView(book.id);
+    currentBookId = book.id;
+
+    var groups = ['作业', '测试', '测验'];
+    var rows = groups.map(function (group) {
+      var mine = units.filter(function (u) {
+        return (u.group || '作业') === group;
+      });
+      if (!mine.length) return '';
+      return (
+        '<p class="group-label">' + group + '</p>' +
+        '<div class="entries">' +
+        mine.map(function (u, k) {
+          var bits = [(u.questions || []).length + ' 题'];
+          if (u.desc) bits.push(esc(u.desc));
+          if (u.when) bits.push(esc(u.when));
+          return (
+            '<a class="entry" href="#/xt/' + esc(book.id) + '/' + esc(u.id) + '">' +
+            '<span class="entry__num">' + ('0' + (k + 1)).slice(-2) + '</span>' +
+            '<span class="entry__body">' +
+            '<span class="entry__title">' + esc(u.name) + '</span>' +
+            '<span class="entry__meta">' + bits.join(' · ') + '</span>' +
+            '</span>' +
+            '<span class="entry__arrow" aria-hidden="true">→</span>' +
+            '</a>'
+          );
+        }).join('') +
+        '</div>'
+      );
+    }).join('');
+
+    return {
+      title: book.title + ' · 学习通作业',
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '学习通 · 作业' }
+      ],
+      meta: xtFlat(book.id).length + ' 题',
+      html:
+        '<section class="page">' +
+        '<header class="book-head">' +
+        '<p class="eyebrow">' + esc(book.title) + '</p>' +
+        '<h1 class="display">' + esc(data.title || '学习通 · 作业') + '</h1>' +
+        (data.when ? '<p class="source">' + esc(data.when) + '</p>' : '') +
+        '</header>' +
+        rows +
+        '</section>'
+    };
+  }
+
+  function xtUnitView(bookId, unitId) {
+    var book = getBook(bookId) || BOOKS[0];
+    if (!book) return shelfView();
+    currentBookId = book.id;
+    var unit = null;
+    xtUnits(book.id).forEach(function (u) {
+      if (u.id === unitId) unit = u;
+    });
+    if (!unit) return xtView(book.id);
+
+    var list = (unit.questions || []).map(function (q) {
+      var copy = withChapter(q, unit.name);
+      if (!copy.from) copy.from = '学习通 · ' + unit.name;
+      return copy;
+    });
+    if (!list.length) return xtView(book.id);
+
+    var key = 'xt/' + book.id + '/' + unit.id;
+    if (!(key in state.index)) state.index[key] = 0;
+    var jump = /[?&]i=(\d+)/.exec(location.hash);
+    if (jump) {
+      state.index[key] = Math.max(0, Math.min(list.length - 1, parseInt(jump[1], 10) || 0));
+    }
+
+    return {
+      title: book.title + ' · ' + unit.name,
+      trail: [
+        { label: '书架', href: '#/' },
+        { label: book.title, href: '#/book/' + book.id },
+        { label: '学习通 · 作业', href: '#/xt/' + book.id },
+        { label: unit.name }
+      ],
+      meta: '',
+      html: '<section class="paper-stage"><div id="paperWrap"></div></section>',
+      mount: function () {
+        mountPractice(book, list, key, '#/xt/' + book.id);
+      }
+    };
+  }
+
   function keypointsView(bookId, part) {
     var book = getBook(bookId) || getBook('eda');
     if (!window.EDAKeypoints) return bookView(book.id);
@@ -1243,7 +1381,7 @@
       crumb = '整套刷题';
     } else if (scope === 'wrong') {
       var ids = wrongIds(book.id);
-      list = allQuestions(book).filter(function (q) {
+      list = allQuestions(book).concat(xtFlat(book.id)).filter(function (q) {
         return ids.indexOf(q.id) >= 0;
       });
       crumb = '错题本';
@@ -1334,17 +1472,17 @@
     };
   }
 
-  function mountPractice(book, list, key) {
+  function mountPractice(book, list, key, backHref) {
     var wrap = document.getElementById('paperWrap');
     if (!wrap) return;
-    try { return mountPracticeInner(book, list, key); }
+    try { return mountPracticeInner(book, list, key, backHref); }
     catch (e) {
       wrap.innerHTML = '<pre style="color:#b4342c;padding:20px;white-space:pre-wrap">渲染出错：' +
         (e && e.stack ? e.stack : e) + '</pre>';
     }
   }
 
-  function mountPracticeInner(book, list, key) {
+  function mountPracticeInner(book, list, key, backHref) {
     var wrap = document.getElementById('paperWrap');
     if (!wrap) return;
 
@@ -1427,7 +1565,7 @@
 
     function goNext() {
       if (i >= list.length - 1) {
-        location.hash = '#/book/' + book.id;
+        location.hash = backHref || ('#/book/' + book.id);
         return;
       }
       i += 1;
@@ -1636,7 +1774,7 @@
         '<span class="sim-cta__icon" aria-hidden="true">▶</span>' +
         '<span class="sim-cta__body">' +
           '<span class="sim-cta__title">在仿真里试一次：' + esc(cfg.title) + '</span>' +
-          '<span class="sim-cta__meta">板子 + 串口 + 编译器都在一个页面里，改完点运行就能看效果</span>' +
+          '<span class="sim-cta__meta">改完点运行</span>' +
         '</span>' +
         '<span class="sim-cta__arrow" aria-hidden="true">→</span>' +
       '</a>'
@@ -1744,12 +1882,12 @@
     if (!ans.shown) {
       var hint =
         q.type === 'fill'
-          ? '先在心里填一遍，再对答案。'
+          ? '先填，再对答案。'
           : q.type === 'short'
-            ? '先在纸上写要点，再对照下面这份。'
+            ? '先写要点，再对照。'
             : (q.type === 'project'
-                ? '先看「要动的文件」，再一步步在工程里补；补完对照参考代码。'
-                : '先在纸上按老师的顺序写一遍，写完再展开步骤对照。');
+                ? '先改工程，再对照参考。'
+                : '先写，再展开。');
       var meta =
         q.type === 'fill'
           ? (q.blanks ? q.blanks.length : 0) + ' 空'
@@ -2023,7 +2161,7 @@
         '<span>本主题的题</span><span class="fx-q__n">本章暂无题</span>' +
         '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
         '<div class="fx-q__panel" id="' + pid + '" hidden>' +
-        '<p class="fx-q__none">这一主题还没有可对照的题。</p></div>'
+        '<p class="fx-q__none">暂无对题。</p></div>'
       );
     }
     var cards = pick.map(function (row) {
@@ -2067,7 +2205,7 @@
         '<span>对应原题</span><span class="fx-q__n">本章暂无原题</span>' +
         '<span class="fx-q__sign" aria-hidden="true">+</span></button>' +
         '<div class="fx-q__panel" id="fxq-' + key + '" hidden>' +
-        '<p class="fx-q__none">这套卷子里没有直接考这条公式的题，先记住式子与适用条件。</p>' +
+        '<p class="fx-q__none">这套卷暂无对应原题。</p>' +
         '</div>'
       );
     }
@@ -2266,7 +2404,6 @@
         '<div class="note__head">' +
         '<p class="eyebrow">' + esc(book.title) + ' · 公式表</p>' +
         '<h1 class="display">必背公式</h1>' +
-        '<p class="lede">每条给公式、符号含义与单位、使用条件，背的时候连「什么时候用、哪里容易错」一起记。</p>' +
         '</div>' +
         body +
         '</section>'
@@ -2334,7 +2471,7 @@
       .join('');
 
     var emptyNote =
-      '<p class="topic__empty">这一章的知识点还没整理：等教案与大纲的要点录入后，这里会按「要点 / 必会计算 / 知识关系」展开。</p>';
+      '<p class="topic__empty">本章知识点待整理。</p>';
 
     var bodyHTML =
       (points || calc || links || note.figure || must
@@ -2360,7 +2497,6 @@
         '<div class="note__head">' +
         '<p class="eyebrow">' + esc(book.title) + ' · 第 ' + chapter.no + ' 章</p>' +
         '<h1 class="display">' + esc(chapter.title) + '</h1>' +
-        '<p class="lede">先看要点，再看必会计算，最后用视频过一遍，回到这一章的题里验证。</p>' +
         '</div>' +
         bodyHTML +
         (note.source
@@ -2427,6 +2563,14 @@
       re: /^#\/practice\/([^/?#]+)\/([^/?#]+)(?:\/([a-z]+))?(?:\?[^#]*)?$/,
       fn: function (m) {
         return practiceView(decodeURIComponent(m[1]), decodeURIComponent(m[2]), m[3]);
+      }
+    },
+    {
+      re: /^#\/xt\/([^/?#]+)(?:\/([^/?#]+))?(?:\?[^#]*)?$/,
+      fn: function (m) {
+        return m[2]
+          ? xtUnitView(decodeURIComponent(m[1]), decodeURIComponent(m[2]))
+          : xtView(decodeURIComponent(m[1]));
       }
     },
     {
